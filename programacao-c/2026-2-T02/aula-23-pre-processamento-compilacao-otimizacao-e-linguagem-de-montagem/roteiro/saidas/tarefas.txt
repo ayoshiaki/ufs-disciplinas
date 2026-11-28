@@ -1,0 +1,54 @@
+$ gcc troca_inicial.c -o troca
+troca_inicial.c:12:5: error: expected expression
+   12 |     else
+      |     ^
+1 error generated.
+$ gcc troca.c -o troca
+$ ./troca
+x = 4, y = 9
+p = 0.5, q = 1.5
+v = {1, 2}
+$ gcc -DNIVEL=0 niveis.c -o niveis
+$ ./niveis
+media = 6.50
+$ gcc -DNIVEL=1 niveis.c -o niveis
+$ ./niveis
+[1 niveis.c:25] inicio
+media = 6.50
+$ gcc -DNIVEL=3 niveis.c -o niveis
+$ ./niveis
+[1 niveis.c:25] inicio
+[3 niveis.c:28] i=0 s=8.0
+[3 niveis.c:28] i=1 s=14.5
+[3 niveis.c:28] i=2 s=18.5
+[3 niveis.c:28] i=3 s=26.0
+[2 niveis.c:30] soma=26.0
+media = 6.50
+$ gcc -DNIVEL=7 niveis.c -o niveis
+niveis.c:9:2: error: "NIVEL deve estar entre 0 e 3"
+    9 | #error "NIVEL deve estar entre 0 e 3"
+      |  ^
+1 error generated.
+$ gcc testa_maior.c maior.S -o testa_maior
+$ ./testa_maior
+maior(a) = 9
+maior(b) = -1
+maior(c) = 42
+$ gcc cores.c -o cores
+$ ./cores
+0 = VERMELHO
+1 = VERDE
+2 = AZUL
+3 = AMARELO
+$ gcc -O0 compara.c soma_vetor.S -o compara
+$ ./compara
+assembly: 495000000 em 8077750 ciclos
+C:        495000000 em 13237584 ciclos
+$ gcc -O2 compara.c soma_vetor.S -o compara
+$ ./compara
+assembly: 495000000 em 13211708 ciclos
+C:        495000000 em 3762792 ciclos
+$ gcc -O3 compara.c soma_vetor.S -o compara
+$ ./compara
+assembly: 495000000 em 14946292 ciclos
+C:        495000000 em 1730708 ciclos

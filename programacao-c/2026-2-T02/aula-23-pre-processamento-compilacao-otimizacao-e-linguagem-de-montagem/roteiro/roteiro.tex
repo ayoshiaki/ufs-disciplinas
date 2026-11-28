@@ -1,0 +1,750 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm,top=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{UFSBlue}{RGB}{3,78,162}
+\definecolor{UFSRed}{RGB}{237,28,36}
+\definecolor{UFSYellow}{RGB}{253,185,19}
+\definecolor{UFSGray}{RGB}{100,100,100}
+\definecolor{kwcolor}{HTML}{0000FF}
+\definecolor{strcolor}{HTML}{A31515}
+\definecolor{cmtcolor}{HTML}{008000}
+\definecolor{ppcolor}{HTML}{8B008B}
+\definecolor{linecolor}{HTML}{DDDDDD}
+
+\lstdefinestyle{codC}{
+  language=C,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{kwcolor}\bfseries,
+  stringstyle=\color{strcolor},
+  commentstyle=\color{cmtcolor}\itshape,
+  directivestyle=\color{ppcolor},
+  morekeywords={__asm__,volatile,uint32_t,uint64_t},
+  numberstyle=\tiny\color{UFSGray},
+  numbers=left, numbersep=8pt, xleftmargin=18pt,
+  frame=single, rulecolor=\color{linecolor}, framesep=4pt,
+  breaklines=true, tabsize=4, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, upquote=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ã}{{\~a}}1 {õ}{{\~o}}1 {ç}{{\c c}}1 {ê}{{\^e}}1 {â}{{\^a}}1
+           {à}{{\`a}}1,
+}
+\lstdefinestyle{asm}{
+  language={}, basicstyle=\ttfamily\small,
+  morecomment=[s]{/*}{*/}, commentstyle=\color{cmtcolor}\itshape,
+  morecomment=[l][\color{ppcolor}]{\#},
+  numberstyle=\tiny\color{UFSGray},
+  numbers=left, numbersep=8pt, xleftmargin=18pt,
+  frame=single, rulecolor=\color{linecolor}, framesep=4pt,
+  columns=fullflexible, keepspaces=true, tabsize=8, upquote=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {ã}{{\~a}}1 {ç}{{\c c}}1,
+}
+\lstdefinestyle{shell}{
+  language={}, numbers=none, basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+  frame=single, rulecolor=\color{linecolor}, framesep=4pt,
+  backgroundcolor=\color{black!3}, xleftmargin=18pt, upquote=true,
+  breaklines=true, tabsize=8,
+}
+\lstset{style=codC}
+
+\newtcolorbox{prever}{enhanced, breakable, colback=UFSYellow!12,
+  colframe=UFSYellow!80!black, boxrule=0.6pt, arc=2pt,
+  title={\textbf{Antes de executar, escreva sua previsão}},
+  fonttitle=\small\color{black}, coltitle=black, colbacktitle=UFSYellow!45}
+\newtcolorbox{investigar}{enhanced, breakable, colback=UFSBlue!5,
+  colframe=UFSBlue, boxrule=0.6pt, arc=2pt,
+  title={\textbf{Investigue}}, fonttitle=\small}
+\newtcolorbox{atencao}{enhanced, breakable, colback=UFSRed!6,
+  colframe=UFSRed, boxrule=0.6pt, arc=2pt, fonttitle=\small\bfseries,
+  title={Atenção}}
+\newtcolorbox{tarefa}[1]{enhanced, breakable, colback=white,
+  colframe=UFSBlue!70!black, boxrule=0.8pt, arc=2pt,
+  title={\textbf{#1}}, fonttitle=\small}
+
+\newcommand{\fonte}[1]{\par\smallskip\hfill
+  {\footnotesize\textcolor{UFSGray}{Fonte: #1}}\par\medskip}
+\newcommand{\linha}{\par\noindent\rule{\linewidth}{0.4pt}\par}
+\newcommand{\resp}[1][2]{\par\vspace{0.2em}%
+  \foreach \i in {1,...,#1}{\noindent\textcolor{UFSGray!50}{\rule{\linewidth}{0.3pt}}\par\vspace{0.9em}}}
+\newcommand{\cmd}[1]{\texttt{#1}}
+
+\titleformat{\section}{\Large\bfseries\color{UFSBlue}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{UFSBlue}}{\thesubsection}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{UFSGray}{COMP0512 -- Programação C}}
+\fancyhead[R]{\small\textcolor{UFSGray}{Pré-processamento, compilação e assembly}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist{itemsep=2pt, topsep=4pt}
+
+\begin{document}
+
+\thispagestyle{plain}
+\noindent
+\begin{minipage}[c]{0.2\linewidth}
+  \includegraphics[width=\linewidth]{ufs_principal_positiva.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.76\linewidth}
+  \raggedleft
+  {\small Universidade Federal de Sergipe -- Departamento de Computação}\\[2pt]
+  {\small COMP0512 -- Programação C -- 2026.2}\\[8pt]
+  {\LARGE\bfseries\color{UFSBlue} Roteiro prático: do fonte ao executável}\\[4pt]
+  {\large pré-processador, opções de compilação, otimização e
+   integração com linguagem de montagem}\\[8pt]
+  {\small Prof.\ Dr.\ André Yoshiaki Kashiwabara --
+   \texttt{andreyoshiaki@dcomp.ufs.br}}
+\end{minipage}
+\par\medskip\linha\medskip
+
+\noindent\textbf{Como usar este roteiro.} Cada parte traz um programa
+pronto. Antes de executá-lo, \emph{escreva} o que você espera ver na caixa
+amarela; depois execute e compare. As caixas azuis pedem que você mexa no
+programa ou nas opções do compilador para entender \emph{por que} ele se
+comporta assim. No fim há tarefas que alteram os programas e dois desafios para
+escrever do zero. As saídas esperadas estão no Apêndice~\ref{ap:saidas}: só
+olhe depois de tentar.
+
+\medskip
+\noindent\textbf{Cenário.} Até agora o comando \texttt{gcc} foi uma caixa
+preta: entra \texttt{.c}, sai executável. Neste roteiro vamos abrir a caixa.
+Primeiro o \emph{pré-processador}, que reescreve o fonte antes de o compilador
+vê-lo; depois as opções que mudam o que o compilador avisa e quanto ele
+otimiza; por fim o código de máquina que ele produz, e como escrever um pedaço
+desse código à mão e chamá-lo a partir do C. Os exemplos usam as mesmas notas
+de aluno das aulas anteriores.
+
+\section{Preparação}
+
+Crie um diretório e coloque nele os arquivos do roteiro (todos estão em
+\texttt{codigo/}). O \texttt{Makefile} compila os programas com
+\texttt{-Wall -Wextra -pedantic}; o alvo \texttt{asm} gera, para leitura, o
+assembly de \texttt{soma.c} e \texttt{abi.c}:
+
+\begin{lstlisting}[style=shell]
+$ make
+$ make asm
+\end{lstlisting}
+
+\begin{atencao}
+A Seção~\ref{sec:montagem} usa assembly da arquitetura \textbf{x86-64}
+(Intel/AMD), em Linux ou macOS. Num Mac com processador Apple (ARM),
+acrescente \texttt{-arch x86\_64} às compilações dessa seção; o Rosetta executa
+o programa. No Windows, use o WSL. No macOS, o comando \texttt{gcc} é na
+verdade o Clang: as mensagens mudam, os fenômenos não.
+\end{atencao}
+
+\section{Do fonte ao executável}
+
+\lstinputlisting{codigo/media.c}
+
+\noindent O \texttt{gcc} executa quatro programas em sequência. O
+\emph{pré-processador} trata as linhas que começam com \texttt{\#} e devolve C
+puro; o \emph{compilador} traduz esse C para assembly; o \emph{montador}
+transforma o assembly em código de máquina num arquivo objeto (\texttt{.o});
+o \emph{ligador} junta os objetos e as bibliotecas num executável. Cada etapa
+pode ser interrompida com uma opção:
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Opção} & \textbf{Para depois de} & \textbf{Produz} & \textbf{Exemplo} \\
+\midrule
+\texttt{-E} & pré-processar & C sem diretivas (na tela) & \texttt{gcc -E media.c} \\
+\texttt{-S} & compilar & assembly (\texttt{.s}) & \texttt{gcc -S media.c} \\
+\texttt{-c} & montar & objeto (\texttt{.o}) & \texttt{gcc -c media.c} \\
+(nenhuma) & ligar & executável & \texttt{gcc media.o -o media} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\fonte{Bryant e O'Hallaron (2016), §1.2; ISO/IEC 9899:2018, §5.1.1.2;
+GCC (2024), \emph{Overall Options}~\cite{bryant2016computer,iso2018c17,gcc2024using}}
+
+\begin{prever}
+\begin{enumerate}[label=(\alph*)]
+  \item \texttt{media.c} tem 17 linhas. Quantas linhas, em ordem de grandeza,
+  tem a saída de \texttt{gcc -E media.c}? (Dezenas? Centenas? Milhares?)
+  \resp[1]
+  \item Nessa saída ainda aparecem \texttt{N}, \texttt{APROVADO} e o
+  comentário da linha 1? O que aparece no lugar deles?
+  \resp[1]
+  \item \texttt{nm media.o} lista os nomes definidos e usados no objeto.
+  \texttt{main} e \texttt{printf} aparecem? Qual dos dois está marcado como
+  \emph{indefinido} (\texttt{U})?
+  \resp[1]
+\end{enumerate}
+\end{prever}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item Procure \texttt{printf} na saída de \texttt{gcc -E media.c}. De onde
+  veio a declaração dele? E por que o \emph{código} do \texttt{printf} não está
+  lá?
+  \item Compile com \texttt{gcc -save-temps media.c -o media} e liste o
+  diretório. Que arquivos novos apareceram? Associe cada um a uma etapa da
+  tabela.
+  \item Apague o \texttt{\#include <stdio.h>} e repita \texttt{gcc -c} e
+  \texttt{gcc media.o}. Qual etapa reclama: compilação ou ligação?
+\end{enumerate}
+\end{investigar}
+
+\section{O pré-processador}
+
+\subsection{Macros só trocam texto}
+
+\lstinputlisting{codigo/macros.c}
+
+\noindent Uma macro com parâmetros é substituída \emph{textualmente}: cada
+ocorrência do parâmetro no corpo vira o texto do argumento, sem parênteses,
+sem avaliar nada antes. O operador \texttt{\#} transforma o argumento numa
+string, e strings literais vizinhas são concatenadas pelo compilador; por isso
+\texttt{MOSTRA} consegue imprimir a própria expressão.
+\fonte{Kernighan e Ritchie (1988), §4.11.2; King (2008), §14.3;
+ISO/IEC 9899:2018, §6.10.3 e §6.10.3.2~\cite{kernighan1988c,king2008c,iso2018c17}}
+
+\begin{prever}
+Escreva o valor que cada linha vai imprimir. Para cada macro, escreva antes,
+à mão, o texto que ela vira.
+\begin{enumerate}[label=(\alph*)]
+  \item \texttt{QUADRADO(4)} e \texttt{QUADRADO(2 + 3)}
+  \resp[1]
+  \item \texttt{100 / DOBRO(5)}
+  \resp[1]
+  \item \texttt{MAX(i++, j)} e, depois dela, \texttt{i} (começando com
+  \texttt{i = 5}, \texttt{j = 3})
+  \resp[1]
+\end{enumerate}
+\end{prever}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item Confira suas expansões com \texttt{gcc -E macros.c | tail -7}.
+  \item Coloque parênteses em \texttt{QUADRADO} até que
+  \texttt{100 / QUADRADO(2 + 3)} dê 4. Quantos pares foram necessários e onde?
+  Faça o mesmo com \texttt{DOBRO}.
+  \item Mesmo com todos os parênteses, \texttt{MAX(i++, j)} continua errado.
+  Por quê? Reescreva \texttt{MAX} como uma função
+  \texttt{static inline int max(int a, int b)} e rode de novo: o que mudou em
+  \texttt{i}? O que a função perde em relação à macro (pense em
+  \texttt{MAX(1.5, 2.5)})?
+  \item O argumento de \texttt{MOSTRA} aparece entre aspas na saída, mas
+  \emph{não} expandido (\texttt{"QUADRADO(4)"}, e não \texttt{"4 * 4"}). Em que
+  momento o \texttt{\#} age?
+\end{enumerate}
+\end{investigar}
+\fonte{Stallman e Weinberg (2024), §3.10: \emph{Operator Precedence Problems} e
+\emph{Duplication of Side Effects}~\cite{stallman2024cpp}}
+
+\subsection{Compilação condicional e \texttt{assert}}
+
+\lstinputlisting{codigo/depura.c}
+
+\noindent \texttt{\#ifdef DEPURA} escolhe, \emph{antes da compilação}, qual
+das duas definições de \texttt{LOG} existe. A opção \texttt{-DNOME} equivale a
+escrever \texttt{\#define NOME 1} no topo do arquivo, e \texttt{-DNOME=valor}
+define com o valor dado. \texttt{\_\_FILE\_\_} e \texttt{\_\_LINE\_\_} são
+macros predefinidas; \texttt{\_\_func\_\_} é uma variável que o compilador cria
+em cada função com o nome dela. O \texttt{...} e o \texttt{\_\_VA\_ARGS\_\_}
+deixam a macro receber qualquer número de argumentos.
+\fonte{King (2008), §14.4; ISO/IEC 9899:2018, §6.10.1, §6.10.3 e §6.10.8;
+Stallman e Weinberg (2024), §3.6~\cite{king2008c,iso2018c17,stallman2024cpp}}
+
+\noindent \texttt{assert(cond)} interrompe o programa com uma mensagem se
+\texttt{cond} for falsa. Ele também é uma macro: se \texttt{NDEBUG} estiver
+definida quando \texttt{<assert.h>} é incluído, \texttt{assert(cond)} vira
+\texttt{((void) 0)} e \texttt{cond} \emph{nem é avaliada}.
+\fonte{ISO/IEC 9899:2018, §7.2; King (2008), §24.1~\cite{iso2018c17,king2008c}}
+
+\begin{prever}
+O que cada versão imprime?
+\begin{enumerate}[label=(\alph*)]
+  \item \texttt{gcc depura.c -o depura} (sem opções)
+  \resp[1]
+  \item \texttt{gcc -DDEPURA depura.c -o depura} (o número da linha que vai
+  aparecer é o de qual linha do fonte?)
+  \resp[1]
+  \item \texttt{gcc -DNDEBUG depura.c -o depura}
+  \resp[1]
+\end{enumerate}
+\end{prever}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item Compare o tamanho e a saída de \texttt{gcc -E} das versões (a) e (b).
+  Na versão sem \texttt{DEPURA}, as chamadas a \texttt{fprintf} existem no
+  programa compilado?
+  \item Na versão (c), quem errou: o \texttt{NDEBUG} ou quem escreveu o
+  \texttt{assert}? Reescreva \texttt{main} de modo que as três versões
+  calculem a média.
+  \item Troque \texttt{4} por \texttt{3} na chamada \texttt{ler\_notas(v, 4)}
+  e compile sem opções. Qual mensagem o \texttt{assert} mostra? Que
+  informações ela traz?
+  \item Por que a versão sem \texttt{DEPURA} define \texttt{LOG(...)} como
+  \texttt{((void) 0)} e não como nada? (Pense em
+  \texttt{if (x) LOG("..."); else ...} e no aviso de \texttt{-Wextra} para
+  \texttt{if (x) ;}.)
+\end{enumerate}
+\end{investigar}
+
+\subsection{O que o compilador sabe sobre a máquina}
+
+\lstinputlisting{codigo/plataforma.c}
+
+\noindent Cada compilador predefine dezenas de macros que descrevem o próprio
+compilador, a arquitetura e o sistema. \texttt{\#if}/\texttt{\#elif} com
+\texttt{defined(...)} permitem escrever um único fonte que se adapta a cada
+caso; a Seção~\ref{sec:montagem} usa exatamente isso.
+\fonte{ISO/IEC 9899:2018, §6.10.1 e §6.10.8; Stallman e Weinberg (2024),
+§3.7~\cite{iso2018c17,stallman2024cpp}}
+
+\begin{prever}
+O que \texttt{./plataforma} imprime na sua máquina? E na de um colega com
+outro sistema?
+\resp[2]
+\end{prever}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item O Clang também define \texttt{\_\_GNUC\_\_}, para ser compatível com o
+  GCC. O que aconteceria se o teste de \texttt{\_\_GNUC\_\_} viesse antes do
+  de \texttt{\_\_clang\_\_}?
+  \item Compile com \texttt{-std=c99} e \texttt{-std=c11}. O que muda?
+  \item Quantas macros seu compilador predefine?
+  (\texttt{gcc -dM -E - < /dev/null | wc -l}). Procure entre elas as que
+  dizem o tamanho de \texttt{long} e de ponteiros
+  (\texttt{| grep SIZEOF}).
+  \item Rode o mesmo executável duas vezes, com um minuto de intervalo. A
+  hora em ``compilado em'' muda? Por quê?
+\end{enumerate}
+\end{investigar}
+
+\section{Compilação e otimização}
+
+\subsection{Avisos: o compilador vê mais do que parece}
+
+\lstinputlisting{codigo/avisos.c}
+
+\begin{prever}
+O programa tem quatro erros que \emph{não} impedem a compilação. Encontre-os
+lendo o código. Quantos o compilador aponta sem opções? E com
+\texttt{-Wall -Wextra}?
+\resp[2]
+\end{prever}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item Associe cada aviso de \texttt{-Wall -Wextra} a um dos erros que você
+  encontrou. Algum escapou de você? Algum escapou do compilador?
+  \item Execute \texttt{./avisos} duas ou três vezes. Os valores de
+  \texttt{media} e \texttt{faltas} se repetem? Por que \texttt{media} não
+  imprime 7?
+  \item Compile com \texttt{-Wall -Wextra -Werror}. O que muda? Por que
+  muitos projetos usam essa opção na integração contínua?
+\end{enumerate}
+\end{investigar}
+\fonte{GCC (2024), \emph{Warning Options}~\cite{gcc2024using}}
+
+\subsection{Níveis de otimização}
+
+\lstinputlisting{codigo/tempo.c}
+
+\noindent As opções \texttt{-O0} (padrão), \texttt{-O1}, \texttt{-O2} e
+\texttt{-O3} ligam cada vez mais transformações; \texttt{-Os} prioriza o
+tamanho do código. Pelo padrão, o compilador pode trocar o programa por
+qualquer outro que produza o mesmo \emph{comportamento observável}: a mesma
+saída, os mesmos acessos a objetos \texttt{volatile}. Como e quando as contas
+são feitas não é observável.
+\fonte{ISO/IEC 9899:2018, §5.1.2.3; GCC (2024), \emph{Optimize Options};
+Bryant e O'Hallaron (2016), §5.1~\cite{iso2018c17,gcc2024using,bryant2016computer}}
+
+\begin{prever}
+Compile e rode com \texttt{-O0}, \texttt{-O1}, \texttt{-O2} e \texttt{-O3}.
+Quanto mais rápido você espera que \texttt{-O2} seja em relação a
+\texttt{-O0}? A soma muda?
+\resp[1]
+\end{prever}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item O salto maior acontece entre quais níveis? \texttt{-O3} ganhou de
+  \texttt{-O2}?
+  \item Acrescente \texttt{-ffast-math} ao \texttt{-O2}. O tempo cai? Essa
+  opção permite ao compilador somar os \texttt{double} \emph{em outra ordem}.
+  Por que isso, em geral, pode mudar o resultado? (Lembre da aula de arquivos:
+  $1/3$ em ponto flutuante.)
+\end{enumerate}
+\end{investigar}
+
+\subsection{O otimizador apaga o que não é observável}
+
+\lstinputlisting{codigo/espera.c}
+
+\begin{prever}
+Quanto tempo esse laço leva com \texttt{-O0}? E com \texttt{-O2}?
+\resp[1]
+\end{prever}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item O laço não altera nada que o programa imprima. Pela regra da seção
+  anterior, o compilador é obrigado a executá-lo?
+  \item Declare o contador como \texttt{volatile long i} e compile com
+  \texttt{-O2}. O que \texttt{volatile} diz ao compilador? Em que situação
+  real (fora deste exemplo) uma variável precisa ser \texttt{volatile}?
+\end{enumerate}
+\end{investigar}
+\fonte{ISO/IEC 9899:2018, §6.7.3; King (2008), §20.3~\cite{iso2018c17,king2008c}}
+
+\subsection{O que o compilador fez com o meu laço?}
+
+\lstinputlisting{codigo/soma.c}
+
+\noindent \texttt{make asm} gerou \texttt{soma\_O0.s} e \texttt{soma\_O2.s}
+com \texttt{-S -fno-asynchronous-unwind-tables} (a segunda opção tira
+diretivas de depuração que só atrapalham a leitura). Linhas que começam com
+\texttt{.} são diretivas para o montador; linhas que terminam com \texttt{:}
+são rótulos; as demais são instruções.
+
+\begin{prever}
+Quantas instruções você espera em cada arquivo? Em qual deles haverá um laço,
+isto é, um salto (\texttt{jmp}, \texttt{jle}, \texttt{jg}\ldots) para um rótulo
+\emph{anterior}?
+\resp[1]
+\end{prever}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item Em \texttt{soma\_O0.s}, onde ficam \texttt{s} e \texttt{i}: em
+  registradores ou na memória (endereços como \texttt{-16(\%rbp)})? Quantas
+  vezes por volta o programa lê e escreve na memória?
+  \item Em \texttt{soma\_O2.s}, as variáveis viraram registradores. Ainda
+  existe laço? O Clang troca o laço inteiro pela fórmula
+  $n(n+1)/2$ (procure uma multiplicação); o GCC costuma manter um laço mais
+  enxuto. Qual é o seu caso?
+  \item Gere a versão com sintaxe Intel
+  (\texttt{gcc -O2 -S -masm=intel soma.c}). O que mudou na ordem dos
+  operandos?
+\end{enumerate}
+\end{investigar}
+\fonte{Bryant e O'Hallaron (2016), §3.2 e §3.6.7~\cite{bryant2016computer}}
+
+\subsection{Otimização e comportamento indefinido}
+
+\lstinputlisting{codigo/transborda.c}
+
+\noindent Em C, estourar um \texttt{int} é \emph{comportamento indefinido}: o
+padrão não diz o que acontece, e o compilador pode supor que nunca acontece.
+Com essa suposição, \texttt{x + 1 > x} é sempre verdadeiro.
+\fonte{ISO/IEC 9899:2018, §6.5 ¶5; Lattner (2011)~\cite{iso2018c17,lattner2011what}}
+
+\begin{prever}
+O que \texttt{./transborda} (com \texttt{x = INT\_MAX}) imprime com
+\texttt{-O0}? E com \texttt{-O2}? E \texttt{./transborda 41}?
+\resp[1]
+\end{prever}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item Com \texttt{-O0}, por que a resposta é 0? (O que vale
+  \texttt{INT\_MAX + 1} na máquina?) Com \texttt{-O2}, qual das duas linhas
+  do corpo de \texttt{cabe\_mais\_um} deixou de existir? Confira com
+  \texttt{gcc -O2 -S}.
+  \item Compile com \texttt{-O2 -fwrapv} e explique o resultado.
+  \item Compile com \texttt{-fsanitize=undefined} (visto na aula de
+  operadores bit a bit). O que ele informa?
+  \item Reescreva \texttt{cabe\_mais\_um} sem estouro, comparando com
+  \texttt{INT\_MAX}. O resultado passa a ser o mesmo em todos os níveis?
+\end{enumerate}
+\end{investigar}
+
+\begin{atencao}
+``Funciona com \texttt{-O0} e quebra com \texttt{-O2}'' quase nunca é um
+defeito do compilador: em geral o programa tem comportamento indefinido
+(estouro com sinal, variável não inicializada, acesso fora do vetor) que a
+otimização apenas revelou. Desenvolva com
+\texttt{-Wall -Wextra -g -fsanitize=address,undefined} e entregue com
+\texttt{-O2}.
+\end{atencao}
+
+\section{Integração com linguagem de montagem}\label{sec:montagem}
+
+\subsection{Onde ficam os argumentos?}
+
+\lstinputlisting{codigo/abi.c}
+
+\noindent Para que um código chame outro, os dois precisam combinar onde
+ficam os argumentos e o valor de retorno. Essa combinação é a \emph{convenção
+de chamada}, parte da ABI do sistema. Em Linux e macOS x86-64 (System~V), os
+seis primeiros argumentos inteiros ou ponteiros vão, em ordem, nos registradores
+\texttt{\%rdi}, \texttt{\%rsi}, \texttt{\%rdx}, \texttt{\%rcx}, \texttt{\%r8} e
+\texttt{\%r9}, e o retorno volta em \texttt{\%rax}. Os nomes com \texttt{e}
+(\texttt{\%edi}, \texttt{\%eax}) são os 32 bits de baixo dos mesmos
+registradores, usados para \texttt{int}. Compilado com \texttt{-O1}, sem as
+diretivas, \texttt{abi.c} vira:
+\lstinputlisting[style=asm]{saidas/abi_limpo.txt}
+\fonte{Matz et al.\ (2013), §3.2.3; Bryant e O'Hallaron (2016), §3.4 e
+§3.7.3~\cite{matz2013sysv,bryant2016computer}}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item Em sintaxe AT\&T (a do GCC), \texttt{addq \%rdx, \%rax} significa
+  $\mathtt{rax} \gets \mathtt{rax} + \mathtt{rdx}$: o destino é o
+  \emph{último} operando. O sufixo \texttt{l} ou \texttt{q} diz o tamanho
+  (4 ou 8 bytes). Traduza cada instrução para uma linha de C.
+  \item \texttt{leaq (\%rdi,\%rsi), \%rax} calcula um endereço sem acessar a
+  memória. Por que o compilador a usa para somar?
+  \item Acrescente um quarto e um sétimo parâmetro a \texttt{soma3} e gere o
+  assembly. Onde fica o sétimo?
+\end{enumerate}
+\end{investigar}
+
+\subsection{Uma função escrita em assembly}
+
+Agora o caminho inverso: escrever \texttt{soma3} à mão, num arquivo separado,
+e chamá-la do C.
+
+\lstinputlisting[style=asm]{codigo/soma3.S}
+\lstinputlisting{codigo/chama.c}
+
+\noindent Um arquivo \texttt{.S} (S maiúsculo) passa pelo pré-processador
+antes de ir ao montador, por isso aceita \texttt{\#ifdef} e comentários
+\texttt{/* */}. Duas diferenças entre sistemas são resolvidas ali: no macOS os
+nomes de funções C ganham um \texttt{\_} na frente, e no Linux a última linha
+avisa ao ligador que a pilha não precisa ser executável. O operador
+\texttt{\#\#} cola dois pedaços de texto num nome só. \texttt{.globl} torna o
+nome visível para outros arquivos objeto.
+\fonte{ISO/IEC 9899:2018, §6.10.3.3; GCC (2024), \emph{Overall
+Options}~\cite{iso2018c17,gcc2024using}}
+
+\begin{lstlisting}[style=shell]
+$ gcc chama.c soma3.S -o chama
+\end{lstlisting}
+
+\begin{prever}
+O que \texttt{./chama} imprime? Em \texttt{nm chama.o soma3.o}, qual objeto
+define \texttt{soma3} e qual apenas a usa?
+\resp[1]
+\end{prever}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item Comente a linha \texttt{.globl}. Qual etapa falha e com que mensagem?
+  \item Troque a ordem dos parâmetros no protótipo de \texttt{chama.c}
+  (\texttt{long soma3(long c, long b, long a)}). Muda alguma coisa? Por quê?
+  \item Mude a terceira instrução para \texttt{subq \%rdx, \%rax}. Escreva
+  antes o que \texttt{soma3(10, -4, 100)} vai devolver.
+  \item O compilador confia no protótipo: ele não lê o \texttt{.S}. O que
+  aconteceria se o protótipo dissesse \texttt{int soma3(int, int, int)} e o
+  assembly continuasse usando os registradores de 64 bits?
+\end{enumerate}
+\end{investigar}
+
+\subsection{Assembly dentro do C}
+
+O GCC e o Clang permitem escrever instruções no meio de uma função com
+\texttt{\_\_asm\_\_}, uma extensão (o padrão só menciona \texttt{asm} como
+extensão comum). A forma estendida diz ao compilador quais variáveis C entram
+e saem da instrução:
+\begin{center}
+\texttt{\_\_asm\_\_ (\,"instruções"\, :\, saídas\, :\, entradas\,);}
+\end{center}
+\noindent \texttt{"=r"(x)} significa ``\texttt{x} sai de um registrador à
+sua escolha''; \texttt{"+r"} é entrada e saída; \texttt{"r"} é só entrada;
+\texttt{"=a"} e \texttt{"=d"} exigem \texttt{\%eax} e \texttt{\%edx}. Dentro da
+string, \texttt{\%0}, \texttt{\%1}\ldots{} são os operandos na ordem em que
+aparecem. A instrução \texttt{rdtsc} lê um contador de ciclos do processador
+e o devolve dividido em \texttt{\%edx} (32 bits altos) e \texttt{\%eax}
+(32 bits baixos).
+
+\lstinputlisting{codigo/ciclos.c}
+\fonte{GCC (2024), \emph{Extended Asm}; ISO/IEC 9899:2018,
+§J.5.10~\cite{gcc2024using,iso2018c17}}
+
+\begin{prever}
+\begin{enumerate}[label=(\alph*)]
+  \item O que \texttt{soma\_asm(40, 2)} devolve? Em que registrador está
+  \texttt{a} quando \texttt{addq} executa?
+  \resp[1]
+  \item O \texttt{Makefile} compila \texttt{ciclos} com \texttt{-O2}. Em
+  ordem de grandeza, quantos ciclos \texttt{soma(100000000)} leva? E se
+  \texttt{soma.c} for compilado com \texttt{-O0}?
+  \resp[1]
+\end{enumerate}
+\end{prever}
+
+\begin{investigar}
+\begin{enumerate}[label=\arabic*.]
+  \item Compare os ciclos de \texttt{-O0} e \texttt{-O2} com o que você viu em
+  \texttt{soma\_O0.s} e \texttt{soma\_O2.s}. A diferença faz sentido?
+  \item Tire o \texttt{volatile} do \texttt{\_\_asm\_\_} de \texttt{ciclos()}
+  e compile com \texttt{-O2}. Quantos ciclos aparecem? Para o compilador, as
+  duas chamadas a \texttt{ciclos()} são iguais e não têm efeito colateral:
+  o que ele pode fazer com a segunda?
+  \item Veja com \texttt{gcc -O2 -S ciclos.c} onde foi parar o
+  \texttt{addq} de \texttt{soma\_asm}. O compilador conseguiu calcular
+  $40 + 2$ antes da execução, como faria com \texttt{a + b}?
+\end{enumerate}
+\end{investigar}
+
+\begin{atencao}
+Assembly à mão prende o programa a uma arquitetura (este roteiro não roda num
+ARM sem emulação) e impede otimizações que o compilador faria com o código C.
+Na prática, usa-se assembly apenas para o que o C não alcança: instruções
+especiais (como \texttt{rdtsc}), trechos de sistemas operacionais e
+\emph{drivers}, ou rotinas críticas já medidas. O Desafio~2 mostra por quê.
+\end{atencao}
+
+\section{Tarefas}
+
+\begin{tarefa}{Tarefa 1 -- uma macro que se comporte como comando}
+O programa \texttt{troca.c} não compila:
+\lstinputlisting[firstline=4,lastline=13]{codigo/troca.c}
+Explique o erro olhando a saída de \texttt{gcc -E troca.c} (onde termina o
+\texttt{if}?). Corrija a macro envolvendo o corpo em
+\texttt{do \{ \ldots{} \} while (0)} e protegendo os parâmetros com
+parênteses. Teste também \texttt{TROCA(double, p, q)} e
+\texttt{TROCA(int, v[0], v[1])}. Por que o nome da variável temporária
+\texttt{t} é perigoso? (Tente \texttt{TROCA(int, t, u)}.)
+\fonte{Stallman e Weinberg (2024), §3.10: \emph{Swallowing the
+Semicolon}~\cite{stallman2024cpp}}
+\end{tarefa}
+
+\begin{tarefa}{Tarefa 2 -- níveis de mensagem}
+A partir de \texttt{depura.c}, troque \texttt{LOG(...)} por
+\texttt{LOG(n, ...)}, que só imprime se \texttt{n <= NIVEL}, onde
+\texttt{NIVEL} é escolhido na compilação (\texttt{-DNIVEL=2}). Regras: se
+\texttt{NIVEL} não for definido, vale 1; se for menor que 0 ou maior que 3, a
+compilação deve parar com \texttt{\#error}. Use nível 1 para ``início'', 3
+para cada volta do laço e 2 para a soma final. Mostre a saída com
+\texttt{NIVEL} 0, 1 e 3, e a mensagem com \texttt{NIVEL=7}.
+\end{tarefa}
+
+\begin{tarefa}{Tarefa 3 -- o maior elemento, em assembly}
+Escreva \texttt{maior.S} com \texttt{long maior(const long *v, long n)}
+($n \geq 1$), seguindo o modelo de \texttt{soma3.S}, e um
+\texttt{testa\_maior.c} que a chame com \texttt{\{3, 9, -2, 7\}},
+\texttt{\{-5, -1, -8\}} e \texttt{\{42\}}. Dicas: \texttt{v} chega em
+\texttt{\%rdi} e \texttt{n} em \texttt{\%rsi}; \texttt{\%rcx} e \texttt{\%rdx}
+podem ser usados livremente; \texttt{movq (\%rdi,\%rcx,8), \%rdx} carrega
+\texttt{v[rcx]}; \texttt{cmpq \%rax, \%rdx} seguido de \texttt{jle rotulo}
+salta se $\mathtt{rdx} \leq \mathtt{rax}$; \texttt{incq} soma 1. Escreva
+primeiro a versão em C com \texttt{goto} no lugar do \texttt{for}: cada
+\texttt{goto} vira um salto.
+\fonte{Bryant e O'Hallaron (2016), §3.6~\cite{bryant2016computer}}
+\end{tarefa}
+
+\section{Desafios}
+
+\begin{tarefa}{Desafio 1 -- uma lista, dois usos (\emph{X-macros})}
+Na aula de enumerações, cada cor nova exigia mexer em dois lugares: no
+\texttt{enum} e no vetor de nomes. Escreva \texttt{cores.c} com uma única lista
+\begin{lstlisting}[numbers=none]
+#define CORES X(VERMELHO) X(VERDE) X(AZUL) X(AMARELO)
+\end{lstlisting}
+e, redefinindo \texttt{X} duas vezes (com \texttt{\#define} e
+\texttt{\#undef}), gere a partir dela o \texttt{enum cor} (terminado por
+\texttt{NUM\_CORES}) e o vetor \texttt{nome\_cor[]}. Imprima
+\texttt{0 = VERMELHO} \ldots{} \texttt{3 = AMARELO}. Acrescente uma cor e
+confirme que basta mudar uma linha.
+\fonte{Stallman e Weinberg (2024), §3.4~\cite{stallman2024cpp}}
+\end{tarefa}
+
+\begin{tarefa}{Desafio 2 -- você contra o compilador}
+Escreva \texttt{soma\_vetor.S} com \texttt{long soma\_vetor(const long *v,
+long n)} e um \texttt{compara.c} que crie um vetor de $10^7$ valores
+(\texttt{v[i] = i \% 100}), some-o com a sua função e com uma versão em C
+idêntica, e mostre os ciclos de cada uma usando \texttt{ciclos()}. Compile
+\texttt{compara.c} com \texttt{-O0}, \texttt{-O2} e \texttt{-O3}. Sua versão
+ganha de quem? Olhe o assembly da versão em C com \texttt{-O3} (no Clang,
+já com \texttt{-O2}): procure
+registradores \texttt{\%xmm} ou \texttt{\%ymm} e instruções como
+\texttt{paddq}. O que o compilador fez que você não fez?
+\fonte{Bryant e O'Hallaron (2016), §5.1 e §5.9~\cite{bryant2016computer}}
+\end{tarefa}
+
+\section{Resumo}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Opção do \texttt{gcc}} & \textbf{Efeito} \\
+\midrule
+\texttt{-E} / \texttt{-S} / \texttt{-c} & para depois de pré-processar / compilar / montar \\
+\texttt{-save-temps} & guarda os arquivos de todas as etapas (\texttt{.i}, \texttt{.s}, \texttt{.o}) \\
+\texttt{-DNOME}, \texttt{-DNOME=v} & define a macro \texttt{NOME} (com valor 1 ou \texttt{v}) \\
+\texttt{-DNDEBUG} & desliga todos os \texttt{assert} \\
+\texttt{-std=c99}, \texttt{-std=c17} & escolhe a versão do padrão \\
+\texttt{-Wall -Wextra -Werror} & liga avisos; com \texttt{-Werror}, aviso vira erro \\
+\texttt{-O0} \ldots{} \texttt{-O3}, \texttt{-Os} & nível de otimização (padrão: \texttt{-O0}) \\
+\texttt{-g} & inclui informação para o depurador \\
+\texttt{-fsanitize=address,undefined} & verifica memória e comportamento indefinido em execução \\
+\texttt{-masm=intel} & assembly em sintaxe Intel \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Pré-processador} & \textbf{Para quê} \\
+\midrule
+\texttt{\#define F(x) ((x) * (x))} & parênteses em cada parâmetro e em volta de tudo \\
+\texttt{do \{ \ldots{} \} while (0)} & macro com vários comandos que aceita \texttt{;} \\
+\texttt{\#x}, \texttt{a\#\#b} & argumento como string; colar dois textos \\
+\texttt{\#ifdef}, \texttt{\#if defined(\ldots)}, \texttt{\#error} & compilação condicional \\
+\texttt{\_\_FILE\_\_}, \texttt{\_\_LINE\_\_}, \texttt{\_\_func\_\_} & onde estou no fonte \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{x86-64 System V} & \textbf{Registradores} \\
+\midrule
+argumentos 1 a 6 & \texttt{\%rdi}, \texttt{\%rsi}, \texttt{\%rdx}, \texttt{\%rcx}, \texttt{\%r8}, \texttt{\%r9} \\
+retorno & \texttt{\%rax} (\texttt{\%eax} para \texttt{int}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\appendix
+\section{Saídas esperadas}\label{ap:saidas}
+
+\noindent Obtidas em macOS x86-64 com Apple Clang 21 (chamado como
+\texttt{gcc}). Com GCC no Linux mudam o texto dos avisos, os nomes no
+\texttt{nm} (sem o \texttt{\_} inicial), os valores lixo, os tempos e os
+ciclos; os fenômenos são os mesmos, exceto onde o texto indica.
+
+\subsection*{Seções 2 e 3}
+\lstinputlisting[style=shell]{saidas/preprocessador.txt}
+
+\subsection*{Seção 4}
+\lstinputlisting[style=shell]{saidas/compilacao.txt}
+
+\subsection*{Seção 5}
+\lstinputlisting[style=shell]{saidas/montagem.txt}
+
+\subsection*{Tarefas e desafios}
+\lstinputlisting[style=shell]{saidas/tarefas.txt}
+
+\bibliographystyle{plain}
+\bibliography{referencias}
+
+\end{document}

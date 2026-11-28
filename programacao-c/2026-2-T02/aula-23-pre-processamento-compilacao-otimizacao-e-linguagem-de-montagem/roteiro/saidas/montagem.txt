@@ -1,0 +1,31 @@
+$ gcc -O1 -fomit-frame-pointer -S -fno-asynchronous-unwind-tables abi.c -o - | grep -E '^[[:space:]]+[a-z]'
+	movl	%edi, %eax
+	imull	%edi, %eax
+	retq
+	leaq	(%rdi,%rsi), %rax
+	addq	%rdx, %rax
+	retq
+$ gcc chama.c soma3.S -o chama
+$ ./chama
+soma3(1, 2, 3) = 6
+soma3(10, -4, 100) = 106
+$ gcc -c chama.c soma3.S
+$ nm chama.o soma3.o
+
+chama.o:
+0000000000000000 T _main
+                 U _printf
+                 U _soma3
+
+soma3.o:
+0000000000000000 T _soma3
+$ gcc -O2 ciclos.c soma.c -o ciclos
+$ ./ciclos
+soma_asm(40, 2) = 42
+soma(100000000) = 5000000050000000
+ciclos: 42
+$ gcc -O0 ciclos.c soma.c -o ciclos
+$ ./ciclos
+soma_asm(40, 2) = 42
+soma(100000000) = 5000000050000000
+ciclos: 96653250

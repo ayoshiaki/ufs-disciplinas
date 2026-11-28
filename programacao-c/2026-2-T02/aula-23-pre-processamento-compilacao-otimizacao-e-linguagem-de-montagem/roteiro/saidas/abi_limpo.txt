@@ -1,0 +1,8 @@
+quadrado:
+	movl	%edi, %eax
+	imull	%edi, %eax
+	retq
+soma3:
+	leaq	(%rdi,%rsi), %rax
+	addq	%rdx, %rax
+	retq

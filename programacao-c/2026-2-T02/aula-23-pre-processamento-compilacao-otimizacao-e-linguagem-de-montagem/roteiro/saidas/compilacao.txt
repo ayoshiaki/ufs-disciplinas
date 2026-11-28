@@ -1,0 +1,60 @@
+$ gcc avisos.c -o avisos 2>&1 | grep warning:
+avisos.c:12:14: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+avisos.c:14:28: warning: format specifies type 'int' but the argument has type 'double' [-Wformat]
+$ gcc -Wall -Wextra avisos.c -o avisos 2>&1 | grep warning:
+avisos.c:12:14: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+avisos.c:14:28: warning: format specifies type 'int' but the argument has type 'double' [-Wformat]
+avisos.c:16:23: warning: comparison of integers of different signs: 'int' and 'unsigned long' [-Wsign-compare]
+avisos.c:15:29: warning: variable 'faltas' is uninitialized when used here [-Wuninitialized]
+$ ./avisos
+nota maxima
+media = 73896
+faltas = 520021
+Ana
+$ gcc -O0 tempo.c -o tempo
+$ ./tempo
+soma = 450000000.0
+tempo = 1.243 s
+$ gcc -O1 tempo.c -o tempo
+$ ./tempo
+soma = 450000000.0
+tempo = 0.318 s
+$ gcc -O2 tempo.c -o tempo
+$ ./tempo
+soma = 450000000.0
+tempo = 0.318 s
+$ gcc -O3 tempo.c -o tempo
+$ ./tempo
+soma = 450000000.0
+tempo = 0.318 s
+$ gcc -O2 -ffast-math tempo.c -o tempo
+$ ./tempo
+soma = 450000000.0
+tempo = 0.083 s
+$ gcc -O0 espera.c -o espera
+$ ./espera
+tempo = 1.037 s
+$ gcc -O2 espera.c -o espera
+$ ./espera
+tempo = 0.000 s
+$ gcc -O0 -S -fno-asynchronous-unwind-tables soma.c -o soma_O0.s
+$ gcc -O2 -S -fno-asynchronous-unwind-tables soma.c -o soma_O2.s
+$ grep -c '^[[:space:]]*[a-z]' soma_O0.s soma_O2.s
+soma_O0.s:18
+soma_O2.s:15
+$ gcc -O0 transborda.c -o transborda
+$ ./transborda
+x = 2147483647, x + 1 > x? 0
+$ ./transborda 41
+x = 41, x + 1 > x? 1
+$ gcc -O2 transborda.c -o transborda
+$ ./transborda
+x = 2147483647, x + 1 > x? 1
+$ gcc -O2 -fwrapv transborda.c -o transborda
+$ ./transborda
+x = 2147483647, x + 1 > x? 0
+$ gcc -fsanitize=undefined transborda.c -o transborda
+$ ./transborda
+transborda.c:8:14: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior transborda.c:8:14 
+x = 2147483647, x + 1 > x? 0

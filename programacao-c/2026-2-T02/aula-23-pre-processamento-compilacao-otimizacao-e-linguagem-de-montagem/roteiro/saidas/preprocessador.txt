@@ -1,0 +1,54 @@
+$ gcc -E media.c | wc -l
+     582
+$ gcc -E media.c | tail -6
+    for (int i = 0; i < 4; i++)
+        soma += v[i];
+    double m = soma / 4;
+    printf("media = %.2f (%s)\n", m, ((m) >= 5.0) ? "aprovado" : "reprovado");
+    return 0;
+}
+$ gcc -c media.c
+$ nm media.o
+                 U ___stack_chk_fail
+                 U ___stack_chk_guard
+0000000000000000 T _main
+                 U _printf
+0000000000000100 s l___const.main.v
+$ gcc media.o -o media
+$ ./media
+media = 6.50 (aprovado)
+$ ./macros
+QUADRADO(4) = 16
+QUADRADO(2 + 3) = 11
+100 / DOBRO(5) = 25
+MAX(i++, j) = 6
+i = 7
+$ gcc -E macros.c | tail -7 | head -5
+    printf("QUADRADO(4)" " = %d\n", 4 * 4);
+    printf("QUADRADO(2 + 3)" " = %d\n", 2 + 3 * 2 + 3);
+    printf("100 / DOBRO(5)" " = %d\n", 100 / (5) + (5));
+    printf("MAX(i++, j)" " = %d\n", ((i++) > (j) ? (i++) : (j)));
+    printf("i" " = %d\n", i);
+$ ./depura
+media = 6.50
+$ gcc -DDEPURA depura.c -o depura
+$ ./depura
+[depura.c:30 media] i=0 s=8.0
+[depura.c:30 media] i=1 s=14.5
+[depura.c:30 media] i=2 s=18.5
+[depura.c:30 media] i=3 s=26.0
+media = 6.50
+$ gcc -DNDEBUG depura.c -o depura
+$ ./depura
+nenhuma nota lida
+$ ./plataforma
+compilador: clang 21.0
+arquitetura: x86-64
+sistema: macOS
+padrao C: 201710
+compilado em Nov 23 2026, 19:24:10
+$ gcc -std=c99 plataforma.c -o plataforma
+$ ./plataforma | grep padrao
+padrao C: 199901
+$ gcc -dM -E - < /dev/null | wc -l
+     442
