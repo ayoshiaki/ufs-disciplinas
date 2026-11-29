@@ -36,7 +36,7 @@ turma: 2026-2-T02
       </tr>
       <tr>
         <td><strong>Ambiente Linux x86-64 no navegador (GitHub Codespaces):</strong> execute o roteiro sem instalar nada localmente (use sua conta gratuita do GitHub e lembre-se de excluir o Codespace após concluir)</td>
-        <td class="td-right"><a class="badge-pdf" href="https://codespaces.new/ayoshiaki/ufs-disciplinas" target="_blank" rel="noopener">🚀 Abrir no Codespaces</a></td>
+        <td class="td-right"><a class="badge-pdf" href="https://github.com/codespaces/new?repo=ayoshiaki/ufs-disciplinas&ref=main&devcontainer_path=.devcontainer/comp0512-aula23/devcontainer.json" target="_blank" rel="noopener">🚀 Abrir no Codespaces</a></td>
       </tr>
     </tbody>
   </table>

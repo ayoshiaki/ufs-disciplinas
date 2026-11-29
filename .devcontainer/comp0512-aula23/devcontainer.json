@@ -1,6 +1,7 @@
 {
   "name": "COMP0512 - Programação C (x86-64)",
   "image": "mcr.microsoft.com/devcontainers/cpp:1-ubuntu-24.04",
+  "workspaceFolder": "/workspaces/ufs-disciplinas/programacao-c/2026-2-T02/aula-23-pre-processamento-compilacao-otimizacao-e-linguagem-de-montagem/roteiro/codigo",
   "hostRequirements": {
     "cpus": 2
   },
