@@ -34,6 +34,10 @@ turma: 2026-2-T02
         <td><strong>Soluções das tarefas e desafios: <code>troca.c</code>, <code>niveis.c</code>, <code>maior.S</code>, <code>testa_maior.c</code>, <code>cores.c</code>, <code>soma_vetor.S</code> e <code>compara.c</code></strong></td>
         <td class="td-right"><a class="badge-pdf" href="https://github.com/ayoshiaki/ufs-disciplinas/tree/main/programacao-c/2026-2-T02/aula-23-pre-processamento-compilacao-otimizacao-e-linguagem-de-montagem/roteiro/solucoes" target="_blank" rel="noopener">💻 Ver no GitHub</a></td>
       </tr>
+      <tr>
+        <td><strong>Ambiente Linux x86-64 no navegador (GitHub Codespaces):</strong> execute o roteiro sem instalar nada localmente (use sua conta gratuita do GitHub e lembre-se de excluir o Codespace após concluir)</td>
+        <td class="td-right"><a class="badge-pdf" href="https://codespaces.new/ayoshiaki/ufs-disciplinas" target="_blank" rel="noopener">🚀 Abrir no Codespaces</a></td>
+      </tr>
     </tbody>
   </table>
 </div>
