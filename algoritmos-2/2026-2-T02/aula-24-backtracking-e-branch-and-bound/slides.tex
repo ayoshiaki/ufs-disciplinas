@@ -1,0 +1,999 @@
+% -*- coding: utf-8 -*-
+% Aula: Backtracking e Branch and Bound (poda com limitante)
+% Disciplina: Algoritmos e Estruturas de Dados 2 (COMP0498) -- DCOMP/UFS
+% Fontes principais: Levitin (2012), Cap. 12 (§12.1 Backtracking, §12.2 Branch-and-Bound);
+% Dasgupta et al. (2008), §9.1; Kleinberg e Tardos (2006), Cap. 10;
+% Horowitz e Sahni (1978), Caps. 7-8; Golomb e Baumert (1965); Land e Doig (1960).
+\documentclass[aspectratio=169,xcolor=table]{beamer}
+
+\usetheme{UFS}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, shapes, shapes.geometric, positioning, calc, fit, matrix,
+  decorations.pathreplacing, backgrounds, patterns}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    language=C,
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    columns=fullflexible,
+    numbers=none,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{gray},
+    extendedchars=true,
+    basicstyle=\ttfamily\scriptsize,
+    literate={ê}{{\^e}}1 {à}{{\`a}}1 {ú}{{\'u}}1 {õ}{{\~o}}1 {ó}{{\'o}}1
+             {í}{{\'i}}1 {á}{{\'a}}1 {ã}{{\~a}}1 {é}{{\'e}}1 {ç}{{\c{c}}}1
+             {â}{{\^a}}1 {ô}{{\^o}}1 {ü}{{\"u}}1 {Á}{{\'A}}1 {É}{{\'E}}1
+             {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ã}{{\~A}}1 {Ç}{{\c{C}}}1
+}
+\lstset{style=mystyle}
+
+% ---- estilos TikZ reutilizados ----
+\tikzset{
+  box/.style={rectangle, draw=UFSBlue!80, fill=UFSBlue!10, rounded corners,
+              minimum width=7.2cm, minimum height=0.52cm, font=\scriptsize},
+  fase/.style={rectangle, rounded corners, draw=UFSBlue!80, fill=UFSBlue!10,
+               minimum width=2.4cm, minimum height=0.55cm, font=\scriptsize,
+               align=center},
+  stnode/.style={circle, draw=UFSBlue!80, fill=UFSBlue!8, minimum size=5.4mm,
+                 inner sep=1pt, font=\tiny},
+  stbox/.style={rectangle, rounded corners=2pt, draw=UFSBlue!80, fill=UFSBlue!8,
+                inner sep=2.2pt, font=\tiny, align=center},
+  pruned/.style={rectangle, rounded corners=2pt, draw=UFSRed!80, fill=UFSRed!12,
+                 inner sep=2.2pt, font=\tiny, align=center},
+  prunedc/.style={circle, draw=UFSRed!80, fill=UFSRed!12, minimum size=5.4mm,
+                  inner sep=1pt, font=\tiny},
+  sol/.style={rectangle, rounded corners=2pt, draw=green!55!black, fill=green!18,
+              thick, inner sep=2.2pt, font=\tiny\bfseries, align=center},
+  solc/.style={circle, draw=green!55!black, fill=green!18, thick,
+               minimum size=5.4mm, inner sep=1pt, font=\tiny\bfseries},
+  arc/.style={-{Stealth[length=1.4mm]}, semithick}
+}
+
+% ---- ponteiro de leitura no rodape do frame ----
+\newcommand{\fonte}[1]{%
+  \vfill
+  {\tiny\color{gray!55!black}\textbf{Para aprofundar:} #1\par}%
+}
+
+\title{Backtracking e Branch and Bound}
+\subtitle{Busca em espaço de estados e poda com limitante}
+\author[André Y. Kashiwabara <andreyoshiaki@dcomp.ufs.br>]{Prof.\ Dr.\ André Yoshiaki Kashiwabara}
+\institute{Departamento de Computação --- Universidade Federal de Sergipe}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% =====================================================================
+\begin{frame}{O que você vai aprender hoje}
+  \begin{center}
+  \begin{tikzpicture}[node distance=2.6mm]
+    \node[box] (t1) {1.\ Espaço de estados e busca exata após NP-completude};
+    \node[box, below=of t1] (t2) {2.\ Backtracking: viabilidade, poda e $n$-Rainhas / Soma de Subconjuntos};
+    \node[box, below=of t2] (t3) {3.\ Branch and Bound: incumbente, função limitante e estratégias de busca};
+    \node[box, below=of t3, fill=UFSYellow!25, draw=UFSYellow!80!black] (t4)
+         {4.\ Aplicações de Branch and Bound: Mochila 0/1 e Atribuição / TSP};
+    \node[box, below=of t4, fill=green!12, draw=green!55!black] (t5)
+         {5.\ Comparação, qualidade do limitante e limites práticos};
+    \foreach \a/\b in {t1/t2, t2/t3, t3/t4, t4/t5}
+      \draw[-{Stealth}, thick, UFSBlue] (\a) -- (\b);
+    \draw[-{Stealth}, thick, UFSRed, dashed]
+      (t3.east) to[out=0, in=0, looseness=1.5]
+      node[right, xshift=1mm, font=\tiny, align=left]
+      {poda por\\viabilidade\\+ limitante} (t2.east);
+  \end{tikzpicture}
+  \end{center}
+  \medskip
+  {\scriptsize\centering
+  Nas últimas aulas vimos que problemas NP-completos provavelmente não têm solução polinomial.
+  Hoje vemos como resolvê-los \textbf{de forma exata} na prática, evitando explorar quase toda a árvore.\par}
+\end{frame}
+
+% =====================================================================
+\section{Espaço de estados e busca exata}
+
+\begin{frame}{Por que precisamos de busca exata inteligente?}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Problema:}\\[3pt]
+      \scriptsize Provamos que problemas como Mochila 0/1, Soma de Subconjuntos,
+      Coloração e Caixeiro Viajante são NP-difíceis.
+      \begin{itemize}\scriptsize
+        \item Salvo $\mathrm{P}=\mathrm{NP}$, não existe algoritmo polinomial exato no pior caso.
+        \item A força bruta gera todas as candidatas ($2^n$ ou $n!$) e só testa no final.
+        \item Para $n = 30$, $2^{30} \approx 10^9$; para $n = 50$, $2^{50} \approx 10^{15}$ --- inviável.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Solução:}\\[3pt]
+      \scriptsize Construir soluções \textbf{componente por componente} em uma árvore
+      e \textbf{podar} subárvores inteiras assim que sabemos que não levam à resposta:
+      \begin{itemize}\scriptsize
+        \item \textbf{Backtracking}: descarta prefixos \emph{inviáveis} (problemas de busca/decisão).
+        \item \textbf{Branch and Bound}: descarta também prefixos \emph{subótimos} usando um \emph{limitante} (problemas de otimização).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \fonte{Levitin (2012), Cap.\ 12~\cite{levitin2012introduction};
+    Dasgupta et al.\ (2008), \S 9.1~\cite{dasgupta2008algorithms}.}
+\end{frame}
+
+\begin{frame}{Árvore do espaço de estados: definição}
+  \begin{block}{Definição}
+    \scriptsize Uma solução é modelada como uma tupla $(x_1, x_2, \dots, x_n)$ com $x_i \in D_i$.
+    A \textbf{árvore do espaço de estados} (\emph{state-space tree}) organiza as escolhas:
+    \begin{itemize}\scriptsize
+      \item A \textbf{raiz} representa o estado inicial (nenhuma escolha feita).
+      \item Os nós no \textbf{nível $k$} representam soluções parciais $(x_1,\dots,x_k)$.
+      \item Cada \textbf{aresta} do nível $k-1$ para $k$ fixa o valor de $x_k \in D_k$.
+      \item As \textbf{folhas} representam soluções completas (ou becos sem saída).
+    \end{itemize}
+  \end{block}
+  \begin{exampleblock}{Intuição}
+    \scriptsize A árvore \textbf{não} é armazenada inteira na memória: ela é gerada
+    \emph{sob demanda} durante a busca. Cortar uma aresta no nível $2$ elimina de uma só vez
+    toda a subárvore exponencial abaixo dela.
+  \end{exampleblock}
+  \fonte{Levitin (2012), \S 12.1~\cite{levitin2012introduction};
+    Horowitz e Sahni (1978), Cap.\ 7~\cite{horowitz1978fundamentals}.}
+\end{frame}
+
+\begin{frame}{Visualizando a árvore do espaço de estados e a poda}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.92, transform shape]
+        % Raiz
+        \node[stbox] (r) at (0,0) {$\langle\,\rangle$};
+        % Nivel 1
+        \node[stbox] (a) at (-2.1,-1.1) {$\langle x_1{=}1\rangle$};
+        \node[pruned] (b) at (2.1,-1.1) {$\langle x_1{=}0\rangle$\\[-1pt]\textbf{podado!}};
+        % Nivel 2 esq
+        \node[pruned] (aa) at (-3.1,-2.3) {$\langle 1,1\rangle$\\[-1pt]\textbf{podado!}};
+        \node[stbox] (ab) at (-1.1,-2.3) {$\langle 1,0\rangle$};
+        % Nivel 3 sob ab
+        \node[sol] (aba) at (-1.8,-3.5) {$\langle 1,0,1\rangle$\\[-1pt]solução};
+        \node[stbox] (abb) at (-0.3,-3.5) {$\langle 1,0,0\rangle$};
+        % Subarvore podada (fantasma)
+        \node[draw=gray!50, dashed, rounded corners=2pt, font=\tiny, text=gray!70, align=center]
+          (sub) at (2.1,-2.6) {subárvore com\\$2^{n-1}-1$ nós\\nunca gerados};
+
+        \draw[arc] (r) -- node[above left, font=\tiny]{$1$} (a);
+        \draw[arc, UFSRed] (r) -- node[above right, font=\tiny]{$0$} (b);
+        \draw[arc, UFSRed] (a) -- (aa);
+        \draw[arc] (a) -- (ab);
+        \draw[arc, green!55!black] (ab) -- (aba);
+        \draw[arc] (ab) -- (abb);
+        \draw[dashed, gray!60] (b) -- (sub);
+        % X vermelho indicando corte
+        \draw[UFSRed, very thick] (1.0,-0.4) -- (1.35,-0.75) (1.35,-0.4) -- (1.0,-0.75);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \scriptsize
+      \textbf{Dois tipos de árvore comuns:}
+      \begin{itemize}\scriptsize
+        \item<1-> \textbf{Árvore de subconjuntos}: $x_i \in \{0,1\}$ (incluir ou não o item $i$) --- $2^n$ folhas.
+        \item<2-> \textbf{Árvore de permutações / tuplas}: $x_i \in \{1,\dots,n\}$ --- $n!$ ou $n^n$ folhas.
+      \end{itemize}
+      \medskip
+      \uncover<3->{
+      \begin{alertblock}{Chave do ganho}
+        Quanto mais \textbf{perto da raiz} ocorre uma poda, maior a fração do espaço
+        de busca eliminada.
+      \end{alertblock}}
+    \end{column}
+  \end{columns}
+  \fonte{Dasgupta et al.\ (2008), \S 9.1~\cite{dasgupta2008algorithms};
+    Levitin (2012), \S 12.1~\cite{levitin2012introduction}.}
+\end{frame}
+
+\begin{frame}{Exemplo: três formas de lidar com NP-completude}
+  \begin{exampleblock}{Panorama após a Unidade 3 (NP-completude)}
+    \scriptsize Diante de um problema NP-difícil, há três saídas complementares --- e cada uma abre mão de algo:
+  \end{exampleblock}
+  \medskip
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Abordagem} & \textbf{Ótimo garantido?} & \textbf{Tempo polinomial?} & \textbf{Exemplos} \\
+    \midrule
+    \textbf{Busca exata com poda} & \textcolor{green!50!black}{\textbf{Sim}} & Não (pior caso exp.) & Backtracking, Branch \& Bound \\
+    \textbf{Aproximação} & Não (razão $\rho$) & \textcolor{green!50!black}{\textbf{Sim}} & $2$-aprox.\ Vertex Cover / TSP \\
+    \textbf{Heurísticas / Meta-heur.} & Não & \textcolor{green!50!black}{\textbf{Sim}} & Busca local, tabu, genéticos \\
+    \bottomrule
+  \end{tabular}
+  \medskip
+  \begin{flushleft}
+    \scriptsize Nesta aula focamos na primeira linha: \textbf{exatidão garantida} acelerando a busca
+    por meio de poda sistemática.
+  \end{flushleft}
+  \fonte{Levitin (2012), Cap.\ 12~\cite{levitin2012introduction};
+    Kleinberg e Tardos (2006), Cap.\ 10~\cite{kleinberg2006algorithm}.}
+\end{frame}
+
+\begin{frame}{Recapitulando: espaço de estados}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}\scriptsize
+      \item Problemas NP-difíceis ainda podem ser resolvidos de forma \textbf{exata} em instâncias moderadas.
+      \item A árvore do espaço de estados representa soluções parciais $(x_1,\dots,x_k)$ e é gerada sob demanda.
+      \item O ganho prático vem da \textbf{poda}: descartar nós perto da raiz evita visitar subárvores exponenciais.
+    \end{itemize}
+  \end{block}
+  \fonte{Levitin (2012), \S 12.1~\cite{levitin2012introduction};
+    Dasgupta et al.\ (2008), \S 9.1~\cite{dasgupta2008algorithms}.}
+\end{frame}
+
+% =====================================================================
+\section{Backtracking (retrocesso)}
+
+\begin{frame}{Por que precisamos de Backtracking?}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Problema:}\\[3pt]
+      \scriptsize No problema das $8$-Rainhas, posicionar $8$ rainhas sem ataques:
+      \begin{itemize}\scriptsize
+        \item Todas as escolhas de $8$ casas em $64$: $\binom{64}{8} \approx 4{,}4 \times 10^9$.
+        \item Uma por linha ($8^8$): $16\,777\,216$ configurações.
+        \item A força bruta testa $x_3,\dots,x_8$ mesmo quando $x_1$ e $x_2$ \emph{já se atacam}!
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Solução:}\\[3pt]
+      \scriptsize Verificar restrições \textbf{a cada passo} durante uma busca em profundidade (DFS):
+      \begin{itemize}\scriptsize
+        \item Se a escolha parcial viola alguma restrição, \textbf{não desça}: volte (\emph{backtrack}) imediatamente.
+        \item Para $8$-Rainhas, o backtracking visita apenas \textbf{2\,057} nós promissores para encontrar todas as $92$ soluções (redução de $> 8\,000\times$ sobre $8^8$).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \fonte{Golomb e Baumert (1965)~\cite{golomb1965backtrack};
+    Levitin (2012), \S 12.1~\cite{levitin2012introduction}.}
+\end{frame}
+
+\begin{frame}{Backtracking: definição e esquema geral}
+  \begin{block}{Definição}
+    \scriptsize \textbf{Backtracking} é uma busca em profundidade (DFS) na árvore do espaço de estados
+    que expande um nó $(x_1,\dots,x_k)$ somente se ele for \textbf{promissor} (\emph{promising}),
+    isto é, ainda puder ser estendido a uma solução viável. Caso contrário, o nó é podado e a
+    busca retrocede ao pai.
+  \end{block}
+  \begin{exampleblock}{Intuição}
+    \scriptsize É como percorrer um labirinto marcando o caminho: ao bater em uma parede
+    (restrição violada), você dá um passo atrás até o último cruzamento com saídas não testadas.
+  \end{exampleblock}
+  \fonte{Levitin (2012), \S 12.1~\cite{levitin2012introduction};
+    Ziviani (2011), Cap.\ 8~\cite{ziviani2011projeto}.}
+\end{frame}
+
+\begin{frame}[fragile]{Esquema recursivo do Backtracking em C}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+\begin{lstlisting}
+void backtrack(int k) {
+    if (eh_solucao(k)) {
+        registra_solucao();
+        return;
+    }
+    for (int c = 0; c < num_candidatos(k); c++) {
+        x[k] = candidato(k, c);
+        if (promissor(k)) {   /* testa viabilidade */
+            backtrack(k + 1); /* desce na arvore   */
+        }
+        /* se nao for promissor: poda automatica   */
+    }
+}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.90, transform shape,
+        proc/.style={rectangle, draw=UFSBlue, fill=UFSBlue!10, rounded corners=2pt,
+                     minimum width=2.8cm, minimum height=0.5cm, font=\tiny, align=center},
+        dec/.style={diamond, draw=UFSYellow!80!black, fill=UFSYellow!20, aspect=2.2,
+                    font=\tiny, inner sep=1pt, align=center}
+      ]
+        \node[proc] (p0) {Escolhe próximo $x_k$};
+        \node[dec, below=3.2mm of p0] (d1) {\texttt{promissor(k)}?};
+        \node[dec, below=3.8mm of d1] (d2) {\texttt{eh\_solucao}?};
+        \node[proc, below=3.5mm of d2, fill=green!15, draw=green!55!black] (sol) {Registra solução};
+        \node[proc, right=5mm of d1, minimum width=1.6cm, fill=UFSRed!15, draw=UFSRed] (poda) {Poda /\\tenta próx.};
+
+        \draw[arc] (p0) -- (d1);
+        \draw[arc] (d1) -- node[right, font=\tiny]{sim} (d2);
+        \draw[arc, UFSRed] (d1) -- node[above, font=\tiny]{não} (poda);
+        \draw[arc, green!55!black] (d2) -- node[right, font=\tiny]{sim} (sol);
+        \draw[arc] (d2.west) -- ++(-0.5,0) |- node[left, pos=0.25, font=\tiny]{não ($k{+}1$)} (p0.west);
+      \end{tikzpicture}
+      \smallskip
+      {\tiny Memória na pilha de recursão: apenas $O(n)$ (altura da árvore)!}
+    \end{column}
+  \end{columns}
+  \fonte{Levitin (2012), \S 12.1~\cite{levitin2012introduction};
+    Horowitz e Sahni (1978), \S 7.1~\cite{horowitz1978fundamentals}.}
+\end{frame}
+
+\begin{frame}{Exemplo 1: $4$-Rainhas passo a passo}
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.86, transform shape]
+        % Raiz
+        \node[stbox] (r) at (0,0) {raiz};
+        % Nivel 1
+        \node[stbox] (q11) at (-2.4,-1.05) {$(1,1)$};
+        \node[stbox] (q12) at (2.1,-1.05) {$(1,2)$};
+        % Nivel 2 sob (1,1)
+        \node[stbox] (q23) at (-3.5,-2.15) {$(2,3)$};
+        \node[stbox] (q24a) at (-1.3,-2.15) {$(2,4)$};
+        % Beco sob (2,3)
+        \node[pruned] (d1) at (-3.5,-3.2) {$\times$ lin.\ 3\\[-1pt]sem casa};
+        % Nivel 3 sob (2,4)
+        \node[stbox] (q32) at (-1.3,-3.2) {$(3,2)$};
+        \node[pruned] (d2) at (-1.3,-4.25) {$\times$ lin.\ 4\\[-1pt]sem casa};
+        % Nivel 2 sob (1,2)
+        \node[stbox] (q24b) at (2.1,-2.15) {$(2,4)$};
+        % Nivel 3 sob (2,4)
+        \node[stbox] (q31) at (2.1,-3.2) {$(3,1)$};
+        % Nivel 4 solucao
+        \node[sol] (q43) at (2.1,-4.25) {$(4,3)$\\[-1pt]SOLUÇÃO!};
+
+        \draw[arc] (r) -- node[above left, font=\tiny]{$c_1{=}1$} (q11);
+        \draw[arc] (r) -- node[above right, font=\tiny]{$c_1{=}2$} (q12);
+        \draw[arc] (q11) -- node[left, font=\tiny]{$c_2{=}3$} (q23);
+        \draw[arc] (q11) -- node[right, font=\tiny]{$c_2{=}4$} (q24a);
+        \draw[arc, UFSRed] (q23) -- (d1);
+        \draw[arc] (q24a) -- node[right, font=\tiny]{$c_3{=}2$} (q32);
+        \draw[arc, UFSRed] (q32) -- (d2);
+        \draw[arc] (q12) -- node[right, font=\tiny]{$c_2{=}4$} (q24b);
+        \draw[arc] (q24b) -- node[right, font=\tiny]{$c_3{=}1$} (q31);
+        \draw[arc, green!55!black] (q31) -- node[right, font=\tiny]{$c_4{=}3$} (q43);
+
+        % Seta de retrocesso
+        \draw[->, dashed, UFSRed, bend left=28] (d1.west) to node[left, font=\tiny]{volta} (q11.west);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      % Tabuleiro 4x4 da solucao (2,4,1,3)
+      \begin{tikzpicture}[scale=0.58]
+        \foreach \r in {0,1,2,3} {
+          \foreach \c in {0,1,2,3} {
+            \pgfmathtruncatemacro{\parity}{mod(\r+\c,2)}
+            \ifnum\parity=0
+              \fill[UFSBlue!10] (\c,3-\r) rectangle (\c+1,4-\r);
+            \else
+              \fill[white] (\c,3-\r) rectangle (\c+1,4-\r);
+            \fi
+            \draw[gray!70] (\c,3-\r) rectangle (\c+1,4-\r);
+          }
+        }
+        \foreach \r/\c in {0/1, 1/3, 2/0, 3/2} {
+          \node[font=\bfseries\scriptsize, UFSBlue] at (\c+0.5, 3.5-\r) {R};
+        }
+        \foreach \i in {1,2,3,4} {
+          \node[font=\tiny, gray] at (\i-0.5, 4.25) {\i};
+          \node[font=\tiny, gray] at (-0.3, 4.5-\i) {\i};
+        }
+      \end{tikzpicture}
+      \medskip
+      \begin{exampleblock}{Restrição}
+        \tiny Rainha na linha $k$, coluna $c_k$, conflita com $(i, c_i)$ ($i<k$) se:
+        \[
+          c_k = c_i \quad\text{ou}\quad |c_k - c_i| = k - i.
+        \]
+        Verificável em $O(1)$ usando 3 vetores booleanos (coluna e 2 diagonais).
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+  \fonte{Levitin (2012), \S 12.1, Fig.\ 12.2~\cite{levitin2012introduction}.}
+\end{frame}
+
+\begin{frame}{Exemplo 2: Soma de Subconjuntos com dupla poda}
+  \begin{columns}[c]
+    \begin{column}{0.63\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.82, transform shape]
+        % Instancia S = {3, 5, 6, 7}, d = 15
+        \node[stbox] (n0) at (0,0) {$s{=}0$\\[-1pt]$r{=}21$};
+        % Nivel 1: 3
+        \node[stbox] (n1) at (-2.3,-1.1) {$s{=}3$\\[-1pt]$r{=}18$};
+        \node[stbox] (n2) at (2.4,-1.1) {$s{=}0$\\[-1pt]$r{=}18$};
+        % Nivel 2: 5
+        \node[stbox] (n3) at (-3.5,-2.3) {$s{=}8$\\[-1pt]$r{=}13$};
+        \node[stbox] (n4) at (-1.0,-2.3) {$s{=}3$\\[-1pt]$r{=}13$};
+        \node[stbox] (n5) at (1.4,-2.3) {$s{=}5$\\[-1pt]$r{=}13$};
+        \node[pruned] (n6) at (3.5,-2.3) {$s{=}0, r{=}13$\\[-1pt]$0{+}13{<}15$};
+        % Nivel 3: 6
+        \node[pruned] (n7) at (-4.3,-3.55) {$s{=}14, r{=}7$\\[-1pt]$14{+}7{>}15$};
+        \node[stbox] (n8) at (-2.5,-3.55) {$s{=}8$\\[-1pt]$r{=}7$};
+        \node[pruned] (n9) at (-0.8,-3.55) {$s{=}9, r{=}7$\\[-1pt]sem saída};
+        \node[pruned] (n10) at (1.4,-3.55) {$s{=}11$ / $5$\\[-1pt]podados};
+        % Nivel 4: 7
+        \node[sol] (n11) at (-2.5,-4.65) {$s{=}15$\\[-1pt]$\{3,5,7\}$};
+
+        \draw[arc] (n0) -- node[above left, font=\tiny]{$+3$} (n1);
+        \draw[arc] (n0) -- node[above right, font=\tiny]{$-3$} (n2);
+        \draw[arc] (n1) -- node[left, font=\tiny]{$+5$} (n3);
+        \draw[arc] (n1) -- node[right, font=\tiny]{$-5$} (n4);
+        \draw[arc] (n2) -- node[left, font=\tiny]{$+5$} (n5);
+        \draw[arc, UFSRed] (n2) -- node[right, font=\tiny]{$-5$} (n6);
+        \draw[arc, UFSRed] (n3) -- node[left, font=\tiny]{$+6$} (n7);
+        \draw[arc] (n3) -- node[right, font=\tiny]{$-6$} (n8);
+        \draw[arc, UFSRed] (n4) -- (n9);
+        \draw[arc, UFSRed] (n5) -- (n10);
+        \draw[arc, green!55!black] (n8) -- node[right, font=\tiny]{$+7$} (n11);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \begin{exampleblock}{Instância}
+        \scriptsize $S = \{3, 5, 6, 7\}$ (ordenado), alvo $d = 15$.
+      \end{exampleblock}
+      \medskip
+      \scriptsize Com soma parcial $s$ e soma restante $r = \sum_{j=k+1}^n s_j$,
+      um nó é \textbf{inviável} se:
+      \begin{enumerate}\scriptsize
+        \item \textbf{Excesso:} $s + s_{k+1} > d$ (como $S$ está ordenado, nenhum item restante cabe).
+        \item \textbf{Insuficiência:} $s + r < d$ (nem pegando tudo o que sobra chega a $d$).
+      \end{enumerate}
+      \smallskip
+      {\tiny Ordenar $S$ em ordem crescente fortalece muito a poda por excesso.}
+    \end{column}
+  \end{columns}
+  \fonte{Levitin (2012), \S 12.1, Fig.\ 12.4~\cite{levitin2012introduction}.}
+\end{frame}
+
+\begin{frame}{Recapitulando: Backtracking}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}\scriptsize
+      \item Backtracking = DFS na árvore de estados + teste de viabilidade (\texttt{promissor}) em cada nó.
+      \item Usa apenas $O(n)$ de memória (pilha de recursão).
+      \item Em $n$-Rainhas, checagem de colunas e diagonais elimina quase toda a árvore ($2\,057$ nós vs.\ $8^8$).
+      \item Em Soma de Subconjuntos, ordenar os elementos permite \textbf{dupla poda}: por excesso ($s + s_{k+1} > d$) e por insuficiência ($s + r < d$).
+    \end{itemize}
+  \end{block}
+  \fonte{Levitin (2012), \S 12.1~\cite{levitin2012introduction};
+    Golomb e Baumert (1965)~\cite{golomb1965backtrack}.}
+\end{frame}
+
+% =====================================================================
+\section{Branch and Bound (poda com limitante)}
+
+\begin{frame}{Por que precisamos de Branch and Bound?}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Problema:}\\[3pt]
+      \scriptsize E quando queremos \textbf{otimizar} uma função objetivo (maximizar valor na Mochila 0/1 ou minimizar custo no TSP)?
+      \begin{itemize}\scriptsize
+        \item Uma solução parcial pode ser perfeitamente \emph{viável}, mas incapaz de bater a melhor solução já encontrada.
+        \item Backtracking puro só poda por \textbf{inviabilidade} --- então exploraria quase todas as combinações viáveis!
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Solução:}\\[3pt]
+      \scriptsize Introduzir uma \textbf{função limitante} (\emph{bound}) em cada nó:
+      \begin{itemize}\scriptsize
+        \item Mantemos a \textbf{incumbente}: melhor solução viável completa achada até agora.
+        \item Calculamos o melhor valor \emph{otimista} alcançável na subárvore do nó.
+        \item Se mesmo o cenário otimista \textbf{não melhora} a incumbente, \textbf{podamos} toda a subárvore!
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \fonte{Land e Doig (1960)~\cite{land1960automatic};
+    Levitin (2012), \S 12.2~\cite{levitin2012introduction}.}
+\end{frame}
+
+\begin{frame}{Branch and Bound: definição e critério de poda}
+  \begin{block}{Definição}
+    \scriptsize \textbf{Branch and Bound} (ramificação e limitação) resolve problemas de
+    \textbf{otimização combinatória} mantendo:
+    \begin{enumerate}\scriptsize
+      \item \textbf{Incumbente}: melhor valor viável encontrado até o momento ($v^*$ em maximização; $z^*$ em minimização).
+      \item \textbf{Limitante otimista} do nó $u$:
+        \begin{itemize}\scriptsize
+          \item \emph{Maximização:} limitante \textbf{superior} $ub(u) \ge \text{valor de qualquer solução na subárvore de } u$.
+          \item \emph{Minimização:} limitante \textbf{inferior} $lb(u) \le \text{custo de qualquer solução na subárvore de } u$.
+        \end{itemize}
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Três razões para podar (encerrar) um nó $u$}
+    \scriptsize (1) $u$ é \textbf{inviável}; \;
+    (2) $u$ já é uma \textbf{folha} (atualiza incumbente se melhor); \;
+    (3) \textbf{Poda por limitante:} $ub(u) \le v^*$ (max) ou $lb(u) \ge z^*$ (min).
+  \end{exampleblock}
+  \fonte{Levitin (2012), \S 12.2~\cite{levitin2012introduction};
+    Dasgupta et al.\ (2008), \S 9.1~\cite{dasgupta2008algorithms}.}
+\end{frame}
+
+\begin{frame}{Como obter um bom limitante? Relaxação!}
+  \begin{columns}[c]
+    \begin{column}{0.53\textwidth}
+      \scriptsize O limitante $ub(u)$ (ou $lb(u)$) precisa satisfazer duas propriedades:
+      \begin{itemize}\scriptsize
+        \item<1-> \textbf{Admissibilidade (otimismo):} jamais pode subestimar o máximo real (ou superestimar o mínimo), senão podaria o ótimo verdadeiro!
+        \item<2-> \textbf{Rapidez:} deve ser calculado em tempo polinomial pequeno ($O(1)$ ou $O(n)$), pois roda em todo nó.
+        \item<3-> \textbf{Aperto (\emph{tightness}):} quanto mais próximo do ótimo real da subárvore, mais cedo ocorre a poda.
+      \end{itemize}
+      \smallskip
+      \uncover<4->{
+      \textbf{Receita padrão --- relaxação:} remova temporariamente alguma restrição difícil
+      (ex.: permita \emph{frações} de itens na mochila, ou ignore a restrição de ciclo único no TSP).}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9, transform shape]
+        % Reta de valores (maximizacao)
+        \draw[->, thick] (0,0) -- (5.2,0) node[right, font=\tiny]{valor};
+        \fill[UFSBlue] (1.4,0) circle (2.2pt);
+        \node[below, font=\tiny, UFSBlue, align=center] at (1.4,-0.15) {valor atual\\$v(u)$};
+        \fill[green!55!black] (2.6,0) circle (2.2pt);
+        \node[above, font=\tiny, green!55!black, align=center] at (2.6,0.15) {ótimo real\\na subárvore};
+        \fill[UFSRed] (3.3,0) circle (2.2pt);
+        \node[below, font=\tiny, UFSRed, align=center] at (3.3,-0.15) {incumbente\\$v^*$};
+        \fill[orange!85!black] (4.3,0) circle (2.2pt);
+        \node[above, font=\tiny, orange!85!black, align=center] at (4.3,0.15) {limitante frouxo\\$ub_{\text{frouxo}}(u)$};
+
+        % Limitante apertado
+        \draw[thick, green!50!black, decorate, decoration={brace, amplitude=4pt, mirror}]
+          (2.6,-0.95) -- (3.3,-0.95) node[midway, below=4pt, font=\tiny, align=center]
+          {se $ub_{\text{apertado}} \le v^*$\\ \textbf{PODA!}};
+        \draw[dashed, orange!85!black] (4.3,0) -- (4.3,-0.8) node[below, font=\tiny, align=center]
+          {não poda\\($ub > v^*$)};
+      \end{tikzpicture}
+      \medskip
+      {\tiny Há sempre um \emph{trade-off}: limitante mais apertado custa mais por nó, mas visita muito menos nós.}
+    \end{column}
+  \end{columns}
+  \fonte{Dasgupta et al.\ (2008), \S 9.1~\cite{dasgupta2008algorithms};
+    Horowitz e Sahni (1978), Cap.\ 8~\cite{horowitz1978fundamentals}.}
+\end{frame}
+
+\begin{frame}{Estratégias de busca: DFS, BFS e Best-First}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        nd/.style={rectangle, rounded corners=2pt, draw=UFSBlue, fill=UFSBlue!8,
+                   minimum width=3.9cm, minimum height=0.62cm, font=\tiny, align=left}
+      ]
+        \node[nd] (dfs) at (0,2.2) {\textbf{DFS (pilha / recursão)}\\
+          Memória $O(n)$; acha incumbente rápido, mas pode explorar ramo ruim.};
+        \node[nd] (bfs) at (0,1.1) {\textbf{BFS (fila FIFO)}\\
+          Explora por nível; memória pode crescer exponencialmente.};
+        \node[nd, fill=UFSYellow!25, draw=UFSYellow!80!black] (best) at (0,0)
+          {\textbf{Best-First (fila de prioridade / heap)}\\
+           Expande sempre o nó com \textbf{melhor limitante}!};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{block}{Propriedade do Best-First}
+        \scriptsize Em \emph{Best-First} (Levitin), retiramos da fila de prioridade o nó $u$ com
+        maior $ub(u)$ (max) ou menor $lb(u)$ (min):
+        \begin{itemize}\scriptsize
+          \item Assim que o topo da fila tem $ub(u) \le v^*$ (ou $lb(u) \ge z^*$),
+                \textbf{nenhum} nó restante pode melhorar a incumbente $\implies$ \textbf{parada imediata}!
+          \item Minimiza nós expandidos, mas exige memória proporcional à fronteira ativa.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \fonte{Levitin (2012), \S 12.2~\cite{levitin2012introduction};
+    Horowitz e Sahni (1978), \S 8.1~\cite{horowitz1978fundamentals}.}
+\end{frame}
+
+\begin{frame}{Recapitulando: Branch and Bound}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}\scriptsize
+      \item Branch and Bound estende a busca em árvore para \textbf{otimização} usando \textbf{incumbente} + \textbf{limitante otimista}.
+      \item Um nó é podado se for inviável, folha, ou se $ub(u) \le v^*$ (max) / $lb(u) \ge z^*$ (min).
+      \item Limitantes nascem de \textbf{relaxações} eficientes; quanto mais apertado, maior a poda.
+      \item \emph{Best-First} com heap prioriza o nó mais promissor e encerra assim que o topo não bate a incumbente.
+    \end{itemize}
+  \end{block}
+  \fonte{Levitin (2012), \S 12.2~\cite{levitin2012introduction};
+    Land e Doig (1960)~\cite{land1960automatic}.}
+\end{frame}
+
+% =====================================================================
+\section{Branch and Bound na prática}
+
+\begin{frame}{Por que Mochila 0/1 e Atribuição/TSP?}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Maximização (Mochila 0/1):}\\[3pt]
+      \scriptsize Já vimos PD em $\Theta(nW)$, mas se $W = 10^9$ (capacidade grande),
+      a tabela não cabe na memória!
+      \begin{itemize}\scriptsize
+        \item Branch and Bound \textbf{não depende} de $W$ na memória.
+        \item Usa a versão \textbf{fracionária} (gulosa!) como limitante superior.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Minimização (Atribuição e TSP):}\\[3pt]
+      \scriptsize Escolher permutações de custo mínimo em $n!$ possibilidades:
+      \begin{itemize}\scriptsize
+        \item Relaxar unicidade de coluna (Atribuição) ou conectividade do ciclo (TSP) gera limitantes inferiores imediatos.
+        \item Ilustra o caso simétrico: fila de prioridade \textbf{mínima} e poda $lb \ge z^*$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \fonte{Levitin (2012), \S 12.2~\cite{levitin2012introduction}.}
+\end{frame}
+
+\begin{frame}{Mochila 0/1: relaxação e limitante superior}
+  \begin{block}{Definição do limitante (Levitin, \S 12.2)}
+    \scriptsize Ordene os itens por razão valor/peso decrescente:
+    $v_1/w_1 \ge v_2/w_2 \ge \dots \ge v_n/w_n$.
+    Num nó no nível $i$, com peso acumulado $w \le W$ e valor $v$:
+    \begin{itemize}\scriptsize
+      \item \textbf{Limitante rápido $O(1)$:} preencha toda a folga $(W-w)$ à melhor taxa restante:
+            $ub_1 = v + (W - w)\,(v_{i+1}/w_{i+1})$ (e $ub_1 = v$ se $i = n$).
+      \item \textbf{Limitante fracionário $O(n-i)$:} preencha $(W-w)$ gulosamente com itens $i{+}1,\dots,n$
+            (pegando fração só do último que transbordar). É sempre $ub_{\text{frac}} \le ub_1$!
+    \end{itemize}
+  \end{block}
+  \begin{exampleblock}{Intuição}
+    \scriptsize Como nenhum item futuro vale mais por quilo que $v_{i+1}/w_{i+1}$, é impossível
+    obter mais que $ub_1$ (e menos ainda que $ub_{\text{frac}}$) com escolhas inteiras $0/1$.
+  \end{exampleblock}
+  \fonte{Levitin (2012), \S 12.2~\cite{levitin2012introduction}.}
+\end{frame}
+
+\begin{frame}{Exemplo 3: Mochila 0/1 passo a passo ($W = 10$)}
+  \begin{columns}[c]
+    \begin{column}{0.32\textwidth}
+      \scriptsize
+      \begin{tabular}{cccc}
+        \toprule
+        Item & $w_i$ & $v_i$ & $v_i/w_i$ \\
+        \midrule
+        1 & 4 & 40 & 10 \\
+        2 & 7 & 42 & 6 \\
+        3 & 5 & 25 & 5 \\
+        4 & 3 & 12 & 4 \\
+        \bottomrule
+      \end{tabular}
+      \smallskip
+      \begin{block}{Ordem Best-First}
+        \tiny
+        \begin{enumerate}\tiny
+          \item Expande \textbf{0} ($ub{=}100$).
+          \item Expande \textbf{1} ($ub{=}76 > 60$).
+          \item Expande \textbf{4} ($ub{=}70 > 60$).
+          \item Nó \textbf{5} atualiza $v^*{=}65$; expande \textbf{5} ($ub{=}69$).
+          \item Folha \textbf{8}: ótimo $v^*{=}65$.
+          \item Nós \textbf{6} ($64{\le}65$) e \textbf{2} ($60{\le}65$) \textbf{podados}!
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.66\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.69, transform shape]
+        % Nivel 0
+        \node[stbox] (n0) at (0,0) {\textbf{0}: $w{=}0, v{=}0$\\[-1pt]$ub{=}100$};
+        % Nivel 1
+        \node[stbox] (n1) at (-2.1,-1.15) {\textbf{1}: $w{=}4, v{=}40$\\[-1pt]$ub{=}76$};
+        \node[pruned] (n2) at (2.4,-1.15) {\textbf{2}: $w{=}0, v{=}0$\\[-1pt]$ub{=}60 \le 65$ \textbf{poda!}};
+        % Nivel 2
+        \node[pruned] (n3) at (-3.6,-2.35) {\textbf{3}: $w{=}11{>}10$\\[-1pt]\textbf{inviável}};
+        \node[stbox] (n4) at (-0.6,-2.35) {\textbf{4}: $w{=}4, v{=}40$\\[-1pt]$ub{=}70$};
+        % Nivel 3
+        \node[stbox] (n5) at (-2.1,-3.55) {\textbf{5}: $w{=}9, v{=}65$\\[-1pt]$ub{=}69$};
+        \node[pruned] (n6) at (1.3,-3.55) {\textbf{6}: $w{=}4, v{=}40$\\[-1pt]$ub{=}64 \le 65$ \textbf{poda!}};
+        % Nivel 4
+        \node[pruned] (n7) at (-3.5,-4.75) {\textbf{7}: $w{=}12{>}10$\\[-1pt]\textbf{inviável}};
+        \node[sol] (n8) at (-0.7,-4.75) {\textbf{8}: $w{=}9, v{=}65$\\[-1pt]\textbf{ÓTIMO $\{1,3\}$}};
+
+        \draw[arc] (n0) -- node[above left, font=\tiny]{com 1} (n1);
+        \draw[arc] (n0) -- node[above right, font=\tiny]{sem 1} (n2);
+        \draw[arc, UFSRed] (n1) -- node[left, font=\tiny]{com 2} (n3);
+        \draw[arc] (n1) -- node[right, font=\tiny]{sem 2} (n4);
+        \draw[arc] (n4) -- node[left, font=\tiny]{com 3} (n5);
+        \draw[arc] (n4) -- node[right, font=\tiny]{sem 3} (n6);
+        \draw[arc, UFSRed] (n5) -- node[left, font=\tiny]{com 4} (n7);
+        \draw[arc, green!55!black] (n5) -- node[right, font=\tiny]{sem 4} (n8);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \fonte{Levitin (2012), \S 12.2, Fig.\ 12.8~\cite{levitin2012introduction}.}
+\end{frame}
+
+\begin{frame}[fragile]{Núcleo do Branch and Bound (Best-First) em C}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny]
+int mochila_bb(Item it[], int n, int W) {
+    MaxHeap pq = heap_criar();
+    int melhor = 0; /* incumbente v* */
+    heap_push(&pq, (No){0, 0, 0, ub(it, n, W, 0, 0, 0)});
+    while (!heap_vazio(&pq)) {
+        No u = heap_pop(&pq);
+        if (u.ub <= melhor) break; /* Best-First: fim! */
+        if (u.nivel == n) continue;
+        int nw = u.w + it[u.nivel].w, nv = u.v + it[u.nivel].v;
+        if (nw <= W) { /* Ramo 1: inclui item u.nivel */
+            if (nv > melhor) melhor = nv;
+            double b = ub(it, n, W, u.nivel+1, nw, nv);
+            if (b > melhor) heap_push(&pq, (No){u.nivel+1,nw,nv,b});
+        }
+        /* Ramo 2: nao inclui item u.nivel */
+        double b2 = ub(it, n, W, u.nivel+1, u.w, u.v);
+        if (b2 > melhor) heap_push(&pq, (No){u.nivel+1,u.w,u.v,b2});
+    }
+    return melhor;
+}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.39\textwidth}
+      \begin{alertblock}{Por que \texttt{break} e não \texttt{continue}?}
+        \scriptsize Como o \texttt{MaxHeap} sempre devolve o nó de \textbf{maior} $ub$,
+        se \texttt{u.ub <= melhor}, então \textbf{todos} os demais nós na fila também
+        têm $ub \le \texttt{melhor}$. Podemos encerrar imediatamente!
+      \end{alertblock}
+      \smallskip
+      \begin{exampleblock}{No tutorial}
+        \scriptsize Implementaremos este código completo em C e compararemos \texttt{ub1} ($O(1)$)
+        com \texttt{ub\_frac} ($O(n)$) em instâncias aleatórias.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+  \fonte{Levitin (2012), \S 12.2~\cite{levitin2012introduction}.}
+\end{frame}
+
+\begin{frame}{Exemplo 4: Atribuição (minimização) passo a passo}
+  \begin{columns}[c]
+    \begin{column}{0.34\textwidth}
+      \scriptsize
+      Matriz de custos (pessoas $a..d$, tarefas $1..4$):
+      \medskip
+      \begin{tabular}{c|cccc|c}
+        \toprule
+        & 1 & 2 & 3 & 4 & min \\
+        \midrule
+        $a$ & 9 & \textbf{2} & 7 & 8 & 2 \\
+        $b$ & 6 & 4 & \textbf{3} & 7 & 3 \\
+        $c$ & 5 & 8 & \textbf{1} & 8 & 1 \\
+        $d$ & 7 & 6 & 9 & \textbf{4} & 4 \\
+        \bottomrule
+      \end{tabular}
+      \medskip
+      \begin{block}{Limitante inferior $lb$}
+        \tiny Custo já fixado $+$ soma do mínimo de cada linha restante sobre as \textbf{colunas livres}.
+        Na raiz: $lb = 2{+}3{+}1{+}4 = 10$.
+      \end{block}
+    \end{column}
+    \begin{column}{0.64\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.78, transform shape]
+        % Raiz
+        \node[stbox] (r) at (0,0) {raiz\\[-1pt]$lb{=}10$};
+        % Nivel 1 (pessoa a)
+        \node[pruned] (a1) at (-3.4,-1.2) {$a{\to}1$\\[-1pt]$lb{=}17$};
+        \node[stbox] (a2) at (-1.1,-1.2) {$a{\to}2$\\[-1pt]$lb{=}10$};
+        \node[pruned] (a3) at (1.2,-1.2) {$a{\to}3$\\[-1pt]$lb{=}20$};
+        \node[pruned] (a4) at (3.4,-1.2) {$a{\to}4$\\[-1pt]$lb{=}18$};
+        % Nivel 2 (pessoa b, dado a->2)
+        \node[stbox] (b1) at (-3.1,-2.5) {$b{\to}1$\\[-1pt]$lb{=}13$};
+        \node[pruned] (b3) at (-1.1,-2.5) {$b{\to}3$\\[-1pt]$lb{=}14$};
+        \node[pruned] (b4) at (0.9,-2.5) {$b{\to}4$\\[-1pt]$lb{=}17$};
+        % Nivel 3 (c e d, dado a->2, b->1)
+        \node[sol] (c3) at (-4.0,-3.9) {$c{\to}3, d{\to}4$\\[-1pt]$z^*{=}13$ \textbf{ÓTIMO}};
+        \node[pruned] (c4) at (-1.8,-3.9) {$c{\to}4, d{\to}3$\\[-1pt]$z{=}25$};
+
+        \foreach \x in {a1,a2,a3,a4} \draw[arc] (r) -- (\x);
+        \foreach \x in {b1,b3,b4} \draw[arc] (a2) -- (\x);
+        \draw[arc, green!55!black] (b1) -- (c3);
+        \draw[arc, UFSRed] (b1) -- (c4);
+
+        % Nota de poda
+        \node[font=\tiny, UFSRed, align=left] at (2.3,-3.6)
+          {Todos os outros nós ativos\\têm $lb \ge 14 > z^*{=}13$\\$\implies$ \textbf{podados!}};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \fonte{Levitin (2012), \S 12.2, Fig.\ 12.6~\cite{levitin2012introduction}.}
+\end{frame}
+
+\begin{frame}{Conexão com o Caixeiro Viajante (TSP)}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \scriptsize O Problema da Atribuição é ótimo para aprender $lb$, mas está em \textbf{P}
+      (algoritmo húngaro, $O(n^3)$). Já o \textbf{TSP} (menor ciclo hamiltoniano) é \textbf{NP-difícil}!
+      \medskip
+
+      \textbf{Limitante inferior clássico para TSP simétrico:}
+      cada vértice $v$ de um ciclo tem grau $2$, logo a soma das duas arestas incidentes a $v$
+      no ciclo é $\ge e_{v,1} + e_{v,2}$ (as duas menores arestas incidentes a $v$):
+      \[
+        lb = \left\lceil \frac{1}{2} \sum_{v \in V} \bigl(e_{v,1} + e_{v,2}\bigr) \right\rceil.
+      \]
+      Quando uma aresta $(u,v)$ é \emph{forçada} num ramo, ela entra no cálculo de $u$ e $v$ no lugar da $2^{\text{a}}$ menor.
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.88, transform shape]
+        \node[stnode] (a) at (0,1.6) {$a$};
+        \node[stnode] (b) at (2.1,1.6) {$b$};
+        \node[stnode] (c) at (2.7,0) {$c$};
+        \node[stnode] (d) at (1.05,-1.1) {$d$};
+        \node[stnode] (e) at (-0.6,0) {$e$};
+        \draw[thick, UFSBlue] (a) -- node[above, font=\tiny]{3} (b);
+        \draw[thick, UFSBlue] (b) -- node[right, font=\tiny]{6} (c);
+        \draw[thick, UFSBlue] (c) -- node[below right, font=\tiny]{3} (d);
+        \draw[thick, UFSBlue] (d) -- node[below left, font=\tiny]{2} (e);
+        \draw[thick, UFSBlue] (e) -- node[left, font=\tiny]{5} (a);
+        \draw[gray!60, dashed] (a) -- node[pos=0.3, font=\tiny]{1} (c);
+        \draw[gray!60, dashed] (b) -- node[pos=0.7, font=\tiny]{7} (d);
+        \draw[gray!60, dashed] (b) -- node[pos=0.3, font=\tiny]{9} (e);
+        \draw[gray!60, dashed] (a) -- node[pos=0.6, font=\tiny]{5} (d);
+        \draw[gray!60, dashed] (c) -- node[pos=0.6, font=\tiny]{4} (e);
+      \end{tikzpicture}
+      \smallskip
+      {\tiny\textbf{No desafio final do tutorial:} você implementará o Branch and Bound para TSP com esse limitante!}
+    \end{column}
+  \end{columns}
+  \fonte{Levitin (2012), \S 12.2, Fig.\ 12.10~\cite{levitin2012introduction};
+    Dasgupta et al.\ (2008), \S 9.1~\cite{dasgupta2008algorithms}.}
+\end{frame}
+
+\begin{frame}{Recapitulando: Branch and Bound na prática}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}\scriptsize
+      \item Na \textbf{Mochila 0/1}, ordenar por $v_i/w_i$ permite um limitante superior $O(1)$ (ou fracionário $O(n)$) e resolve o exemplo $W=10$ visitando apenas $9$ nós.
+      \item No \textbf{Problema da Atribuição}, mínimos de linha sobre colunas livres dão um limitante inferior que prova $z^* = 13$ em $9$ nós (em vez de $4! = 24$ folhas).
+      \item A mesma arquitetura com fila de prioridade se aplica diretamente ao \textbf{TSP} NP-difícil.
+    \end{itemize}
+  \end{block}
+  \fonte{Levitin (2012), \S 12.2~\cite{levitin2012introduction}.}
+\end{frame}
+
+% =====================================================================
+\section{Comparação e limites práticos}
+
+\begin{frame}{Por que entender os limites da poda?}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Problema:}\\[3pt]
+      \scriptsize A poda resolve todos os problemas NP-difíceis em tempo rápido?
+      \begin{itemize}\scriptsize
+        \item \textbf{Não!} Existem instâncias adversárias onde quase nenhum nó é podado (ex.: Mochila com todos $v_i/w_i$ iguais).
+        \item Uma escolha ruim de ordem de ramificação ou um limitante frouxo faz o algoritmo degenerar em força bruta.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Solução:}\\[3pt]
+      \scriptsize Saber \textbf{quando} usar cada paradigma e como potencializar a poda:
+      \begin{itemize}\scriptsize
+        \item Ordenar variáveis (maior razão $v_i/w_i$, mais restrita primeiro).
+        \item Começar com uma \textbf{heurística gulosa} para obter uma boa incumbente inicial logo na raiz!
+        \item Comparar com Programação Dinâmica quando há subproblemas sobrepostos pequenos.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \fonte{Dasgupta et al.\ (2008), \S 9.1~\cite{dasgupta2008algorithms};
+    Kleinberg e Tardos (2006), Cap.\ 10~\cite{kleinberg2006algorithm}.}
+\end{frame}
+
+\begin{frame}{Comparação entre os paradigmas de busca e otimização}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{lcccc}
+    \toprule
+    & \textbf{Força Bruta} & \textbf{Backtracking} & \textbf{Branch \& Bound} & \textbf{Prog.\ Dinâmica} \\
+    \midrule
+    Tipo de problema & busca / otim. & viabilidade / busca & otimização & otimização \\
+    Usa poda? & não & viabilidade & viab.\ + limitante & reutiliza subprobl. \\
+    Ordem de busca & qualquer & DFS & Best-First / DFS / BFS & bottom-up / memo \\
+    Memória típica & $O(n)$ & $O(n)$ & $O(n)$ (DFS) a exp.\ (BF) & tabela de estados \\
+    Pior caso (NP-dif.) & exponencial & exponencial & exponencial & pseudopol./exp. \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \medskip
+  \begin{exampleblock}{Regra prática (Mochila 0/1)}
+    \scriptsize Se $W$ é pequeno ($W \le 10^5$), \textbf{PD} em $\Theta(nW)$ é garantida e previsível.
+    Se $W$ é enorme ($W = 10^9$) ou pesos são reais, \textbf{Branch and Bound} brilha.
+  \end{exampleblock}
+  \fonte{Levitin (2012), Cap.\ 12~\cite{levitin2012introduction};
+    Ziviani (2011), Cap.\ 8~\cite{ziviani2011projeto}.}
+\end{frame}
+
+\begin{frame}{Impacto da poda na prática (escala logarítmica)}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.68]
+        \draw[->, thick] (0,0) -- (6.2,0) node[right, font=\scriptsize]{$n$};
+        \draw[->, thick] (0,0) -- (0,4.8) node[above, font=\scriptsize]{$\log_{10}(\text{nós})$};
+        % Marcas
+        \foreach \x/\lab in {1/4, 2.5/8, 4/12, 5.5/16} {
+          \draw (\x,0.08) -- (\x,-0.08) node[below, font=\tiny]{\lab};
+        }
+        \foreach \y/\lab in {1/2, 2/4, 3/6, 4/8} {
+          \draw (0.08,\y) -- (-0.08,\y) node[left, font=\tiny]{$10^{\lab}$};
+        }
+        % Forca bruta n! / 2^n
+        \draw[UFSRed, very thick, domain=0.5:3.8, samples=40]
+          plot (\x, {0.15 + 0.55*\x + 0.16*\x*\x}) node[right, font=\tiny]{Força bruta};
+        % Backtracking / B&B frouxo
+        \draw[orange!85!black, very thick, domain=0.5:5.3, samples=40]
+          plot (\x, {0.1 + 0.42*\x + 0.05*\x*\x}) node[right, font=\tiny]{Poda simples};
+        % B&B apertado
+        \draw[UFSBlue, very thick, domain=0.5:5.6, samples=40]
+          plot (\x, {0.1 + 0.30*\x + 0.015*\x*\x}) node[right, font=\tiny]{Limitante apertado};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Lição fundamental}
+        \scriptsize Todas as curvas ainda crescem \textbf{exponencialmente} no pior caso, mas
+        reduzir a base de $2^n$ para algo como $1{,}2^n$ (ou cortar ramos cedo) muda o limite
+        resolvível em $1$ segundo de $n \approx 25$ para $n \approx 100+$!
+      \end{block}
+      \smallskip
+      {\scriptsize É exatamente assim que \emph{solvers} modernos de programação inteira (CPLEX, Gurobi, HiGHS) e SAT resolvem instâncias industriais.}
+    \end{column}
+  \end{columns}
+  \fonte{Dasgupta et al.\ (2008), \S 9.1~\cite{dasgupta2008algorithms};
+    Kleinberg e Tardos (2006), Cap.\ 10~\cite{kleinberg2006algorithm}.}
+\end{frame}
+
+\begin{frame}{Fechando o ciclo}
+  \begin{block}{Recapitulando a aula}
+    \begin{itemize}\scriptsize
+      \item \textbf{Backtracking}: DFS com poda por \emph{viabilidade} ($n$-Rainhas, Soma de Subconjuntos).
+      \item \textbf{Branch and Bound}: adiciona \emph{incumbente} + \emph{limitante por relaxação} para problemas de otimização (Mochila 0/1, Atribuição, TSP).
+      \item \textbf{Três alavancas práticas}: (1) boa incumbente inicial (guloso), (2) limitante apertado e rápido, (3) ordem inteligente de ramificação (\emph{Best-First} ou ordenação de variáveis).
+    \end{itemize}
+  \end{block}
+  \medskip
+  {\scriptsize
+  \textbf{Próxima aula:} Exercícios e revisão da Unidade 3; acompanhamento da lista de reduções polinomiais.
+  \smallskip
+
+  \textbf{Para estudar:} Levitin, \S\S 12.1--12.2; Dasgupta et al., \S 9.1.
+  No tutorial em Jupyter, implemente em C o limitante fracionário da Mochila 0/1 e o desafio do TSP!}
+  \fonte{Levitin (2012), Cap.\ 12~\cite{levitin2012introduction};
+    Cormen et al.\ (2012), Cap.\ 34~\cite{cormen2012algoritmos}.}
+\end{frame}
+
+% =====================================================================
+\section*{Referências}
+\begin{frame}[allowframebreaks]{Referências}
+  \tiny
+  \nocite{*}
+  \bibliographystyle{plain}
+  \bibliography{referencias}
+\end{frame}
+
+\end{document}

@@ -226,6 +226,15 @@ title: "COMP0498 — Algoritmos e Estruturas de Dados II — Turma 2 · 2026/2"
     </div>
   </a>
 
+  <a class="week-card" href="{{ 'algoritmos-2/2026-2-T02/aula-24-backtracking-e-branch-and-bound' | relative_url }}">
+    <div class="week-num">24</div>
+    <div class="week-body">
+      <div class="week-title">Backtracking e Branch and Bound</div>
+      <div class="week-desc">Espaço de estados e busca exata; backtracking nas n-rainhas e na soma de subconjuntos; branch and bound com limitante na mochila 0/1, na atribuição e no caixeiro viajante; comparação e limites práticos.</div>
+      <div class="week-badges"><span class="week-badge pdf">1 PDF</span><span class="week-badge">1 Notebook</span></div>
+    </div>
+  </a>
+
   <a class="week-card" href="{{ 'algoritmos-2/2026-2-T02/lista-de-exercicios' | relative_url }}" style="background: #eef7f1; border-color: #1f6f43;">
     <div class="week-num" style="color: #1f6f43;">📝</div>
     <div class="week-body">
