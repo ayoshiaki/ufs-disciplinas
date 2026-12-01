@@ -152,4 +152,13 @@ title: "COMP0496 — Programação A — Turma 1 · 2026/2"
     </div>
   </a>
 
+  <a class="week-card" href="{{ 'programacao-a/2026-2-T01/semana-13' | relative_url }}">
+    <div class="week-num">13</div>
+    <div class="week-body">
+      <div class="week-title">Projeto Bancário · Etapa 6</div>
+      <div class="week-desc">Persistência em JSON, transações e visualização de dados bancários.</div>
+      <div class="week-badges"><span class="week-badge nb">1 notebook</span></div>
+    </div>
+  </a>
+
 </div>
