@@ -1,0 +1,1275 @@
+\documentclass[aspectratio=169]{beamer}
+
+% Tema UFS --- Universidade Federal de Sergipe
+\usetheme{UFS}
+
+% Pacotes base
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{xcolor}
+
+% TikZ e bibliotecas
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, matrix, fit,
+  backgrounds, decorations.pathreplacing, shadows, patterns, calc}
+
+% Listagens --- paleta VS Code Light+
+\usepackage{listings}
+\definecolor{bgcolor}{HTML}{FFFFFF}
+\definecolor{linecolor}{HTML}{DDDDDD}
+\definecolor{numcolor}{HTML}{999999}
+\definecolor{kwcolor}{HTML}{0000FF}
+\definecolor{strcolor}{HTML}{A31515}
+\definecolor{cmtcolor}{HTML}{008000}
+
+% listings nao conhece JavaScript/JSX: definimos a linguagem
+\lstdefinelanguage{JavaScript}{
+  morekeywords={const,let,var,function,return,import,from,export,default,
+    if,else,for,while,new,class,extends,super,this,typeof,null,undefined,
+    true,false,async,await,of,in,delete},
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  sensitive=true,
+}
+
+\lstdefinestyle{ufsStyle}{
+  backgroundcolor=\color{bgcolor},
+  basicstyle=\ttfamily\footnotesize\color{black},
+  keywordstyle=\color{kwcolor}\bfseries,
+  stringstyle=\color{strcolor},
+  commentstyle=\color{cmtcolor}\itshape,
+  numberstyle=\tiny\color{numcolor},
+  numbers=left, numbersep=12pt,
+  xleftmargin=20pt, framexleftmargin=20pt,
+  breaklines=true, tabsize=2,
+  keepspaces=true, showspaces=false,
+  showstringspaces=false, showtabs=false,
+  frame=single, rulecolor=\color{linecolor},
+  framesep=4pt, captionpos=b, upquote=true,
+  columns=fullflexible,
+  literate=%
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1 {ã}{{\~a}}1 {õ}{{\~o}}1
+    {ç}{{\c c}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+    {Ú}{{\'U}}1 {Ç}{{\c C}}1 {à}{{\`a}}1 {`}{{\`{}}}1,
+}
+\lstset{style=ufsStyle, language=JavaScript}
+
+\lstdefinestyle{js}{
+  style=ufsStyle, language=JavaScript, numbers=none,
+  basicstyle=\ttfamily\scriptsize\color{black},
+  aboveskip=4pt, belowskip=1pt,
+}
+\lstdefinestyle{jsx}{
+  style=ufsStyle, language=JavaScript, numbers=none,
+  basicstyle=\ttfamily\tiny\color{black},
+  aboveskip=3pt, belowskip=1pt,
+}
+
+% --- Estilos TikZ reutilizados ---
+\tikzset{
+  cx/.style={rectangle, draw=UFSBlue, fill=UFSBlue!8, rounded corners,
+    minimum width=2.8cm, minimum height=0.8cm, font=\scriptsize, align=center},
+  cxr/.style={rectangle, draw=UFSRed, fill=UFSRed!8, rounded corners,
+    minimum width=2.8cm, minimum height=0.8cm, font=\scriptsize, align=center},
+  cxy/.style={rectangle, draw=UFSYellow!80!black, fill=UFSYellow!20,
+    rounded corners, minimum width=2.8cm, minimum height=0.8cm,
+    font=\scriptsize, align=center},
+  cxg/.style={rectangle, draw=UFSGray, fill=black!4, rounded corners,
+    minimum width=2.8cm, minimum height=0.8cm, font=\scriptsize, align=center},
+  cel/.style={rectangle, draw=UFSGray, fill=white, rounded corners=3pt,
+    minimum width=2.6cm, minimum height=0.55cm, font=\tiny, align=center},
+  seta/.style={->, thick, UFSBlue, >={Stealth[length=4pt]}},
+  setar/.style={->, thick, UFSRed, >={Stealth[length=4pt]}},
+  setag/.style={->, thick, UFSGray, >={Stealth[length=4pt]}},
+  rot/.style={font=\tiny, text=UFSGray},
+  item/.style={rectangle, draw=UFSBlue, fill=UFSBlue!10, rounded corners,
+    minimum width=10.2cm, minimum height=0.68cm, font=\small},
+}
+
+% Referencia da fonte no rodape do frame
+\newcommand{\fonte}[1]{\vfill\hfill{\scriptsize\textcolor{UFSGray}{Fonte: #1}}}
+
+% --- Metadados ---
+\title{Listas, navegação e dados da rede}
+\subtitle{A agenda de contatos que rola, abre detalhes e busca na internet}
+\author{Prof.\ André Yoshiaki Kashiwabara}
+\institute{DCOMP -- Universidade Federal de Sergipe\\
+\texttt{andreyoshiaki@dcomp.ufs.br}}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ==================================================================
+\begin{frame}{O que você vai aprender hoje}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[item] (t1) at (0, 0)    {Listas que rolam sem gastar a memória do celular};
+    \node[item] (t2) at (0,-0.90) {Conteúdo fora do entalhe e da barra de gestos};
+    \node[item] (t3) at (0,-1.80) {Mais de uma tela: navegar, voltar e levar dados junto};
+    \node[item] (t4) at (0,-2.70) {Dados que chegam da internet, com espera e com erro};
+    \draw[seta] (t1) -- (t2);
+    \draw[seta] (t2) -- (t3);
+    \draw[seta] (t3) -- (t4);
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% ==================================================================
+\begin{frame}{Onde a aula termina}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \textbf{A meta de hoje}\\[0.3em]
+      Uma \emph{agenda de contatos}: trinta pessoas buscadas na internet,
+      uma lista que rola e filtra, e um toque em qualquer nome abre a tela
+      de detalhe. Puxar a lista para baixo traz outras trinta.
+
+      \medskip
+      \textbf{De onde partimos}\\[0.3em]
+      O exercício de casa: o componente \texttt{Cartao}, quatro contatos
+      escritos no arquivo e um filtro por nome. Continua tudo no Snack.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.82, transform shape]
+        % tela 1: lista
+        \draw[rounded corners=5pt, draw=UFSGray, fill=black!3] (0,0) rectangle (2.7,4.3);
+        \fill[UFSBlue!15] (0.05,3.75) rectangle (2.65,4.25);
+        \node[font=\tiny\bfseries] at (1.35,4.0) {Contatos};
+        \draw[rounded corners=2pt, draw=UFSGray, fill=white] (0.2,3.3) rectangle (2.5,3.6);
+        \node[font=\tiny, text=UFSGray] at (1.35,3.45) {buscar pelo nome};
+        \foreach \y/\nome in {2.8/Gertrudes, 2.2/Damião, 1.6/Boavida, 1.0/Izete, 0.4/Tita} {
+          \draw[fill=UFSBlue!25, draw=UFSBlue] (0.45,\y) circle (0.2);
+          \node[font=\tiny, anchor=west] at (0.75,\y) {\nome};
+          \node[font=\tiny, text=UFSGray] at (2.4,\y) {$\rangle$};
+        }
+        % tela 2: detalhe
+        \draw[rounded corners=5pt, draw=UFSGray, fill=white] (3.4,0) rectangle (6.1,4.3);
+        \fill[UFSBlue!15] (3.45,3.75) rectangle (6.05,4.25);
+        \node[font=\tiny\bfseries] at (4.75,4.0) {$\langle$\ Gertrudes Campos};
+        \draw[fill=UFSBlue!25, draw=UFSBlue] (4.75,2.9) circle (0.55);
+        \node[font=\scriptsize\bfseries] at (4.75,2.0) {Gertrudes Campos};
+        \node[font=\tiny, text=UFSGray] at (4.75,1.65) {Itabuna (Piauí)};
+        \draw[rounded corners=3pt, fill=UFSRed, draw=UFSRed] (3.95,0.7) rectangle (5.55,1.15);
+        \node[font=\tiny, text=white] at (4.75,0.92) {3 curtidas};
+        \draw[seta] (2.55,2.8) to[bend left=20] node[rot, above] {toque} (3.4,3.2);
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================================================================
+\section{De onde partimos}
+% ==================================================================
+
+\begin{frame}{Pergunta}
+  \begin{center}
+    \vspace{0.8em}
+    {\Large No exercício de casa, cada cartão tinha o seu contador de curtidas.}
+
+    \vspace{0.6em}
+    {\Large Onde deve morar o \texttt{useState} das curtidas?}
+
+    \vspace{1.4em}
+    \begin{tikzpicture}
+      \node[cel, minimum width=4.6cm, minimum height=0.9cm] at (-2.9,0)
+        {no \texttt{App}, um número só\\ para todos os cartões?};
+      \node[cel, minimum width=4.6cm, minimum height=0.9cm] at (2.9,0)
+        {dentro do \texttt{Cartao},\\ um estado por cartão?};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}[fragile]{Resposta: cada instância tem a sua memória}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+\begin{lstlisting}[style=jsx]
+function Cartao({ nome, usuario, foto }) {
+  // cada <Cartao> na tela ganha o SEU estado
+  const [curtidas, setCurtidas] = useState(0);
+  ...
+}
+
+{visiveis.map((c) => (
+  <Cartao key={c.id} nome={c.nome} ... />
+))}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{center}
+      \begin{tikzpicture}
+        \node[cx, minimum width=1.6cm] (app) at (0,1.3) {\texttt{App}\\ busca};
+        \node[cel, minimum width=1.3cm] (a) at (-1.5,0) {Ada\\ 2};
+        \node[cel, minimum width=1.3cm] (b) at (0,0) {Alan\\ 0};
+        \node[cel, minimum width=1.3cm] (c) at (1.5,0) {Grace\\ 5};
+        \draw[setag] (app) -- (a);
+        \draw[setag] (app) -- (b);
+        \draw[setag] (app) -- (c);
+      \end{tikzpicture}
+      \end{center}
+      \small O estado fica preso à \emph{posição} do componente na árvore,
+      identificada pela \texttt{key}. Por isso a \texttt{key} precisa ser
+      estável: o \texttt{id}, nunca o índice.
+    \end{column}
+  \end{columns}
+  \fonte{React Docs, ``Preserving and Resetting State'' e ``Rendering Lists''~\cite{react2025docs}}
+\end{frame}
+
+\begin{frame}{O problema que sobrou do exercício}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \textbf{O que acontece com quatro cartões}\\[0.3em]
+      O quarto cartão fica cortado na borda de baixo --- e não há gesto
+      que o traga para cima. O campo de busca ainda disputa espaço com o
+      relógio do celular.
+
+      \medskip
+      \textbf{Por quê}\\[0.3em]
+      Uma \texttt{View} é uma caixa de tamanho fixo. O que não cabe nela
+      simplesmente fica de fora: a \texttt{View} \emph{não rola}.
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.78, transform shape]
+        \draw[rounded corners=6pt, draw=UFSGray, fill=black!3] (0,0) rectangle (2.6,4.0);
+        \fill[black] (0.9,3.82) rectangle (1.7,3.95);
+        \foreach \y in {2.95, 1.95, 0.95} {
+          \draw[rounded corners=3pt, fill=white, draw=UFSBlue] (0.2,\y) rectangle (2.4,\y+0.8);
+        }
+        \draw[rounded corners=3pt, fill=white, draw=UFSRed, dashed] (0.2,-0.05) rectangle (2.4,0.75);
+        \draw[rounded corners=3pt, draw=UFSRed, dashed] (0.2,-1.05) rectangle (2.4,-0.25);
+        \node[rot, text=UFSRed] at (1.3,-1.3) {fora da tela, inalcançável};
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+  \end{columns}
+  \fonte{React Native Docs, ``ScrollView''~\cite{reactnative2025docs}}
+\end{frame}
+
+% ==================================================================
+\section{Listas que rolam}
+% ==================================================================
+
+\begin{frame}{Por que precisamos de um componente que rola?}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Problema:}\\[0.3em]
+      O conteúdo cresce, mas a tela do celular tem tamanho fixo.
+      Na web a página rola sozinha; no celular, nada rola se você não pedir.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Solução:}\\[0.3em]
+      Um contêiner com \emph{dois} tamanhos --- o da janela e o do
+      conteúdo --- que desloca o conteúdo sob a janela com o dedo.
+    \end{column}
+  \end{columns}
+  \begin{center}
+  \begin{tikzpicture}[scale=0.55, transform shape]
+    \draw[draw=UFSGray, fill=UFSBlue!6] (0,0) rectangle (2.2,1.5);
+    \node[rot] at (1.1,1.7) {janela};
+    \draw[draw=UFSBlue, dashed] (0.1,-1.1) rectangle (2.1,2.3);
+    \node[rot, text=UFSBlue, anchor=west] at (2.2,-0.9) {conteúdo};
+    \draw[setar, <->] (-0.3,-1.0) -- (-0.3,2.2);
+    \node[rot, text=UFSRed, rotate=90] at (-0.55,0.6) {rolagem};
+  \end{tikzpicture}
+  \end{center}
+  \fonte{React Native Docs, ``ScrollView'' e ``Using List Views''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{ScrollView}: a solução mais direta}
+  \begin{block}{Definição}
+    \texttt{ScrollView} é um contêiner que rola e que \textbf{cria todos os
+    filhos de uma vez}, estejam ou não visíveis.
+  \end{block}
+\begin{lstlisting}[style=js]
+<ScrollView>
+  {CONTATOS.map((c) => <Linha key={c.id} nome={c.nome} />)}
+</ScrollView>
+\end{lstlisting}
+  \begin{exampleblock}{Intuição}
+    Um rolo de papel já todo impresso: bom para formulários e telas de
+    ajustes --- conteúdo curto e conhecido.
+  \end{exampleblock}
+  \fonte{React Native Docs, ``ScrollView''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Pergunta}
+\begin{lstlisting}[style=js]
+const CONTATOS = Array.from({ length: 1000 }, (_, i) => ({
+  id: String(i + 1),
+  nome: `Contato ${i + 1}`,
+}));
+
+<ScrollView>
+  {CONTATOS.map((c) => <Linha key={c.id} nome={c.nome} />)}
+</ScrollView>
+\end{lstlisting}
+  \begin{center}
+    \vspace{0.4em}
+    {\large A tela mostra umas 14 linhas por vez.}\\[0.3em]
+    {\large Quantas \texttt{Linha} existem na memória logo que a tela abre?}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Resposta: as mil --- e é por isso que existe a \texttt{FlatList}}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \textbf{Linhas na memória} & \textbf{ao abrir} & \textbf{depois de rolar até o fim} \\
+    \midrule
+    \texttt{ScrollView} & 1000 & 1000 \\
+    \texttt{FlatList}   & 153  & 302 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  {\scriptsize\color{UFSGray} Medido com os exemplos \texttt{01-scrollview} e
+  \texttt{02-flatlist} em uma janela de 390$\times$800; no seu celular os números
+  mudam, a proporção não.}
+  \begin{alertblock}{O custo que o usuário sente}
+    Mil linhas criadas antes do primeiro quadro: a tela demora a aparecer,
+    a memória enche e, com fotos, o aplicativo pode ser encerrado pelo sistema.
+  \end{alertblock}
+  \fonte{React Native Docs, ``Using List Views'' e ``Optimizing FlatList Configuration''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}{\texttt{FlatList}: Definição}
+  \begin{block}{Definição}
+    \texttt{FlatList} é uma lista \textbf{virtualizada}: recebe o vetor de dados
+    inteiro, mas só cria os itens que estão dentro de uma janela ao redor da
+    parte visível. Os que se afastam dessa janela são descartados.
+  \end{block}
+  \begin{exampleblock}{Intuição}
+    Uma esteira de restaurante japonês: o cardápio tem mil pratos, mas só
+    circulam na esteira os que estão perto de você. O cozinheiro prepara
+    o próximo quando você se aproxima dele.
+  \end{exampleblock}
+  \fonte{React Native Docs, ``FlatList'' e ``VirtualizedList''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}{A janela de virtualização}
+  \begin{center}
+  \begin{tikzpicture}
+    % itens
+    \foreach \i in {0,...,17} {
+      \pgfmathsetmacro{\x}{\i*0.62}
+      \ifnum\i<3
+        \draw[draw=UFSGray!60, dashed] (\x,0) rectangle (\x+0.52,0.9);
+      \else\ifnum\i>14
+        \draw[draw=UFSGray!60, dashed] (\x,0) rectangle (\x+0.52,0.9);
+      \else
+        \draw[draw=UFSBlue, fill=UFSBlue!15] (\x,0) rectangle (\x+0.52,0.9);
+      \fi\fi
+    }
+    \draw[very thick, UFSRed] (7*0.62-0.05,-0.12) rectangle (10*0.62+0.57,1.02);
+    \node[rot, text=UFSRed] at (8.5*0.62+0.26,1.3) {parte visível};
+    \node[rot] at (0.85,1.3) {descartados};
+    \node[rot] at (10.0,1.3) {ainda não criados};
+    \draw[decorate, decoration={brace, mirror, amplitude=5pt}, UFSBlue]
+      (3*0.62,-0.2) -- (14*0.62+0.52,-0.2);
+    \node[rot, text=UFSBlue] at (8.5*0.62+0.26,-0.65)
+      {janela: itens que existem na memória (\texttt{windowSize}, padrão 21 telas)};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Ao abrir, cria só \texttt{initialNumToRender} itens (padrão: 10) e completa a janela aos poucos.
+    \item Ao rolar, a janela anda junto: cria à frente, descarta atrás.
+    \item O custo passa a depender do tamanho da \emph{tela}, não do tamanho da \emph{lista}.
+  \end{itemize}
+  \fonte{React Native Docs, ``Optimizing FlatList Configuration''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Anatomia da \texttt{FlatList}: três propriedades}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+\begin{lstlisting}[style=jsx]
+<FlatList
+  data={CONTATOS}
+  keyExtractor={(c) => c.id}
+  renderItem={({ item }) => (
+    <Linha nome={item.nome} />
+  )}
+/>
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \textbf{\texttt{data}} --- o vetor inteiro, do jeito que está.
+
+      \smallskip
+      \textbf{\texttt{keyExtractor}} --- recebe um item e devolve a sua chave (texto).
+
+      \smallskip
+      \textbf{\texttt{renderItem}} --- recebe \emph{um} item e devolve o JSX dele.
+    \end{column}
+  \end{columns}
+  \begin{alertblock}{A armadilha das chaves em \texttt{renderItem}}
+    \texttt{renderItem} recebe um objeto \texttt{\{ item, index, ... \}}, não o
+    contato. Escrever \texttt{(contato) => contato.nome} dá \texttt{undefined};
+    o certo é desestruturar: \texttt{(\{ item \}) => item.nome}.
+  \end{alertblock}
+  \fonte{React Native Docs, ``FlatList'', props \texttt{data}, \texttt{renderItem}, \texttt{keyExtractor}~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}{Do \texttt{map} para a \texttt{FlatList}: o que vai para onde}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[cxg, minimum width=4.6cm, minimum height=0.45cm, font=\scriptsize\ttfamily] (m1) at (-3.2,1.0) {\{visiveis.map((c) => (};
+    \node[cxg, minimum width=4.6cm, minimum height=0.45cm, font=\scriptsize\ttfamily] (m2) at (-3.2,0.4) {<Cartao key=\{c.id\} ... />};
+    \node[cxg, minimum width=4.6cm, minimum height=0.45cm, font=\scriptsize\ttfamily] (m3) at (-3.2,-0.2) {))\}};
+    \node[cx, minimum width=5.0cm, minimum height=0.45cm, font=\scriptsize\ttfamily] (f1) at (3.4,1.0) {data=\{visiveis\}};
+    \node[cx, minimum width=5.0cm, minimum height=0.45cm, font=\scriptsize\ttfamily] (f2) at (3.4,0.4) {keyExtractor=\{(c) => c.id\}};
+    \node[cx, minimum width=5.0cm, minimum height=0.45cm, font=\scriptsize\ttfamily] (f3) at (3.4,-0.2) {renderItem=\{(\{ item \}) => <Cartao .../>\}};
+    \draw[seta] (m1.east) -- (f1.west);
+    \draw[seta] (m2.east) -- (f2.west);
+    \draw[seta] (m2.east) -- (f3.west);
+    \node[rot] at (-3.2,1.45) {antes};
+    \node[rot] at (3.4,1.45) {depois};
+  \end{tikzpicture}
+  \end{center}
+  \begin{block}{Três extras que a agenda vai usar}
+    \begin{itemize}
+      \item \texttt{ItemSeparatorComponent} --- desenhado \emph{entre} os itens, não depois do último;
+      \item \texttt{ListEmptyComponent} --- aparece quando \texttt{data} está vazio (a busca sem resultado);
+      \item \texttt{refreshing} + \texttt{onRefresh} --- o gesto de puxar para atualizar.
+    \end{itemize}
+  \end{block}
+  \fonte{React Native Docs, ``FlatList''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}{Quando usar cada um}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lL{5.0cm}L{5.2cm}@{}}
+    \toprule
+    & \textbf{Use quando} & \textbf{Evite quando} \\
+    \midrule
+    \texttt{View} + \texttt{map}
+      & poucos itens fixos (etiquetas, botões)
+      & a quantidade depende dos dados \\
+    \texttt{ScrollView}
+      & conteúdo curto e variado: formulário, ajustes
+      & a lista pode ter centenas de itens \\
+    \texttt{FlatList}
+      & muitos itens iguais, ou quantidade desconhecida
+      & são poucos elementos, todos diferentes \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{alertblock}{Não aninhe}
+    \texttt{FlatList} dentro de \texttt{ScrollView} na mesma direção desliga a
+    virtualização. Conteúdo acima da lista vai em \texttt{ListHeaderComponent}.
+  \end{alertblock}
+  \fonte{React Native Docs, ``Using List Views'' e ``ScrollView''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}{Exemplo: a mesma lista, duas vezes}
+  \begin{exampleblock}{Demonstração --- \texttt{codigo/01-scrollview} e \texttt{codigo/02-flatlist}}
+    \begin{enumerate}
+      \item Cole \texttt{01-scrollview} no Snack; toque no painel azul: 1000 linhas.
+      \item Cole \texttt{02-flatlist}; toque de novo: cerca de 150.
+      \item Role até o fim e toque outra vez: o número sobe um pouco e para.
+      \item Compare o código dos dois: mudaram só \emph{três linhas}.
+    \end{enumerate}
+  \end{exampleblock}
+  \begin{block}{O que observar}
+    No celular de verdade, a versão com \texttt{ScrollView} demora visivelmente
+    mais a mostrar a primeira tela. Com fotos em cada linha, a diferença fica
+    maior ainda.
+  \end{block}
+\end{frame}
+
+% ==================================================================
+\section{Áreas seguras}
+% ==================================================================
+
+\begin{frame}{Por que precisamos de áreas seguras?}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \textbf{Problema:}\\[0.3em]
+      A tela não é mais um retângulo inteiro utilizável. Entalhe da câmera,
+      barra de status, cantos arredondados e a barra de gestos cobrem partes
+      dela --- e o sistema desenha por cima do seu aplicativo.
+
+      \medskip
+      \textbf{Solução:}\\[0.3em]
+      Perguntar ao sistema quanto mede cada recorte (os \emph{insets}) e
+      acrescentar esse espaçamento às bordas do conteúdo.
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{center}
+      \begin{tikzpicture}
+        \draw[rounded corners=10pt, draw=UFSGray, fill=white] (0,0) rectangle (2.4,4.2);
+        \fill[UFSRed!20, rounded corners=10pt] (0,3.75) rectangle (2.4,4.2);
+        \fill[UFSRed!20] (0,3.75) rectangle (2.4,3.9);
+        \fill[black, rounded corners=2pt] (0.85,3.9) rectangle (1.55,4.1);
+        \fill[UFSRed!20, rounded corners=10pt] (0,0) rectangle (2.4,0.35);
+        \fill[UFSRed!20] (0,0.2) rectangle (2.4,0.35);
+        \draw[black, line width=1.2pt] (0.8,0.17) -- (1.6,0.17);
+        \draw[draw=UFSBlue, dashed] (0.08,0.4) rectangle (2.32,3.7);
+        \node[rot, text=UFSBlue, align=center] at (1.2,2.0) {área\\ segura};
+        \node[rot, text=UFSRed, anchor=west] at (2.5,3.97) {inset superior};
+        \node[rot, text=UFSRed, anchor=west] at (2.5,0.17) {inset inferior};
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+  \end{columns}
+  \fonte{\texttt{react-native-safe-area-context}, README~\cite{safeareacontext2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Área segura: Definição e uso}
+  \begin{block}{Definição}
+    \textbf{Área segura}: a parte da tela que o sistema não cobre.
+    \texttt{SafeAreaView} é uma \texttt{View} que aplica os \emph{insets} como \emph{padding}.
+  \end{block}
+\begin{lstlisting}[style=js]
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+
+export default function App() {
+  return (
+    <SafeAreaProvider>                    {/* mede os recortes, UMA vez, na raiz */}
+      <SafeAreaView style={{ flex: 1 }}>  {/* aplica as medidas */}
+        ... </SafeAreaView>
+    </SafeAreaProvider>);
+}
+\end{lstlisting}
+  \fonte{\texttt{react-native-safe-area-context}, README~\cite{safeareacontext2025docs}}
+\end{frame}
+
+\begin{frame}{Por que não o \texttt{SafeAreaView} do próprio React Native}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{O que ele tinha de errado}
+      \begin{itemize}
+        \item funcionava só no iOS;
+        \item no Android, era uma \texttt{View} comum;
+        \item não deixava escolher as bordas.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Situação atual}
+      \begin{itemize}
+        \item marcado como obsoleto no código do React Native;
+        \item recomendado: \texttt{react-native-\allowbreak safe-area-context};
+        \item o Snack a instala ao ver o \texttt{import}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \begin{block}{Escolhendo as bordas}
+    \texttt{<SafeAreaView edges=\{['bottom']\}>} protege só a borda de baixo ---
+    útil quando um cabeçalho de navegação cuidar da de cima.
+  \end{block}
+  \fonte{React Native Docs, ``SafeAreaView'' (obsoleto)~\cite{reactnative2025docs};
+         \texttt{react-native-safe-area-context}~\cite{safeareacontext2025docs}}
+\end{frame}
+
+\begin{frame}{Tarefa 1 --- checkpoint 1: a lista rola}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \textbf{A partir do seu exercício de casa} (ou de \texttt{agenda/ponto-de-partida}):
+      \begin{enumerate}
+        \item troque o \texttt{map} dos cartões por uma \texttt{FlatList};
+        \item envolva a tela em \texttt{SafeAreaProvider} + \texttt{SafeAreaView}
+          e apague o \texttt{paddingTop: 48};
+        \item ponha um separador de 12 pontos entre os cartões;
+        \item quando a busca não achar ninguém, mostre
+          \emph{Ninguém com ``xyz'' no nome}.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Tempo}
+        15 minutos, em duplas.
+      \end{block}
+      \begin{block}{Conferência}
+        Os quatro cartões rolam; o campo de busca não some ao rolar;
+        buscar ``xyz'' mostra a mensagem.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Recapitulando: listas e áreas seguras}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}
+      \item \texttt{View} não rola; \texttt{ScrollView} rola e cria tudo de uma vez;
+      \item \texttt{FlatList} virtualiza: o custo depende da tela, não da lista;
+      \item \texttt{data}, \texttt{keyExtractor} e \texttt{renderItem(\{ item \})} são o mínimo;
+      \item separador, lista vazia e cabeçalho já vêm como propriedades;
+      \item a área segura vem de \texttt{react-native-safe-area-context},
+        com um \texttt{Provider} na raiz.
+    \end{itemize}
+  \end{block}
+  \begin{alertblock}{Ainda falta}
+    Cada contato ocupa um cartão enorme. O natural é a lista mostrar um
+    resumo, e o toque abrir o contato completo \emph{em outra tela}.
+  \end{alertblock}
+\end{frame}
+
+% ==================================================================
+\section{Navegação entre telas}
+% ==================================================================
+
+\begin{frame}{Por que precisamos de navegação?}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Problema:}\\[0.3em]
+      Um aplicativo real tem dezenas de telas. Na web, cada página tem
+      um endereço e o navegador guarda o histórico. No celular não há
+      barra de endereço --- mas o usuário espera o mesmo ``voltar'',
+      pelo botão, pelo gesto ou pela tecla do Android.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Solução:}\\[0.3em]
+      Uma biblioteca que guarda as telas em uma \textbf{pilha}: abrir
+      uma tela é empilhar, voltar é desempilhar. A usada pela comunidade
+      e recomendada pela documentação do React Native é a
+      \textbf{React Navigation}.
+    \end{column}
+  \end{columns}
+  \fonte{React Native Docs, ``Navigating Between Screens''~\cite{reactnative2025docs};
+         React Navigation Docs~\cite{reactnavigation2025docs}}
+\end{frame}
+
+\begin{frame}{Navegação em pilha: Definição}
+  \begin{block}{Definição}
+    Um \textbf{navegador em pilha} mantém as telas abertas em uma pilha.
+    \texttt{navigate} empilha uma tela nova por cima; \texttt{goBack}
+    desempilha a do topo. Só a do topo aparece.
+  \end{block}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[cx, minimum width=2.2cm, minimum height=0.55cm] at (0,0) {Lista};
+    \node[rot] at (0,-0.55) {abre o app};
+
+    \draw[seta] (1.35,0.3) -- node[rot, above] {\texttt{navigate}} (2.65,0.3);
+
+    \node[cx, minimum width=2.2cm, minimum height=0.55cm] at (4,0) {Lista};
+    \node[cxr, minimum width=2.2cm, minimum height=0.55cm] at (4,0.6) {Detalhe};
+    \node[rot] at (4,-0.55) {Detalhe no topo};
+
+    \draw[setar] (5.35,0.3) -- node[rot, above] {\texttt{goBack}} (6.65,0.3);
+
+    \node[cx, minimum width=2.2cm, minimum height=0.55cm] at (8,0) {Lista};
+    \node[rot] at (8,-0.55) {de volta};
+  \end{tikzpicture}
+  \end{center}
+  \begin{exampleblock}{Intuição}
+    Uma pilha de pratos: você só vê e só tira o de cima. Os de baixo continuam
+    lá, do jeito que estavam.
+  \end{exampleblock}
+  \fonte{React Navigation Docs, ``Hello React Navigation''~\cite{reactnavigation2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Montando a pilha: três peças}
+\begin{lstlisting}[style=js]
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+const Pilha = createNativeStackNavigator();
+export default function App() {
+  return (
+    <NavigationContainer>            {/* 1. guarda o estado da navegacao */}
+      <Pilha.Navigator>              {/* 2. o navegador em pilha */}
+        <Pilha.Screen name="Lista"   component={Lista} />   {/* 3. as telas */}
+        <Pilha.Screen name="Detalhe" component={Detalhe} />
+      </Pilha.Navigator>
+    </NavigationContainer>
+  );
+}
+\end{lstlisting}
+  \small A primeira \texttt{Screen} é a tela inicial; o \texttt{name} é o endereço usado para chegar a ela.
+  \fonte{React Navigation Docs, ``Hello React Navigation''~\cite{reactnavigation2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Ir e levar dados: \texttt{navigate} e \texttt{route.params}}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Quem envia}
+\begin{lstlisting}[style=jsx]
+// toda tela da pilha recebe
+// { navigation, route } por props
+function Lista({ navigation }) {
+  ...
+  <LinhaContato
+    contato={item}
+    aoTocar={() =>
+      navigation.navigate('Detalhe',
+        { contato: item })}
+  />
+}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Quem recebe}
+\begin{lstlisting}[style=jsx]
+function Detalhe({ route }) {
+  const { contato } = route.params;
+  return (
+    <View>
+      <Text>{contato.nome}</Text>
+      <Text>{contato.email}</Text>
+    </View>
+  );
+}
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+  \begin{block}{}
+    O segundo argumento de \texttt{navigate} chega do outro lado como
+    \texttt{route.params} --- é o equivalente às props, só que entre telas.
+  \end{block}
+  \fonte{React Navigation Docs, ``Moving between screens'' e ``Passing parameters to routes''~\cite{reactnavigation2025docs}}
+\end{frame}
+
+\begin{frame}{Pergunta}
+  \begin{center}
+    \vspace{0.3em}
+    {\large Na Lista, você digita \texttt{ma} na busca e toca em Damião.}\\[0.2em]
+    {\large No Detalhe, curte três vezes. Depois volta.}
+
+    \vspace{1.0em}
+    \begin{tikzpicture}
+      \node[cel, minimum width=5.4cm, minimum height=0.9cm] at (-3.1,0)
+        {\textbf{(a)} a busca ainda mostra \texttt{ma}?};
+      \node[cel, minimum width=5.4cm, minimum height=0.9cm] at (3.1,0)
+        {\textbf{(b)} tocando em Damião de novo,\\ as curtidas valem 3?};
+    \end{tikzpicture}
+
+    \vspace{1.0em}
+    {\small Responda às duas antes de testar no Snack.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Resposta: quem fica na pilha guarda o estado}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[cx, minimum width=3.4cm, minimum height=0.55cm] (l1) at (0,0) {Lista \quad busca = \texttt{ma}};
+    \node[cxr, minimum width=3.4cm, minimum height=0.55cm] (d1) at (0,0.62) {Detalhe \quad 3 curtidas};
+    \draw[setar] (1.9,0.3) -- node[rot, above] {voltar} (3.6,0.3);
+    \node[cx, minimum width=3.4cm, minimum height=0.55cm] (l2) at (5.5,0) {Lista \quad busca = \texttt{ma}};
+    \node[cxg, minimum width=3.4cm, minimum height=0.55cm, dashed] at (5.5,0.62) {Detalhe desmontado};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{(a) Sim.} A Lista nunca saiu da memória: ficou embaixo na pilha,
+      com todo o seu estado.
+    \item \textbf{(b) Não, volta a 0.} Desempilhar \emph{desmonta} o Detalhe, e o
+      estado morre com ele. Abrir de novo cria um Detalhe novo.
+  \end{itemize}
+  \begin{alertblock}{Consequência prática}
+    Se a curtida precisa sobreviver, o estado não pode morar no Detalhe:
+    tem de subir para quem vive mais --- é o item 4 do exercício de casa.
+  \end{alertblock}
+  \fonte{React Navigation Docs, ``Navigation lifecycle''~\cite{reactnavigation2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Cabeçalho: título por tela e área segura de graça}
+\begin{lstlisting}[style=js]
+<Pilha.Screen name="Lista" component={Lista}
+              options={{ title: 'Contatos' }} />
+
+<Pilha.Screen name="Detalhe" component={Detalhe}
+              options={({ route }) => ({ title: route.params.contato.nome })} />
+\end{lstlisting}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{O que o cabeçalho faz sozinho}
+      \begin{itemize}
+        \item mostra o título da tela;
+        \item põe o botão de voltar quando há algo embaixo;
+        \item respeita o inset \emph{superior}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{O que continua sendo seu}\\[0.3em]
+      A borda de baixo. Na Lista:\\[0.2em]
+      \texttt{<SafeAreaView edges=\{['bottom',}\\
+      \texttt{\ \ 'left', 'right']\}>}
+    \end{column}
+  \end{columns}
+  \fonte{React Navigation Docs, ``Configuring the header bar'' e ``Supporting safe areas''~\cite{reactnavigation2025docs}}
+\end{frame}
+
+\begin{frame}{Tarefa 2 --- checkpoint 2: lista e detalhe}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \begin{enumerate}
+        \item crie as telas \texttt{Lista} e \texttt{Detalhe} e a pilha no \texttt{App};
+        \item na Lista, troque o cartão por uma \texttt{LinhaContato}: foto pequena,
+          nome, usuário e uma seta para a direita;
+        \item o toque na linha abre o Detalhe levando o contato em \texttt{params};
+        \item o Detalhe mostra foto grande, nome, cidade, e-mail e o botão de curtir;
+        \item o título do cabeçalho é o nome do contato.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Tempo}
+        20 minutos, em duplas.
+      \end{block}
+      \begin{block}{Se o Snack reclamar}
+        Ele pede para instalar \texttt{react-native-screens}: aceite
+        (\emph{Add dependency}).
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Recapitulando: navegação}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}
+      \item navegação em pilha: \texttt{navigate} empilha, \texttt{goBack} desempilha;
+      \item três peças: \texttt{NavigationContainer}, \texttt{Navigator} e uma \texttt{Screen} por tela;
+      \item toda tela recebe \texttt{navigation} e \texttt{route} por props;
+      \item dados vão de uma tela a outra em \texttt{route.params};
+      \item a tela de baixo guarda o estado; a que sai da pilha o perde.
+    \end{itemize}
+  \end{block}
+  \begin{alertblock}{Ainda falta}
+    Os quatro contatos continuam escritos à mão no arquivo. Nenhum aplicativo
+    de verdade funciona assim.
+  \end{alertblock}
+\end{frame}
+
+% ==================================================================
+\section{Dados vindos da rede}
+% ==================================================================
+
+\begin{frame}{Por que buscar dados na rede?}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Problema:}\\[0.3em]
+      Dados escritos no código só mudam publicando uma versão nova do
+      aplicativo na loja. E os dados de um usuário precisam estar no
+      celular dele, no computador e no do colega ao mesmo tempo.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Solução:}\\[0.3em]
+      Os dados moram em um \textbf{servidor}. O aplicativo pede por HTTP e
+      recebe um texto em JSON, que vira objeto JavaScript.
+    \end{column}
+  \end{columns}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[cx, minimum width=2.8cm] (app) at (0,0) {\textbf{Aplicativo}\\ \texttt{fetch(endereco)}};
+    \node[cxy, minimum width=2.8cm] (srv) at (6.4,0) {\textbf{Servidor}\\ \texttt{randomuser.me}};
+    \draw[seta] ([yshift=5pt]app.east) -- node[rot, above] {requisição: \texttt{GET /api/?results=30}} ([yshift=5pt]srv.west);
+    \draw[setar] ([yshift=-5pt]srv.west) -- node[rot, below] {resposta: \texttt{200 OK} + corpo em JSON} ([yshift=-5pt]app.east);
+  \end{tikzpicture}
+  \end{center}
+  \fonte{MDN, ``Using the Fetch API''~\cite{mdn2025fetch}; React Native Docs, ``Networking''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{O que o servidor devolve}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+\begin{lstlisting}[style=jsx]
+{
+  "results": [
+    {
+      "name": { "first": "Gertrudes",
+                "last": "Campos" },
+      "location": { "city": "Itabuna",
+                    "state": "Piaui" },
+      "email": "gertrudes.campos@...",
+      "login": { "uuid": "5121ca6a-...",
+                 "username": "ticklishlion449" },
+      "picture": { "large": "https://..." }
+    },
+    ...
+  ]
+}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \texttt{https://randomuser.me/api/}\\
+      \texttt{?results=30\&nat=br\&seed=comp0511}
+
+      \medskip
+      \begin{itemize}
+        \item \texttt{results}: quantas pessoas;
+        \item \texttt{nat=br}: nomes brasileiros;
+        \item \texttt{seed}: a mesma semente devolve as mesmas pessoas ---
+          a turma inteira vê a mesma lista.
+      \end{itemize}
+      \medskip
+      Abra o endereço no navegador: o JSON é só texto.
+    \end{column}
+  \end{columns}
+  \fonte{Random User Generator, documentação da API~\cite{randomuser2025api}}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{fetch}, \texttt{async} e \texttt{await}}
+  \begin{block}{Definição}
+    \texttt{fetch} devolve uma \textbf{promessa}: um objeto que representa um
+    valor que ainda não chegou. \texttt{await} pausa a função \texttt{async}
+    até a promessa se resolver, \emph{sem} travar a tela.
+  \end{block}
+\begin{lstlisting}[style=js]
+async function carregar() {
+  const resposta = await fetch(ENDERECO);   // 1. espera o cabecalho HTTP
+  if (!resposta.ok) {                        // 2. 404 e 500 NAO sao excecao!
+    throw new Error(`HTTP ${resposta.status}`);
+  }
+  const json = await resposta.json();        // 3. espera o corpo virar objeto
+  return json.results;
+}
+\end{lstlisting}
+  \fonte{Flanagan (2020), \S 13.2--13.3, ``Promises'' e ``async and await'', e \S 15.11.1, ``fetch()''~\cite{flanagan2020javascript}}
+\end{frame}
+
+\begin{frame}{Enquanto espera, a tela não trava}
+  \begin{center}
+  \begin{tikzpicture}
+    \draw[setag] (0,0) -- (11.2,0);
+    \node[rot, anchor=west] at (11.25,0) {tempo};
+    \node[cx, minimum width=2.1cm, minimum height=0.55cm] at (1.1,0.6) {\texttt{fetch(...)}};
+    \draw[draw=UFSYellow!80!black, fill=UFSYellow!25, rounded corners] (2.3,0.33) rectangle (7.6,0.87);
+    \node[font=\scriptsize] at (4.95,0.6) {a requisição viaja; a função está \emph{pausada}};
+    \node[cx, minimum width=2.5cm, minimum height=0.55cm] at (9.0,0.6) {\texttt{setContatos(...)}};
+    \foreach \x in {2.8, 4.0, 5.2, 6.4} {
+      \node[cel, minimum width=1.0cm, minimum height=0.45cm] at (\x+0.4,-0.6) {toque};
+    }
+    \node[rot] at (5.2,-1.15) {o usuário continua rolando, digitando e tocando};
+  \end{tikzpicture}
+  \end{center}
+  \begin{block}{Por que isso importa}
+    Se o JavaScript esperasse parado, a tela congelaria por todo o tempo da
+    rede --- às vezes segundos. \texttt{await} devolve o controle e retoma a
+    função do ponto em que parou quando a resposta chega.
+  \end{block}
+  \fonte{Flanagan (2020), cap.\ 13, ``Asynchronous JavaScript''~\cite{flanagan2020javascript}}
+\end{frame}
+
+\begin{frame}[fragile]{Pergunta}
+\begin{lstlisting}[style=js]
+function Lista() {
+  const [contatos, setContatos] = useState([]);
+
+  fetch(ENDERECO)
+    .then((r) => r.json())
+    .then((json) => setContatos(json.results));
+
+  return <FlatList data={contatos} ... />;
+}
+\end{lstlisting}
+  \begin{center}
+    \vspace{0.4em}
+    {\large O código busca os contatos e guarda no estado.}\\[0.3em]
+    {\large Quantas requisições esta tela faz ao servidor?}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Resposta: infinitas}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[cx, minimum width=2.6cm, minimum height=0.8cm] (r) at (0,0) {\texttt{Lista} é\\ renderizada};
+    \node[cxy, minimum width=2.6cm, minimum height=0.8cm] (f) at (3.8,0) {\texttt{fetch}\\ dispara};
+    \node[cxr, minimum width=2.6cm, minimum height=0.8cm] (s) at (7.6,0) {\texttt{setContatos}\\ muda o estado};
+    \draw[seta] (r) -- (f);
+    \draw[seta] (f) -- (s);
+    \draw[setar] (s.south) to[bend left=25] node[rot, below] {estado mudou $\Rightarrow$ renderiza de novo} (r.south);
+  \end{tikzpicture}
+  \end{center}
+  \begin{alertblock}{O corpo do componente precisa ser uma descrição da tela}
+    Ele roda a cada renderização. Tudo o que conversa com o mundo de fora ---
+    rede, relógio, sensores --- tem de ficar \emph{fora} desse caminho.
+  \end{alertblock}
+  \fonte{React Docs, ``Keeping Components Pure'' e ``Synchronizing with Effects''~\cite{react2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{useEffect}: Definição}
+  \begin{block}{Definição}
+    \texttt{useEffect(funcao, deps)} executa \texttt{funcao} \emph{depois} que a
+    tela é desenhada, e de novo só quando algum valor de \texttt{deps} mudar.
+  \end{block}
+\begin{lstlisting}[style=js]
+useEffect(() => {
+  async function carregar() { ... }   // o efeito nao pode ser async;
+  carregar();                          // a funcao de dentro pode
+}, []);                                // [] = so' na primeira renderizacao
+\end{lstlisting}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Dependências} & \textbf{Quando o efeito roda} \\
+    \midrule
+    \texttt{[]}                   & só depois da primeira renderização \\
+    \texttt{[pagina]}             & na primeira, e sempre que \texttt{pagina} mudar \\
+    (omitido)                     & depois de \emph{toda} renderização --- quase nunca é o que se quer \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \fonte{React Docs, ``Synchronizing with Effects'' e ``useEffect''~\cite{react2025docs}}
+\end{frame}
+
+\begin{frame}{Três estados que toda tela com rede precisa ter}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[cxy, minimum width=3.0cm, minimum height=0.9cm] (c) at (0,0)
+      {\textbf{carregando}\\ \texttt{ActivityIndicator}};
+    \node[cx, minimum width=3.0cm, minimum height=0.9cm] (p) at (5.2,0.9)
+      {\textbf{pronto}\\ a \texttt{FlatList}};
+    \node[cxr, minimum width=3.0cm, minimum height=0.9cm] (e) at (5.2,-0.9)
+      {\textbf{erro}\\ mensagem + ``tentar de novo''};
+    \draw[seta] (c.east) -- node[rot, above, sloped] {resposta ok} (p.west);
+    \draw[setar] (c.east) -- node[rot, below, sloped] {sem rede, 404, 500} (e.west);
+    \draw[setag] (e.south west) to[bend left=30] node[rot, below] {tentar de novo} (c.south);
+  \end{tikzpicture}
+  \end{center}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \texttt{const [carregando, setCarregando]}\\
+      \texttt{\ \ = useState(true);}\\
+      \texttt{const [erro, setErro] = useState(null);}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \small
+      Esquecer o estado de erro é o defeito mais comum: com o celular sem
+      sinal, a tela fica girando para sempre.
+    \end{column}
+  \end{columns}
+  \fonte{React Native Docs, ``Networking''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo: a Lista com os três estados}
+\begin{lstlisting}[style=jsx]
+useEffect(() => {
+  async function carregar() {
+    try {
+      const resposta = await fetch(ENDERECO);
+      if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+      const json = await resposta.json();
+      setContatos(json.results.map(paraContato));
+    } catch (e) {
+      setErro(e.message);                 // sem rede cai aqui tambem
+    } finally {
+      setCarregando(false);               // roda com sucesso OU com erro
+    }
+  }
+  carregar();
+}, []);
+
+if (carregando) return <ActivityIndicator size="large" />;
+if (erro)       return <Text>Nao foi possivel carregar: {erro}</Text>;
+return <FlatList data={contatos} ... />;
+\end{lstlisting}
+  \fonte{React Native Docs, ``Networking''~\cite{reactnative2025docs}; \texttt{codigo/agenda/checkpoint-3}}
+\end{frame}
+
+\begin{frame}[fragile]{Converta na borda: \texttt{paraContato}}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+\begin{lstlisting}[style=jsx]
+function paraContato(u) {
+  return {
+    id: u.login.uuid,
+    nome: `${u.name.first} ${u.name.last}`,
+    usuario: '@' + u.login.username,
+    foto: u.picture.large,
+    cidade: `${u.location.city} (${u.location.state})`,
+    email: u.email,
+  };
+}
+
+setContatos(json.results.map(paraContato));
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{center}
+      \begin{tikzpicture}
+        \node[cxy, minimum width=3.4cm, minimum height=0.55cm] (api) at (0,1.0) {formato da API};
+        \node[cx, minimum width=3.4cm, minimum height=0.55cm] (f) at (0,0) {\texttt{paraContato}};
+        \node[cxg, minimum width=3.4cm, minimum height=0.55cm] (t) at (0,-1.0) {formato das telas};
+        \draw[seta] (api) -- (f);
+        \draw[seta] (f) -- (t);
+      \end{tikzpicture}
+      \end{center}
+      \small Lista e Detalhe continuam iguais ao checkpoint 2. Se a API
+      mudar, muda \emph{uma} função.
+    \end{column}
+  \end{columns}
+  \fonte{Banks \& Porcello (2020), cap.\ 8, ``Incorporating Data''~\cite{banks2020learning}}
+\end{frame}
+
+\begin{frame}{Quando a rede não colabora: suspeitos de sempre}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}L{4.4cm}L{7.2cm}@{}}
+    \toprule
+    \textbf{Sintoma} & \textbf{Causa provável e o que fazer} \\
+    \midrule
+    Tela girando para sempre
+      & faltou \texttt{setCarregando(false)} no caminho do erro: use \texttt{finally} \\
+    Erro 404 tratado como sucesso
+      & \texttt{fetch} só rejeita sem rede; confira \texttt{resposta.ok} \\
+    \texttt{undefined is not an object}
+      & o JSON tem outro formato; imprima \texttt{json} com \texttt{console.log} \\
+    Funciona no Snack Web, falha no Android
+      & endereço \texttt{http://}: o Android bloqueia; use \texttt{https://} \\
+    Mil requisições no painel de rede
+      & \texttt{fetch} no corpo do componente, ou \texttt{useEffect} sem \texttt{[]} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \fonte{MDN, ``Using the Fetch API'', seção ``Checking response status''~\cite{mdn2025fetch}; React Native Docs, ``Networking''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Puxar para atualizar}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+\begin{lstlisting}[style=jsx]
+const [atualizando, setAtualizando]
+  = useState(false);
+
+function aoPuxar() {
+  setAtualizando(true);
+  carregar(pagina + 1);   // outras 30
+}
+
+<FlatList
+  ...
+  refreshing={atualizando}
+  onRefresh={aoPuxar}
+/>
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \textbf{O que muda no código}\\[0.2em]
+      \texttt{carregar} sai de dentro do \texttt{useEffect} e passa a ser
+      chamada de três lugares: ao abrir a tela, no botão ``tentar de novo''
+      e no gesto.
+
+      \medskip
+      \textbf{O que a \texttt{FlatList} faz}\\[0.2em]
+      Desenha o indicador nativo de cada sistema e chama \texttt{onRefresh}
+      quando o dedo solta.
+    \end{column}
+  \end{columns}
+  \fonte{React Native Docs, ``FlatList'', props \texttt{refreshing} e \texttt{onRefresh}~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}{Tarefa 3 --- checkpoints 3 e 4: a agenda de verdade}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \textbf{Checkpoint 3}
+      \begin{enumerate}
+        \item apague o vetor \texttt{CONTATOS};
+        \item na Lista, busque 30 pessoas em \texttt{randomuser.me} dentro de um
+          \texttt{useEffect};
+        \item escreva \texttt{paraContato};
+        \item trate carregando e erro.
+      \end{enumerate}
+      \textbf{Checkpoint 4}
+      \begin{enumerate}
+        \setcounter{enumi}{4}
+        \item botão ``tentar de novo'' no erro;
+        \item puxar a lista traz a página seguinte.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Tempo}
+        25 minutos, em duplas.
+      \end{block}
+      \begin{block}{Como testar o erro}
+        Troque \texttt{randomuser.me} por \texttt{randomuser.mx} e veja a
+        mensagem aparecer. Depois desfaça.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Recapitulando: dados da rede}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}
+      \item \texttt{fetch} devolve uma promessa; \texttt{await} espera sem travar a tela;
+      \item \texttt{fetch} só falha sem rede: 404 e 500 exigem conferir \texttt{resposta.ok};
+      \item o corpo do componente descreve a tela; a rede vai para o \texttt{useEffect};
+      \item \texttt{[]} faz o efeito rodar uma vez, depois da primeira renderização;
+      \item carregando, erro e pronto: três estados, três telas;
+      \item converter a resposta em uma função só isola as telas da API.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ==================================================================
+\section{Fechamento}
+% ==================================================================
+
+\begin{frame}{O caminho que percorremos}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[cel, minimum width=11.0cm, minimum height=0.55cm] at (0,0)
+      {\texttt{View} não rola; \texttt{FlatList} rola e cria só o que está perto da tela};
+    \node[cel, minimum width=11.0cm, minimum height=0.55cm] at (0,-0.75)
+      {\texttt{renderItem} recebe \texttt{\{ item \}}; \texttt{keyExtractor} dá a chave estável};
+    \node[cel, minimum width=11.0cm, minimum height=0.55cm] at (0,-1.5)
+      {a área segura vem de \texttt{react-native-safe-area-context}};
+    \node[cel, minimum width=11.0cm, minimum height=0.55cm] at (0,-2.25)
+      {pilha: \texttt{navigate} empilha com \texttt{params}, voltar desempilha e desmonta};
+    \node[cel, minimum width=11.0cm, minimum height=0.55cm] at (0,-3.0)
+      {\texttt{fetch} dentro de \texttt{useEffect(..., [])}, com carregando, erro e pronto};
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Para casa}
+  \begin{block}{Tarefa --- a partir do checkpoint 4}
+    \begin{enumerate}
+      \item a busca passa a filtrar também pela cidade;
+      \item no Detalhe, tocar no e-mail abre o aplicativo de e-mail (\texttt{Linking.openURL});
+      \item \textbf{rolagem infinita}: com \texttt{onEndReached}, busque a página
+        seguinte e \emph{acrescente} ao vetor;
+      \item uma estrela marca favoritos, que sobrevivem a abrir e fechar o Detalhe.
+    \end{enumerate}
+  \end{block}
+  \small\textbf{Entrega:} a URL do Snack no SIGAA. \quad
+  \textbf{Dica do item 4:} em que tela mora o estado dos favoritos? Lembre da pilha.
+  \fonte{React Native Docs, ``Linking'' e ``FlatList'', prop \texttt{onEndReached}~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}{Na próxima aula}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{De onde partimos}\\[0.3em]
+      Uma agenda que lê dados da rede --- mas não escreve nada, e esquece
+      tudo (favoritos, curtidas) quando o aplicativo fecha.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Para onde vamos}\\[0.3em]
+      \begin{itemize}
+        \item guardar dados no próprio aparelho;
+        \item formulários e validação;
+        \item enviar dados ao servidor (\texttt{POST});
+        \item separar telas e acesso a dados em camadas.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \begin{block}{Antes da próxima aula}
+    Deixe o Snack do checkpoint 4 salvo --- vamos continuar deste ponto.
+  \end{block}
+\end{frame}
+
+\section*{Referências}
+\begin{frame}[allowframebreaks]{Referências}
+  \nocite{*}
+  \bibliographystyle{plain}
+  \bibliography{referencias}
+\end{frame}
+
+\end{document}

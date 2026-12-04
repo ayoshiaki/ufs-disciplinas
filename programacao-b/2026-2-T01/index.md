@@ -25,5 +25,14 @@ title: "COMP0511 — Programação B — Turma 1 · 2026/2"
     </div>
   </a>
 
+  <a class="week-card" href="{{ 'programacao-b/2026-2-T01/aula-02-listas-navegacao-e-dados-da-rede' | relative_url }}">
+    <div class="week-num">02</div>
+    <div class="week-body">
+      <div class="week-title">Listas, navegação e dados da rede</div>
+      <div class="week-desc"><code>FlatList</code> e áreas seguras, navegação em pilha com <code>route.params</code> e <code>fetch</code> com <code>useEffect</code> — a agenda de contatos buscando pessoas na internet.</div>
+      <div class="week-badges"><span class="week-badge pdf">2 PDFs</span></div>
+    </div>
+  </a>
+
 </div>
 

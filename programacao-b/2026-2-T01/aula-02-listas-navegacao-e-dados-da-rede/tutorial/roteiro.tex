@@ -1,0 +1,575 @@
+% Roteiro do aluno --- Listas, navegação e dados da rede
+% Compilar: xelatex roteiro.tex (duas vezes, por causa das referências cruzadas)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2cm,top=2.6cm,headheight=22pt,bottom=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[default]{sourcesanspro}
+\setmonofont{Inconsolatazi4}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Regular,ItalicFeatures={FakeSlant=0.15},Scale=0.95,RawFeature={+zero}]
+\usepackage{polyglossia}
+\setdefaultlanguage{portuguese}
+
+\usepackage{xcolor}
+\definecolor{UFSBlue}{RGB}{3,78,162}
+\definecolor{UFSYellow}{RGB}{253,185,19}
+\definecolor{UFSRed}{RGB}{237,28,36}
+\definecolor{UFSGray}{RGB}{100,100,100}
+\definecolor{Fundo}{RGB}{244,246,250}
+\definecolor{Comentario}{RGB}{110,120,135}
+\definecolor{Cadeia}{RGB}{0,120,80}
+
+\usepackage{graphicx}
+\graphicspath{{\detokenize{/Users/yoshiaki/work/ufs-disciplinas/theme/}}}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{amssymb}
+\usepackage{pgffor}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% ---------- títulos ----------
+\titleformat{\section}{\needspace{5\baselineskip}\Large\bfseries\color{UFSBlue}}{\thesection}{0.6em}{}[{\color{UFSYellow}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{UFSBlue}}{}{0em}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% ---------- cabeçalho e rodapé ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{UFSGray}COMP0511 --- Programação B}
+\fancyhead[R]{\small\color{UFSGray}Listas, navegação e dados da rede --- roteiro prático}
+\fancyfoot[C]{\small\color{UFSGray}\thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{UFSLightRule}\leaders\hrule height \headrulewidth\hfill}}
+\definecolor{UFSLightRule}{RGB}{200,205,215}
+
+% ---------- código ----------
+\lstdefinelanguage{JSX}{
+  keywords={import,from,export,default,function,return,const,let,var,if,else,true,false,null,undefined,new,typeof,async,await,try,catch,finally,throw},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  string=[b]',
+  morestring=[b]",
+  morestring=[b]`,
+}
+\lstset{
+  language=JSX,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{UFSBlue}\bfseries,
+  commentstyle=\color{Comentario}\itshape,
+  stringstyle=\color{Cadeia},
+  backgroundcolor=\color{Fundo},
+  frame=leftline,
+  framerule=2.5pt,
+  rulecolor=\color{UFSBlue},
+  xleftmargin=8pt,
+  framexleftmargin=6pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  breaklines=true,
+  tabsize=2,
+}
+% blocos curtos não se partem entre páginas
+\newtcblisting{codigo}{listing only, listing engine=listings, enhanced, unbreakable,
+  colback=Fundo, colframe=UFSBlue, boxrule=0pt, leftrule=2.5pt, arc=0pt,
+  left=6pt, right=4pt, top=2pt, bottom=2pt, before skip=6pt, after skip=6pt,
+  listing options={backgroundcolor={}, frame=none, xleftmargin=0pt, framexleftmargin=0pt, aboveskip=0pt, belowskip=0pt}}
+\newcommand{\cod}[1]{\texttt{#1}}
+
+% ---------- caixas ----------
+\newtcolorbox{previsao}[1][]{enhanced, unbreakable, colback=UFSYellow!10, colframe=UFSYellow!85!black,
+  boxrule=0.8pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title={\bfseries Antes de rodar, escreva a sua resposta}, coltitle=black, #1}
+\newtcolorbox{aviso}[1][]{enhanced, breakable, colback=UFSBlue!5, colframe=UFSBlue,
+  boxrule=0pt, leftrule=3pt, arc=0pt, left=8pt, right=8pt, top=5pt, bottom=5pt, #1}
+\newtcolorbox{tarefa}[1]{enhanced, unbreakable, colback=white, colframe=UFSBlue,
+  boxrule=1pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title={\bfseries #1}, colbacktitle=UFSBlue, coltitle=white}
+
+% espaço pautado para a resposta escrita à mão
+\newcommand{\linhas}[1]{%
+  \par\vspace{2pt}%
+  \foreach \i in {1,...,#1}{\noindent\textcolor{UFSGray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{11pt}}%
+}
+
+\newcommand{\caixa}{\(\square\)}
+
+\begin{document}
+
+% ================= capa compacta =================
+\begin{minipage}[c]{0.24\textwidth}
+  \includegraphics[width=\linewidth]{ufs_principal_positiva.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.72\textwidth}
+  \raggedleft
+  {\small\color{UFSGray}Departamento de Computação --- DCOMP/UFS\\COMP0511 --- Programação B}\\[6pt]
+  {\LARGE\bfseries\color{UFSBlue} Listas, navegação\\e dados da rede}\\[4pt]
+  {\large Roteiro prático}\\[4pt]
+  {\small Prof. Dr. André Yoshiaki Kashiwabara --- \href{mailto:andreyoshiaki@dcomp.ufs.br}{andreyoshiaki@dcomp.ufs.br}}
+\end{minipage}
+
+\vspace{6pt}
+{\color{UFSYellow}\rule{\linewidth}{2pt}}
+
+\vspace{4pt}
+Nome(s): \rule{0.62\linewidth}{0.4pt} \quad Data: \rule{0.15\linewidth}{0.4pt}
+
+Este roteiro acompanha os slides. Continuamos no \textbf{Snack} (\url{https://snack.expo.dev})
+e no \textbf{Expo Go}, a partir do exercício de casa da aula passada. Os programas de
+exemplo estão no \hyperref[apx:codigos]{Apêndice} (p.~\pageref{apx:codigos}).
+
+\subsection{Ao final da aula você será capaz de}
+\begin{itemize}
+  \item explicar por que uma \cod{View} não rola e escolher entre \cod{ScrollView} e \cod{FlatList};
+  \item montar uma \cod{FlatList} com \cod{data}, \cod{keyExtractor} e \cod{renderItem}, com separador e mensagem de lista vazia;
+  \item manter o conteúdo fora do entalhe e da barra de gestos com \cod{react-native-safe-area-context};
+  \item criar uma pilha de navegação com duas telas e passar dados entre elas por \cod{route.params};
+  \item buscar dados em uma API com \cod{fetch}, \cod{async}/\cod{await} e \cod{useEffect}, tratando carregamento e erro.
+\end{itemize}
+
+\subsection{Antes de começar}
+\begin{enumerate}
+  \item Abra o Snack do seu exercício de casa. Se não o tiver, use o programa
+        \textbf{A.1 --- ponto de partida} do apêndice.
+  \item Conecte o Expo Go (\textbf{My Device} $\rightarrow$ QR code). Se a rede bloquear, use o botão \textbf{Web}.
+  \item Hoje o Snack vai pedir para instalar bibliotecas novas. Quando aparecer o aviso
+        \textbf{Add dependency}, aceite: ele acrescenta a biblioteca ao \cod{package.json} do projeto.
+\end{enumerate}
+
+% ================= 1 =================
+\section{A pergunta do exercício de casa}
+
+Onde mora o estado das curtidas? \textbf{Dentro do \cod{Cartao}.} Cada \cod{<Cartao>} na tela é
+uma instância separada, com a sua própria memória. O React associa esse estado à
+posição do componente na árvore, identificada pela \cod{key} --- por isso a \cod{key} deve
+ser o \cod{id} do contato, nunca o índice do vetor.
+
+\begin{codigo}
+function Cartao({ nome, usuario, foto, habilidades }) {
+  const [curtidas, setCurtidas] = useState(0);   // um por cartão
+  // ...
+}
+\end{codigo}
+
+O problema que ficou: com quatro cartões, o último some na borda de baixo e não há
+como alcançá-lo. \textbf{Uma \cod{View} não rola.}
+
+% ================= 2 =================
+\section{Listas que rolam}
+
+\subsection{\texttt{ScrollView}}
+Rola, mas cria \textbf{todos} os filhos de uma vez, visíveis ou não.
+
+\begin{codigo}
+<ScrollView>
+  {CONTATOS.map((c) => <Linha key={c.id} nome={c.nome} />)}
+</ScrollView>
+\end{codigo}
+
+\begin{previsao}
+Com 1000 contatos e uma tela que mostra 14 linhas, quantas \cod{Linha} existem na
+memória logo que a tela abre?
+
+Minha resposta: \linhas{1}
+\end{previsao}
+
+Depois confira: cole o programa \textbf{A.2 --- \cod{ScrollView}} no Snack e toque no painel azul.
+Em seguida, faça o mesmo com \textbf{A.3 --- \cod{FlatList}}, antes e depois de rolar até o fim.
+
+\begin{tabularx}{\linewidth}{@{}X l l@{}}
+\toprule
+\textbf{Linhas na memória} & \textbf{ao abrir} & \textbf{depois de rolar até o fim} \\
+\midrule
+\cod{ScrollView} & 1000 & 1000 \\
+\cod{FlatList} & $\sim$150 & $\sim$300 \\
+\bottomrule
+\end{tabularx}
+
+{\small (Medido em uma janela de 390×800; no seu celular os números mudam, mas a proporção não.)}
+
+\subsection{\texttt{FlatList}}
+Uma lista \textbf{virtualizada}: recebe o vetor inteiro, mas só mantém na memória os
+itens dentro de uma janela ao redor da parte visível. O custo passa a depender do
+tamanho da tela, não do tamanho da lista.
+
+\begin{codigo}
+<FlatList
+  data={CONTATOS}                                  // o vetor inteiro
+  keyExtractor={(c) => c.id}                       // a chave de cada item (texto)
+  renderItem={({ item }) => <Linha nome={item.nome} />}   // como desenhar UM item
+/>
+\end{codigo}
+
+\begin{aviso}
+\textbf{Armadilha:} \cod{renderItem} recebe um objeto \cod{\{ item, index, ... \}}, não o
+contato. \cod{(contato) => contato.nome} dá \cod{undefined}. Desestruture: \cod{(\{ item \})}.
+\end{aviso}
+
+Propriedades que vamos usar na agenda:
+
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Propriedade} & \textbf{Para quê} \\
+\midrule
+\cod{ItemSeparatorComponent} & desenhado \textbf{entre} os itens (não depois do último) \\
+\cod{ListEmptyComponent} & aparece quando \cod{data} está vazio \\
+\cod{ListHeaderComponent} & conteúdo acima dos itens, rolando junto \\
+\cod{refreshing} + \cod{onRefresh} & o gesto de puxar para atualizar \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Quando usar cada um:} \cod{View} + \cod{map} para poucos itens fixos (etiquetas);
+\cod{ScrollView} para conteúdo curto e variado (formulário); \cod{FlatList} para muitos
+itens do mesmo tipo, ou quando você não sabe quantos serão. Nunca ponha uma
+\cod{FlatList} dentro de uma \cod{ScrollView} na mesma direção: isso desliga a virtualização.
+
+% ================= 3 =================
+\section{Áreas seguras}
+
+Entalhe da câmera, barra de status e barra de gestos cobrem partes da tela.
+A biblioteca \cod{react-native-\allowbreak safe-area-\allowbreak context} mede esses recortes
+e aplica o espaçamento necessário:
+
+\begin{codigo}
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+
+export default function App() {
+  return (
+    <SafeAreaProvider>                    {/* mede, uma vez, na raiz */}
+      <SafeAreaView style={{ flex: 1 }}>  {/* aplica */}
+        {/* ... */}
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+\end{codigo}
+
+Experimente com o programa \textbf{A.4 --- área segura}: troque \cod{SafeAreaView} por
+\cod{View} e veja o título ir para baixo do relógio.
+
+\begin{aviso}
+O \cod{SafeAreaView} que vem dentro do próprio \cod{react-native} está \textbf{obsoleto}
+(só funcionava no iOS). Importe sempre de \cod{react-native-safe-area-context}.
+\end{aviso}
+
+\cod{edges} escolhe as bordas protegidas: \cod{<SafeAreaView edges=\{['bottom']\}>} só cuida
+da borda de baixo.
+
+\begin{tarefa}{Tarefa 1 --- checkpoint 1: a lista rola (15 minutos)}
+A partir do seu exercício de casa:
+\begin{enumerate}[label=\caixa]
+  \item troque o \cod{map} dos cartões por uma \cod{FlatList};
+  \item envolva a tela em \cod{SafeAreaProvider} + \cod{SafeAreaView} e apague o \cod{paddingTop: 48};
+  \item ponha um separador de 12 pontos entre os cartões;
+  \item quando a busca não achar ninguém, mostre \emph{Ninguém com "xyz" no nome}.
+\end{enumerate}
+\textbf{Conferência:} os quatro cartões rolam; o campo de busca não some ao rolar;
+buscar \cod{xyz} mostra a mensagem.
+\end{tarefa}
+
+% ================= 4 =================
+\section{Navegação entre telas}
+
+Um aplicativo organiza as telas em uma \textbf{pilha}: abrir uma tela empilha, voltar
+desempilha. Usamos a biblioteca \textbf{React Navigation}.
+
+\begin{codigo}
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+const Pilha = createNativeStackNavigator();
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Pilha.Navigator>
+        <Pilha.Screen name="Lista" component={Lista} options={{ title: 'Contatos' }} />
+        <Pilha.Screen name="Detalhe" component={Detalhe} />
+      </Pilha.Navigator>
+    </NavigationContainer>
+  );
+}
+\end{codigo}
+
+Toda tela registrada recebe \cod{navigation} e \cod{route} por props:
+
+\begin{codigo}
+// quem envia
+navigation.navigate('Detalhe', { contato: item });
+
+// quem recebe
+function Detalhe({ route }) {
+  const { contato } = route.params;
+  // ...
+}
+\end{codigo}
+
+Rode o programa \textbf{A.5 --- navegação} para ver o mínimo funcionando.
+
+\begin{previsao}
+Na Lista você digita \cod{ma} na busca e toca em um contato. No Detalhe, curte três vezes.
+Depois volta.
+
+(a) A busca ainda mostra \cod{ma}? \quad (b) Abrindo o mesmo contato de novo, as curtidas valem 3?
+
+Minha resposta: \linhas{2}
+Depois de responder, confira na p.~\pageref{apx:respostas}.
+\end{previsao}
+
+O cabeçalho da pilha já respeita a borda de cima. Na Lista, proteja só o resto:\\
+\cod{<SafeAreaView edges=\{['bottom', 'left', 'right']\}>}.
+
+\begin{tarefa}{Tarefa 2 --- checkpoint 2: lista e detalhe (20 minutos)}
+\begin{enumerate}[label=\caixa]
+  \item crie as telas \cod{Lista} e \cod{Detalhe} e a pilha no \cod{App} (mantenha o \cod{SafeAreaProvider} por fora);
+  \item na Lista, troque o cartão por uma \cod{LinhaContato}: foto pequena, nome, usuário e uma seta \cod{›};
+  \item o toque na linha abre o Detalhe levando o contato em \cod{params};
+  \item o Detalhe mostra foto grande, nome, cidade, e-mail e o botão de curtir;
+  \item o título do cabeçalho é o nome do contato:\\
+        \cod{options=\{(\{ route \}) => (\{ title: route.params.contato.nome \})\}}.
+\end{enumerate}
+Os contatos agora precisam dos campos \cod{cidade} e \cod{email} --- acrescente-os ao vetor.
+\end{tarefa}
+
+% ================= 5 =================
+\section{Dados vindos da rede}
+
+Os contatos passam a vir de \url{https://randomuser.me}, uma API gratuita de pessoas
+fictícias. Abra no navegador e veja o JSON:
+
+\url{https://randomuser.me/api/?results=2&nat=br&seed=comp0511}
+
+A \cod{seed} faz o servidor devolver sempre as mesmas pessoas --- a turma inteira vê a mesma lista.
+
+\subsection{\texttt{fetch}, \texttt{async} e \texttt{await}}
+\cod{fetch} devolve uma \textbf{promessa}. \cod{await} pausa a função \cod{async} até ela se
+resolver, sem travar a tela (Flanagan, 2020, §13.2--13.3).
+
+\begin{codigo}
+async function carregar() {
+  const resposta = await fetch(ENDERECO);
+  if (!resposta.ok) {                           // 404 e 500 NÃO viram exceção sozinhos
+    throw new Error(`HTTP ${resposta.status}`);
+  }
+  const json = await resposta.json();
+  return json.results;
+}
+\end{codigo}
+
+\begin{previsao}
+Quantas requisições esta tela faz?
+\begin{codigo}
+function Lista() {
+  const [contatos, setContatos] = useState([]);
+  fetch(ENDERECO).then((r) => r.json()).then((json) => setContatos(json.results));
+  return <FlatList data={contatos} /* ... */ />;
+}
+\end{codigo}
+Minha resposta: \linhas{1}
+Depois de responder, confira na p.~\pageref{apx:respostas}.
+\end{previsao}
+
+\subsection{\texttt{useEffect}}
+\cod{useEffect(funcao, dependencias)} executa \cod{funcao} \textbf{depois} que a tela é desenhada,
+e de novo só quando algo em \cod{dependencias} mudar.
+
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Dependências} & \textbf{Quando o efeito roda} \\
+\midrule
+\cod{[]} & só depois da primeira renderização \\
+\cod{[pagina]} & na primeira, e sempre que \cod{pagina} mudar \\
+(omitido) & depois de \textbf{toda} renderização --- quase nunca é o que se quer \\
+\bottomrule
+\end{tabularx}
+
+O efeito em si não pode ser \cod{async}; declare uma função \cod{async} dentro dele e chame-a.
+
+\subsection{Os três estados}
+Toda tela que busca dados tem três situações: \textbf{carregando}, \textbf{erro} e \textbf{pronto}.
+
+\begin{codigo}
+const [contatos, setContatos] = useState([]);
+const [carregando, setCarregando] = useState(true);
+const [erro, setErro] = useState(null);
+
+useEffect(() => {
+  async function carregar() {
+    try {
+      const resposta = await fetch(ENDERECO);
+      if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+      const json = await resposta.json();
+      setContatos(json.results.map(paraContato));
+    } catch (e) {
+      setErro(e.message);          // sem rede também cai aqui
+    } finally {
+      setCarregando(false);        // roda com sucesso OU com erro
+    }
+  }
+  carregar();
+}, []);
+
+if (carregando) return <ActivityIndicator size="large" />;
+if (erro) return <Text>Não foi possível carregar: {erro}</Text>;
+return <FlatList data={contatos} /* ... */ />;
+\end{codigo}
+
+O exemplo mínimo é o programa \textbf{A.6 --- \cod{fetch}} do apêndice.
+
+\subsection{Converta na borda}
+A API tem o formato dela; as telas têm o nosso. Uma função só faz a tradução:
+
+\begin{codigo}
+function paraContato(u) {
+  return {
+    id: u.login.uuid,
+    nome: `${u.name.first} ${u.name.last}`,
+    usuario: '@' + u.login.username,
+    foto: u.picture.large,
+    cidade: `${u.location.city} (${u.location.state})`,
+    email: u.email,
+  };
+}
+\end{codigo}
+
+Assim, Lista e Detalhe não mudam nada em relação ao checkpoint 2.
+
+\subsection{Quando a rede não colabora}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Sintoma} & \textbf{Causa provável e o que fazer} \\
+\midrule
+Tela girando para sempre & faltou \cod{setCarregando(false)} no caminho do erro: use \cod{finally} \\
+Erro 404 tratado como sucesso & \cod{fetch} só rejeita sem rede; confira \cod{resposta.ok} \\
+\cod{undefined is not an object} & o JSON tem outro formato; imprima \cod{json} com \cod{console.log} \\
+Funciona no Snack Web, falha no Android & endereço \cod{http://}: o Android bloqueia; use \cod{https://} \\
+Centenas de requisições & \cod{fetch} no corpo do componente, ou \cod{useEffect} sem \cod{[]} \\
+\bottomrule
+\end{tabularx}
+
+\begin{tarefa}{Tarefa 3 --- checkpoint 3: a agenda de verdade}
+\begin{enumerate}[label=\caixa]
+  \item apague o vetor \cod{CONTATOS};
+  \item na Lista, busque 30 pessoas dentro de um \cod{useEffect}:\\
+        {\small\url{https://randomuser.me/api/?results=30&nat=br&seed=comp0511&inc=login,name,picture,location,email}};
+  \item escreva \cod{paraContato};
+  \item trate carregando (\cod{ActivityIndicator}) e erro (mensagem em vermelho).
+\end{enumerate}
+Para testar o erro, troque \cod{randomuser.me} por \cod{randomuser.mx}. Depois desfaça.
+\end{tarefa}
+
+\begin{tarefa}{Tarefa 3 --- checkpoint 4: tentar de novo e puxar para atualizar}
+\begin{enumerate}[label=\caixa]
+  \item no erro, um botão \textbf{Tentar de novo} chama a busca outra vez;
+  \item puxar a lista para baixo traz a página seguinte (\cod{\&page=2}, \cod{\&page=3}, \ldots):
+        \cod{refreshing=\{atualizando\}} e \cod{onRefresh=\{aoPuxar\}} na \cod{FlatList}.
+\end{enumerate}
+Para o checkpoint 4, a função \cod{carregar} precisa sair de dentro do \cod{useEffect},
+porque passa a ser chamada de três lugares: ao abrir a tela, no botão e no gesto.
+Tempo total da Tarefa 3: 25 minutos.
+\end{tarefa}
+
+% ================= 6 =================
+\section{Desafio para casa}
+
+A partir do checkpoint 4:
+\begin{enumerate}
+  \item a busca passa a filtrar também pela \textbf{cidade};
+  \item no Detalhe, tocar no e-mail abre o aplicativo de e-mail:\\
+        \cod{Linking.openURL('mailto:' + contato.email)} (importe \cod{Linking} de \cod{react-native});
+  \item \textbf{rolagem infinita}: quando o usuário chegar perto do fim da lista
+        (\cod{onEndReached}), busque a página seguinte e \textbf{acrescente} os novos contatos
+        ao vetor\\(\cod{setContatos((atuais) => [...atuais, ...novos])}), em vez de substituir;
+  \item uma \textbf{estrela} na linha marca o contato como favorito, e os favoritos
+        sobrevivem a abrir e fechar o Detalhe.
+\end{enumerate}
+
+Pergunta que decide o item 4: em qual tela deve morar o estado dos favoritos?
+Lembre da pergunta sobre a pilha. Dica: guarde os ids favoritos em um vetor ou
+objeto, não um booleano dentro de cada linha --- a \cod{FlatList} descarta as linhas
+que saem de vista, e o estado delas vai junto.
+
+\textbf{Entrega:} a URL do Snack, pelo SIGAA.
+
+\subsection{Critérios de avaliação}
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+\toprule
+\textbf{Critério} & \textbf{Peso} \\
+\midrule
+Busca por nome \textbf{ou} cidade funciona enquanto se digita & 15\% \\
+O e-mail abre o aplicativo de e-mail & 15\% \\
+A rolagem infinita acrescenta sem repetir nem apagar os anteriores & 35\% \\
+Os favoritos sobrevivem à navegação e à rolagem & 35\% \\
+\bottomrule
+\end{tabularx}
+
+\section*{Referências}
+{\small
+\begin{itemize}
+  \item React Native Docs --- ScrollView, FlatList, Using List Views, Optimizing FlatList Configuration, Networking --- \url{https://reactnative.dev/docs/getting-started}
+  \item React Docs --- Rendering Lists, Preserving and Resetting State, Synchronizing with Effects --- \url{https://react.dev/learn}
+  \item React Navigation Docs --- Hello React Navigation, Moving between screens, Passing parameters to routes, Navigation lifecycle --- \url{https://reactnavigation.org/docs/getting-started}
+  \item \cod{react-native-safe-area-context} --- \url{https://github.com/AppAndFlow/react-native-safe-area-context}
+  \item MDN --- Using the Fetch API --- \url{https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch}
+  \item \textsc{Flanagan}, D. \emph{JavaScript: The Definitive Guide}. 7.~ed. O'Reilly, 2020 --- §13.2--13.3 (promessas, \cod{async}/\cod{await}) e §15.11.1 (\cod{fetch}).
+  \item \textsc{Banks}, A.; \textsc{Porcello}, E. \emph{Learning React}. 2.~ed. O'Reilly, 2020 --- cap.~8 (dados).
+  \item Random User Generator --- \url{https://randomuser.me/documentation}
+\end{itemize}
+}
+
+% ================= apêndices =================
+\clearpage
+\section*{Apêndice --- programas para colar no Snack}\label{apx:codigos}
+Ao copiar do PDF, a indentação pode se perder; isso não muda o funcionamento do JavaScript.
+Quando o Snack mostrar \textbf{Add dependency}, aceite.
+
+\subsection*{A.1 --- Ponto de partida (uma solução do exercício de casa)}
+\lstinputlisting{../codigo/agenda/ponto-de-partida/App.js}
+
+\subsection*{A.2 --- \texttt{ScrollView} com 1000 itens}
+\lstinputlisting{../codigo/01-scrollview/App.js}
+
+\clearpage
+\subsection*{A.3 --- \texttt{FlatList} com os mesmos 1000}
+\lstinputlisting{../codigo/02-flatlist/App.js}
+
+\subsection*{A.4 --- Área segura}
+\lstinputlisting{../codigo/03-area-segura/App.js}
+
+\subsection*{A.5 --- Navegação em pilha}
+\lstinputlisting{../codigo/04-navegacao/App.js}
+
+\subsection*{A.6 --- \texttt{fetch} com os três estados}
+\lstinputlisting{../codigo/05-fetch/App.js}
+
+\clearpage
+\section*{Respostas das previsões}\label{apx:respostas}
+\textit{Leia só depois de escrever a sua resposta.}
+
+\subsection*{A pilha: busca e curtidas}
+(a) \textbf{Sim}: a Lista ficou embaixo na pilha, montada, com todo o seu estado.
+(b) \textbf{Não}: voltar desempilha e \emph{desmonta} o Detalhe; o estado morre com ele.
+Se um dado precisa sobreviver, o estado tem de morar em quem vive mais.
+
+\subsection*{\texttt{fetch} no corpo do componente}
+Infinitas. Renderizar dispara o \cod{fetch}; o \cod{fetch} chama \cod{setContatos}; o estado
+mudou, então a tela renderiza de novo --- e dispara outro \cod{fetch}. O corpo do
+componente roda a cada renderização e deve apenas \emph{descrever} a tela.
+
+\end{document}
