@@ -155,9 +155,10 @@
   \begin{columns}[T]
     \begin{column}{0.44\textwidth}
       \textbf{A meta de hoje}\\[0.3em]
-      A mesma agenda, agora lendo e \emph{escrevendo} em um servidor que o
-      professor roda no GitHub Codespaces. Cada dupla tem a sua lista: cria contatos,
-      marca favoritos e remove --- e tudo continua lá quando o app fecha.
+      A mesma agenda, agora lendo e \emph{escrevendo} em um servidor
+      \emph{seu}, rodando no seu próprio codespace do GitHub. Você cria
+      contatos, marca favoritos e remove --- e tudo continua lá quando o app
+      fecha.
 
       \medskip
       \textbf{De onde partimos}\\[0.3em]
@@ -587,7 +588,7 @@ POST /duplas/dupla-07/contatos {"nome":"Ada..."} -> 409
   \end{columns}
   \medskip
   \begin{alertblock}{Quem escreve o quê hoje}
-    O servidor já está pronto e o professor o roda no Codespaces. Vamos
+    O servidor já está pronto: cada um o roda no seu próprio codespace. Vamos
     \emph{lê-lo} juntos; as duplas escrevem só o app.
   \end{alertblock}
   \fonte{Brown (2019), cap.\ 2, ``Getting Started with Node''~\cite{brown2019web}}
@@ -761,25 +762,44 @@ curl -X POST -H 'Content-Type: application/json' \
   \fonte{MDN, ``Cross-Origin Resource Sharing (CORS)'', seção ``Preflighted requests''~\cite{mdn2025cors}}
 \end{frame}
 
-\begin{frame}{Da nuvem para o celular: o Codespaces}
+\begin{frame}{O seu servidor no Codespaces}
+  \vspace{-0.6em}
   \begin{center}
-  \begin{tikzpicture}
+  \begin{tikzpicture}[scale=0.8, transform shape]
     \node[cxg, minimum width=1.6cm] (cel) at (0,0) {celular\\ Expo Go};
     \node[cx, minimum width=3.6cm] (gh) at (4.3,0) {GitHub\\ {\tiny\texttt{https://xyz-3000.app.github.dev}}};
     \node[cx, minimum width=1.9cm] (srv) at (9.6,0) {Express\\ {\tiny\texttt{localhost:3000}}};
     \draw[seta] (cel) -- node[rot, above] {HTTPS} (gh);
     \draw[seta] (gh) -- node[rot, above] {porta 3000} (srv);
     \draw[UFSGray, dashed, rounded corners] (8.2,-0.85) rectangle (11.0,0.85);
-    \node[rot] at (9.6,-1.1) {codespace (máquina na nuvem)};
+    \node[rot] at (9.6,-1.1) {o \emph{seu} codespace (na nuvem)};
   \end{tikzpicture}
   \end{center}
-  \begin{itemize}\small
-    \item \texttt{localhost} no celular é o \emph{próprio celular}: o endereço do notebook não serve.
-    \item Rede da universidade isola os aparelhos; e o Android recusa \texttt{http://} sem cadeado.
-    \item O servidor roda num \emph{codespace} do GitHub, e o GitHub encaminha a porta 3000
-      para um endereço \texttt{https} público (porta marcada como \emph{Public}).
-    \item O endereço vale enquanto o codespace existir: ele vai em \emph{uma} linha do \texttt{api.js}.
-  \end{itemize}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      \textbf{Subindo o servidor}
+      \begin{enumerate}
+        \item Página da aula $\rightarrow$ \textbf{Abrir no Codespaces}
+          $\rightarrow$ \textbf{Create codespace}.
+        \item No terminal: \texttt{npm start}.
+        \item Aba \textbf{Ports} $\rightarrow$ porta 3000 $\rightarrow$
+          \textbf{Port Visibility} $\rightarrow$ \textbf{Public}.
+        \item Copie o \textbf{Forwarded Address} para o \texttt{SERVIDOR}
+          do \texttt{api.js}, sem \texttt{/} no final.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \texttt{localhost} no celular é o \emph{próprio celular}.
+        \item O GitHub dá à porta 3000 um endereço \texttt{https} público,
+          que vale enquanto o codespace existir.
+        \item Parado por 30 min, o codespace desliga: religue e rode
+          \texttt{npm start} de novo.
+      \end{itemize}
+    \end{column}
+  \end{columns}
   \fonte{GitHub Docs, ``Forwarding ports in your codespace''~\cite{github2025codespaces}; \texttt{codigo/servidor/README.md}}
 \end{frame}
 
@@ -927,7 +947,7 @@ export function removerContato(id) {
       \end{block}
       \begin{block}{Conferência}
         Aparecem os quatro contatos iniciais: Bertha, César, Nise e Tobias.
-        No terminal projetado surge um \texttt{GET} com o nome da sua dupla.
+        No terminal do seu codespace surge um \texttt{GET} com o nome da sua dupla.
       \end{block}
     \end{column}
   \end{columns}
@@ -1332,7 +1352,7 @@ async function remover() {
 
 \begin{frame}{Quando o servidor não colabora: suspeitos de sempre}
   \begin{center}
-  \footnotesize
+  \scriptsize
   \begin{tabular}{@{}L{4.6cm}L{7.6cm}@{}}
     \toprule
     \textbf{Sintoma} & \textbf{Causa provável e o que fazer} \\
@@ -1340,7 +1360,9 @@ async function remover() {
     \texttt{Network request failed}
       & endereço do servidor errado ou com \texttt{http://}; confira \texttt{SERVIDOR} \\
     \texttt{HTTP 502}
-      & o servidor ou o codespace caiu: avise o professor \\
+      & servidor parado ou codespace desligado: \texttt{npm start} de novo \\
+    Resposta em HTML (login do GitHub)
+      & porta 3000 privada: aba \textbf{Ports} $\rightarrow$ \textbf{Public} \\
     \texttt{400} dizendo que falta o nome, e você mandou
       & faltou \texttt{Content-Type: application/json}: o servidor não leu o corpo \\
     \texttt{404 rota inexistente}

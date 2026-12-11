@@ -2,8 +2,8 @@
 
 Dois lados:
 
-- `servidor/` é a API REST (Node + Express) que **o professor roda** no GitHub
-  Codespaces, com a porta 3000 pública em https. Veja
+- `servidor/` é a API REST (Node + Express) que **cada aluno roda** no seu próprio
+  GitHub Codespaces, com a porta 3000 pública em https. Veja
   `../tutorial/roteiro-backend-codespaces.pdf` e `servidor/README.md`.
 - Todo o resto são arquivos de um projeto **Snack** (https://snack.expo.dev).
   Abra o Snack, apague o `App.js` que vem pronto e cole o arquivo desejado.
@@ -13,7 +13,7 @@ Snack, crie o segundo pelo ícone de novo arquivo, na barra lateral de arquivos.
 Em todo `api.js` (e no `01-painel-http`), troque as duas linhas do topo:
 
 ```js
-const SERVIDOR = 'https://COLE-O-ENDERECO-3000.app.github.dev';  // o professor passa
+const SERVIDOR = 'https://COLE-O-ENDERECO-3000.app.github.dev';  // o seu codespace
 const DUPLA = 'dupla-00';                                         // a sua dupla
 ```
 

@@ -70,22 +70,24 @@
 \begin{center}
   {\LARGE\bfseries\color{ufsazul} Como subir o servidor da agenda\\[2pt]
    no GitHub Codespaces}\\[8pt]
-  {\large Roteiro do professor --- aula \emph{Conectando o app ao backend}}\\[4pt]
+  {\large Roteiro para alunos e professor --- aula \emph{Conectando o app ao backend}}\\[4pt]
   {\small COMP0511 Programação B --- DCOMP/UFS}
 \end{center}
 
 \vspace{4pt}
 \noindent
-Este roteiro mostra como rodar a API REST da agenda (\texttt{codigo/servidor})
-dentro de um \emph{codespace} do GitHub. O codespace dá ao servidor um
-endereço \textbf{https} público. É esse endereço que os apps das duplas
-(Snack Web e Expo Go) usam no lugar do túnel da Cloudflare ou do ngrok.
+Na aula, \textbf{cada aluno} roda a API REST da agenda (\texttt{codigo/servidor})
+no seu próprio \emph{codespace} do GitHub. O codespace dá ao servidor um
+endereço \textbf{https} público, e é esse endereço que o seu app (Snack Web ou
+Expo Go) usa. Os Passos 2 a 6 são para todos; o Passo~1 e o checklist da
+Seção~\ref{sec:checklist} são para o professor.
 
 \begin{aviso}[Ainda não testado]
   O servidor em si foi testado localmente e pelo ngrok. O caminho pelo
   Codespaces \textbf{ainda não foi testado} com o Snack Web nem com o Expo Go.
-  Faça o ensaio completo da Seção~\ref{sec:checklist} pelo menos um dia antes
-  da aula, usando um celular na rede da sala.
+  O professor deve fazer o ensaio completo da Seção~\ref{sec:checklist} pelo
+  menos um dia antes da aula, com uma conta de aluno e um celular na rede da
+  sala.
 \end{aviso}
 
 \section{Visão geral}
@@ -118,30 +120,32 @@ endereço \textbf{https} público. É esse endereço que os apps das duplas
 \noindent Em resumo:
 \begin{enumerate}
   \item instalar a aula no repositório \texttt{ufs-disciplinas}, com a
-    configuração própria de codespace;
-  \item abrir o codespace pelo link \emph{Abrir no Codespaces};
+    configuração própria de codespace (professor, já feito);
+  \item cada aluno abre o seu codespace pelo link \emph{Abrir no Codespaces};
   \item rodar \texttt{npm start} no terminal do codespace;
   \item tornar a porta 3000 \textbf{pública};
-  \item testar o endereço e passá-lo para a turma.
+  \item testar o endereço e colocá-lo no \texttt{api.js}.
 \end{enumerate}
 
 \paragraph{Por que pode ser melhor que o túnel rápido.} O endereço não muda
 enquanto o mesmo codespace existir. Dá para distribuí-lo antes da aula, e o
 \texttt{dados.json} continua no disco quando o codespace é desligado e religado.
-O notebook do professor também deixa de precisar ficar ligado e conectado.
+Ninguém depende do notebook do professor, e um servidor que cai derruba só
+o app de quem o roda, não a turma inteira.
 
 \section{O que é preciso}
 
 \begin{itemize}
-  \item Uma conta no GitHub com acesso ao repositório
-    \texttt{ayoshiaki/ufs-disciplinas}. Para contas pessoais, o Codespaces tem
+  \item Uma conta no GitHub; cada aluno usa a sua. O repositório
+    \texttt{ayoshiaki/ufs-disciplinas} é público, então não precisa de
+    permissão. Para contas pessoais, o Codespaces tem
     uma cota gratuita mensal (veja a Seção~\ref{sec:custos}).
   \item O GitHub CLI (\texttt{gh}) é opcional, mas facilita vários passos:
     \texttt{brew install gh} e depois \texttt{gh auth login}.
   \item Um navegador. O codespace abre o VS Code no próprio navegador.
 \end{itemize}
 
-\section{Passo 1 --- A aula no repositório}
+\section{Passo 1 --- A aula no repositório (professor, já feito)}
 
 O servidor fica no repositório \texttt{ufs-disciplinas}, dentro da pasta da
 aula:
@@ -206,11 +210,11 @@ gh codespace create -R ayoshiaki/ufs-disciplinas -b main \
 gh codespace list                            # mostra o NOME do codespace
 \end{lstlisting}
 
-\begin{dica}[Só o professor abre este codespace]
-  O repositório é público, mas os alunos \textbf{não} precisam criar
-  codespaces: eles só usam o endereço do servidor do professor. Se um aluno
-  abrir o link, ele cria um servidor próprio, separado, que gasta a cota
-  dele.
+\begin{dica}[Cada um com o seu]
+  Cada codespace é uma máquina separada, com o seu próprio servidor e o seu
+  próprio \texttt{dados.json}, e gasta a cota gratuita da conta de quem o
+  criou. Quem já criou um codespace desta aula não precisa criar outro: abra
+  o existente em \url{https://github.com/codespaces}.
 \end{dica}
 
 \section{Passo 3 --- Iniciar o servidor}
@@ -256,7 +260,7 @@ uma linha:
 
 \begin{aviso}[Passo obrigatório]
   Por padrão a porta encaminhada é \textbf{privada}: só abre para quem está
-  logado no GitHub como dono do codespace. Os apps dos alunos recebem uma
+  logado no GitHub como dono do codespace. O app recebe uma
   página de login (HTML) em vez do JSON. No Snack Web isso aparece como erro
   de CORS ou \emph{Failed to fetch}.
 \end{aviso}
@@ -317,10 +321,10 @@ a porta ainda está privada. Volte ao Passo~4.
 Snack, aponte-o para o endereço e liste, crie, favorite e remova um contato:
 uma vez no \textbf{Snack Web} e outra no \textbf{Expo Go}.
 
-\section{Passo 6 --- Passar o endereço para a turma}
+\section{Passo 6 --- Usar o endereço no app}
 
-Em todo \texttt{api.js} (e no \texttt{01-painel-http}), as duplas trocam as
-duas linhas do topo:
+Em todo \texttt{api.js} (e no \texttt{01-painel-http}), troque as duas linhas
+do topo pelo endereço do \emph{seu} codespace e pelo nome da sua dupla:
 
 \begin{lstlisting}[language=JavaScript]
 const SERVIDOR = 'https://nome-aleatorio-abc123-3000.app.github.dev';
@@ -334,15 +338,15 @@ const DUPLA = 'dupla-07';
   \item O cabeçalho \texttt{ngrok-skip-browser-warning} que os apps mandam
     não atrapalha: o GitHub e o Express o ignoram, e o \texttt{cors()} o
     libera na consulta prévia.
-  \item Um QR code ou um link curto com o endereço economiza tempo na sala.
 \end{itemize}
 
-\section{Antes da aula: tempo de inatividade}
+\section{Tempo de inatividade}
 
 O codespace \textbf{desliga sozinho} depois de um período sem atividade. O
 padrão é 30 minutos. Atividade quer dizer você digitando ou mexendo no editor.
-As requisições dos alunos e as linhas que o servidor imprime podem não contar.
-Se o codespace desligar, o servidor cai no meio da aula.
+As requisições do app e as linhas que o servidor imprime podem não contar.
+Se o codespace desligar, o servidor cai no meio da aula. Quem quiser evitar
+isso pode aumentar o limite antes de criar o codespace:
 
 \begin{enumerate}
   \item Abra \url{https://github.com/settings/codespaces}.
@@ -356,7 +360,7 @@ Se o codespace desligar, o servidor cai no meio da aula.
 \noindent Durante a aula, mantenha a aba do codespace aberta e clique no
 terminal de vez em quando, principalmente nos intervalos.
 
-\section{Checklist}\label{sec:checklist}
+\section{Checklist do professor}\label{sec:checklist}
 
 \subsection*{Na véspera (ensaio)}
 \begin{itemize}[label=\caixa]
@@ -365,7 +369,8 @@ terminal de vez em quando, principalmente nos intervalos.
   \item Os três \texttt{curl} do Passo~5 funcionam de fora do codespace.
   \item \texttt{checkpoint-3} funcionou no Snack Web \textbf{e} no Expo Go,
     pela rede da sala ou pelo 4G de um celular.
-  \item Endereço anotado e QR code pronto.
+  \item Repetido com uma conta \emph{sem} acesso de escrita ao repositório,
+    como a de um aluno.
   \item Plano B testado: túnel da Cloudflare a partir do notebook
     (\texttt{servidor/README.md}).
 \end{itemize}
@@ -451,7 +456,8 @@ terminal de vez em quando, principalmente nos intervalos.
   \item Só o tempo \textbf{ligado} consome horas. Pare o codespace ao
     terminar.
   \item O servidor guarda tudo em memória e num arquivo JSON, com limite de
-    100 contatos por dupla. Uma máquina de 2 núcleos sobra para uma turma.
+    100 contatos por dupla. A máquina de 2 núcleos sobra. Uma aula de
+    2\,h\,30 consome cerca de 5 horas de núcleo da cota de cada aluno.
   \item Os GitHub Education Benefits (Professor ou Estudante) podem
     aumentar a cota. Confira as condições atuais em
     \url{https://education.github.com}.
@@ -459,8 +465,10 @@ terminal de vez em quando, principalmente nos intervalos.
 
 \section{Plano B}
 
-Se o Codespaces falhar na hora da aula, rode o servidor no notebook e abra o
-túnel rápido da Cloudflare, como descrito em \texttt{servidor/README.md}:
+Se o Codespaces falhar para a turma, volte a um servidor único: o professor
+roda o servidor no notebook e abre o túnel rápido da Cloudflare, como
+descrito em \texttt{servidor/README.md}. Cada dupla continua com a sua lista,
+separada pelo nome da dupla.
 
 \begin{lstlisting}[style=sh]
 cd codigo/servidor && npm start                    # terminal 1

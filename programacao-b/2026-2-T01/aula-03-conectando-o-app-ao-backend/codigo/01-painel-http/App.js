@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Platform, StyleSheet } from 'react-native';
 
-// troque pelo endereço que o professor passar e pelo nome da sua dupla
+// troque pelo endereço do seu codespace (porta 3000) e pelo nome da sua dupla
 const SERVIDOR = 'https://COLE-O-ENDERECO-3000.app.github.dev';
 const DUPLA = 'dupla-00';
 const CONTATOS = `/duplas/${DUPLA}/contatos`;

@@ -55,15 +55,15 @@ turma: 2026-2-T01
 </div>
 
 <div class="table-card">
-  <div class="table-card-header">🖥️ Servidor da agenda (professor)</div>
+  <div class="table-card-header">🖥️ Servidor da agenda</div>
   <table>
     <tbody>
       <tr>
-        <td><strong>Como subir a API REST no GitHub Codespaces, tornar a porta pública e passar o endereço para a turma</strong></td>
+        <td><strong>Passo a passo para subir a API REST no seu GitHub Codespaces, tornar a porta pública e usar o endereço no app</strong></td>
         <td class="td-right"><a class="badge-pdf" href="tutorial/roteiro-backend-codespaces.pdf">📄 PDF</a></td>
       </tr>
       <tr>
-        <td><strong>Codespace já configurado: Node 22, dependências instaladas e porta 3000 encaminhada. Os alunos não precisam abrir: basta o endereço do servidor do professor</strong></td>
+        <td><strong>O seu codespace, já configurado: Node 22, dependências instaladas e porta 3000 encaminhada. Depois é só <code>npm start</code> e tornar a porta 3000 pública</strong></td>
         <td class="td-right"><a class="badge-pdf" href="https://github.com/codespaces/new?repo=ayoshiaki/ufs-disciplinas&ref=main&devcontainer_path=.devcontainer/comp0511-aula03/devcontainer.json" target="_blank" rel="noopener">🚀 Abrir no Codespaces</a></td>
       </tr>
     </tbody>

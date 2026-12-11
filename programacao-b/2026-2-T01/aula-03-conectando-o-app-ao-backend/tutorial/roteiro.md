@@ -5,8 +5,8 @@ Prof. Dr. André Yoshiaki Kashiwabara — andreyoshiaki@dcomp.ufs.br
 
 Este roteiro acompanha os slides. Continuamos no **Snack** (<https://snack.expo.dev>)
 e no **Expo Go**, a partir do checkpoint 4 da aula passada. Hoje a agenda deixa de
-ler dados de `randomuser.me` e passa a ler **e escrever** em um servidor nosso, que
-o professor roda no GitHub Codespaces.
+ler dados de `randomuser.me` e passa a ler **e escrever** em um servidor que
+**você** roda no seu próprio codespace do GitHub.
 
 ## Objetivos
 
@@ -22,10 +22,21 @@ Ao final desta aula você será capaz de:
 
 1. Abra o Snack do seu checkpoint 4. Se não o tiver, use
    [`codigo/agenda/ponto-de-partida/App.js`](../codigo/agenda/ponto-de-partida/App.js).
-2. Anote duas coisas que o professor vai passar no quadro:
-   - o **endereço do servidor**, algo como `https://nome-aleatorio-abc123-3000.app.github.dev`;
-   - o **nome da sua dupla**, como `dupla-07`.
-3. Abra o endereço do servidor no navegador do celular ou do notebook. Deve aparecer
+2. Suba o seu servidor no GitHub Codespaces (é preciso estar logado no GitHub):
+   1. Abra o link **Abrir no Codespaces** da página da aula
+      (<https://github.com/codespaces/new?repo=ayoshiaki/ufs-disciplinas&ref=main&devcontainer_path=.devcontainer/comp0511-aula03/devcontainer.json>) e clique em **Create codespace**. Na primeira vez leva de um a
+      três minutos.
+   2. No terminal do codespace, rode `npm start`. Deixe esse terminal aberto: cada
+      requisição do seu app aparece ali em uma linha.
+   3. Na aba **Ports**, clique com o botão direito na porta `3000` e escolha
+      **Port Visibility → Public**. Sem isso, o app recebe a página de login do GitHub.
+   4. Copie o endereço da coluna **Forwarded Address**, algo como
+      `https://nome-aleatorio-abc123-3000.app.github.dev`.
+3. Anote o **endereço do seu servidor** e o **nome da sua dupla** (como `dupla-07`).
+   O codespace desliga depois de 30 minutos sem você mexer nele: se o app parar de
+   responder, abra <https://github.com/codespaces>, religue-o e rode `npm start` de novo.
+   O endereço continua o mesmo.
+4. Abra o endereço do servidor no navegador do celular ou do notebook. Deve aparecer
    `{"mensagem":"API da agenda --- COMP0511", ...}`. Depois, acrescente
    `/duplas/dupla-07/contatos` (com a sua dupla) e veja os quatro contatos iniciais.
 
@@ -125,7 +136,7 @@ Quem separa sucesso de erro é `resposta.ok` (verdadeiro para 200–299).
 ## 3. O servidor
 
 O servidor está pronto em [`codigo/servidor/servidor.js`](../codigo/servidor/servidor.js)
-e o professor o roda num codespace do GitHub. Você não precisa rodá-lo, mas precisa saber lê-lo.
+e é ele que roda no seu codespace. Você não precisa escrevê-lo, mas precisa saber lê-lo.
 
 ### Rotas
 
@@ -204,7 +215,7 @@ nome do que querem fazer.
 No Snack, crie o arquivo `api.js` pelo ícone de **novo arquivo**, na barra lateral.
 
 ```js
-const SERVIDOR = 'https://COLE-O-ENDERECO-3000.app.github.dev';  // o professor passa
+const SERVIDOR = 'https://COLE-O-ENDERECO-3000.app.github.dev';  // o seu codespace
 const DUPLA = 'dupla-00';                                       // a sua dupla
 
 const CONTATOS = `${SERVIDOR}/duplas/${DUPLA}/contatos`;
@@ -263,7 +274,7 @@ Uma regra só: se deu certo, devolve; se não, **lança**. A tela usa um único
    círculo; na linha, mostre a cidade (ou o e-mail, se não houver cidade).
 
 **Conferência:** aparecem Bertha Lutz, César Lattes, Nise da Silveira e Tobias
-Barreto; no terminal projetado surge um `GET` com o nome da sua dupla.
+Barreto; no terminal do seu codespace surge um `GET` com o nome da sua dupla.
 
 ---
 
@@ -483,8 +494,8 @@ no celular e no Snack Web.
 | Sintoma | Causa provável e o que fazer |
 |---|---|
 | `Network request failed` | endereço do servidor errado, com `http://` ou com `/` no final; confira `SERVIDOR` |
-| `HTTP 502` | o servidor ou o codespace caiu: avise o professor |
-| Resposta em HTML (página de login do GitHub) ou `HTTP 401` | a porta do codespace ficou privada: avise o professor |
+| `HTTP 502` | o servidor parou ou o codespace desligou: religue-o e rode `npm start` de novo |
+| Resposta em HTML (página de login do GitHub) ou `HTTP 401` | a porta 3000 está privada: aba **Ports** → **Port Visibility** → **Public** |
 | `400` dizendo que falta o nome, e você mandou | faltou `Content-Type: application/json`: o servidor não leu o corpo |
 | `404 rota inexistente` | caminho digitado errado (`/contato` em vez de `/contatos`) |
 | Falha só no Snack Web, com aviso de CORS | servidor sem `cors()`; no celular funciona |

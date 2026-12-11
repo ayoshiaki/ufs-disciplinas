@@ -141,8 +141,8 @@ Nome(s): \rule{0.62\linewidth}{0.4pt} \quad Data: \rule{0.15\linewidth}{0.4pt}
 
 Este roteiro acompanha os slides. Continuamos no \textbf{Snack} (\url{https://snack.expo.dev})
 e no \textbf{Expo Go}, a partir do checkpoint 4 da aula passada. Hoje a agenda deixa de
-ler dados de \cod{randomuser.me} e passa a ler \textbf{e escrever} em um servidor nosso, que
-o professor roda no GitHub Codespaces. Os programas de exemplo estão no
+ler dados de \cod{randomuser.me} e passa a ler \textbf{e escrever} em um servidor que
+\textbf{você} roda no seu próprio codespace do GitHub. Os programas de exemplo estão no
 \hyperref[apx:codigos]{Apêndice} (p.~\pageref{apx:codigos}).
 
 \subsection{Ao final da aula você será capaz de}
@@ -158,12 +158,28 @@ o professor roda no GitHub Codespaces. Os programas de exemplo estão no
 \begin{enumerate}
   \item Abra o Snack do seu checkpoint 4. Se não o tiver, use o programa
         \textbf{A.1 --- ponto de partida} do apêndice.
-  \item Anote duas coisas que o professor vai passar no quadro:
+  \item Suba o seu servidor no GitHub Codespaces (é preciso estar logado no GitHub):
+  \begin{enumerate}[label=\alph*)]
+    \item Abra o link \textbf{Abrir no Codespaces} da página da aula
+          (\href{https://github.com/codespaces/new?repo=ayoshiaki/ufs-disciplinas\&ref=main\&devcontainer_path=.devcontainer/comp0511-aula03/devcontainer.json}{link direto}) e clique em
+          \textbf{Create codespace}. Na primeira vez leva de um a três minutos.
+    \item No terminal do codespace, rode \cod{npm start}. Deixe esse terminal aberto: cada
+          requisição do seu app aparece ali em uma linha.
+    \item Na aba \textbf{Ports}, clique com o botão direito na porta \cod{3000} e escolha
+          \textbf{Port Visibility} $\rightarrow$ \textbf{Public}. Sem isso, o app recebe a
+          página de login do GitHub.
+    \item Copie o endereço da coluna \textbf{Forwarded Address}, algo como\\
+          \cod{https://nome-aleatorio-abc123-3000.app.github.dev}.
+  \end{enumerate}
+  \item Anote:
   \begin{itemize}
-    \item o \textbf{endereço do servidor}, algo como \cod{https://nome-aleatorio-abc123-3000.app.github.dev}:\\
+    \item o \textbf{endereço do seu servidor}:\\
           \rule{0.8\linewidth}{0.4pt}
     \item o \textbf{nome da sua dupla}, como \cod{dupla-07}: \rule{0.3\linewidth}{0.4pt}
   \end{itemize}
+  O codespace desliga depois de 30 minutos sem você mexer nele. Se o app parar de
+  responder, abra \url{https://github.com/codespaces}, religue-o e rode \cod{npm start}
+  de novo. O endereço continua o mesmo.
   \item Abra o endereço do servidor no navegador do celular ou do notebook. Deve aparecer
         \cod{\{"mensagem":"API da agenda --- COMP0511", ...\}}. Depois, acrescente
         \cod{/duplas/dupla-07/contatos} (com a sua dupla) e veja os quatro contatos iniciais.
@@ -259,7 +275,7 @@ Depois de responder, confira na p.~\pageref{apx:respostas}.
 \section{O servidor}
 
 O servidor está pronto em \cod{codigo/servidor/servidor.js} (programa \textbf{A.4} do apêndice)
-e o professor o roda num codespace do GitHub. Você não precisa rodá-lo, mas precisa saber lê-lo.
+e é ele que roda no seu codespace. Você não precisa escrevê-lo, mas precisa saber lê-lo.
 
 \subsection{Rotas}
 Uma rota Express é \textbf{método + caminho + função}. \cod{:dupla} e \cod{:id} são partes
@@ -329,7 +345,7 @@ nome do que querem fazer.
 No Snack, crie o arquivo \cod{api.js} pelo ícone de \textbf{novo arquivo}, na barra lateral.
 
 \begin{codigo}
-const SERVIDOR = 'https://COLE-O-ENDERECO-3000.app.github.dev';  // o professor passa
+const SERVIDOR = 'https://COLE-O-ENDERECO-3000.app.github.dev';  // o seu codespace
 const DUPLA = 'dupla-00';                                       // a sua dupla
 
 const CONTATOS = `${SERVIDOR}/duplas/${DUPLA}/contatos`;
@@ -392,7 +408,7 @@ Uma regra só: se deu certo, devolve; se não, \textbf{lança}. A tela usa um ú
         círculo; na linha, mostre a cidade (ou o e-mail, se não houver cidade).
 \end{enumerate}
 \textbf{Conferência:} aparecem Bertha Lutz, César Lattes, Nise da Silveira e Tobias
-Barreto; no terminal projetado surge um \cod{GET} com o nome da sua dupla.
+Barreto; no terminal do seu codespace surge um \cod{GET} com o nome da sua dupla.
 \end{tarefa}
 
 % ================= 5 =================
@@ -589,8 +605,8 @@ no celular e no Snack Web.
 \textbf{Sintoma} & \textbf{Causa provável e o que fazer} \\
 \midrule
 \cod{Network request failed} & endereço do servidor errado, com \cod{http://} ou com \cod{/} no final; confira \cod{SERVIDOR} \\
-\cod{HTTP 502} & o servidor ou o codespace caiu: avise o professor \\
-Resposta em HTML (página de login do GitHub) ou \cod{HTTP 401} & a porta do codespace ficou privada: avise o professor \\
+\cod{HTTP 502} & o servidor parou ou o codespace desligou: religue-o e rode \cod{npm start} de novo \\
+Resposta em HTML (página de login do GitHub) ou \cod{HTTP 401} & a porta 3000 está privada: aba \textbf{Ports} $\rightarrow$ \textbf{Port Visibility} $\rightarrow$ \textbf{Public} \\
 \cod{400} dizendo que falta o nome, e você mandou & faltou \cod{Content-Type: application/json}: o servidor não leu o corpo \\
 \cod{404 rota inexistente} & caminho digitado errado (\cod{/contato} em vez de \cod{/contatos}) \\
 Falha só no Snack Web, com aviso de CORS & servidor sem \cod{cors()}; no celular funciona \\
@@ -694,7 +710,7 @@ Quando o Snack mostrar \textbf{Add dependency}, aceite. Em A.2, troque \cod{SERV
 
 \clearpage
 \subsection*{A.4 --- O servidor (\texttt{servidor.js}), para ler}
-Roda no codespace do professor; não é para colar no Snack.
+Roda no seu codespace; não é para colar no Snack.
 \lstinputlisting{../codigo/servidor/servidor.js}
 
 \clearpage

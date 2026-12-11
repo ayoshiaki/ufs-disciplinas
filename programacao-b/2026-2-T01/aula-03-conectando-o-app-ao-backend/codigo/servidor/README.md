@@ -1,8 +1,8 @@
 # Servidor da agenda
 
 API REST em Node.js + Express. Uma lista de contatos por dupla, gravada em
-`dados.json`. É o servidor que a turma usa na aula: **o professor o roda**, e as
-duplas só escrevem o app.
+`dados.json`. É o servidor que a turma usa na aula: **cada aluno o roda** no seu próprio
+codespace, e escreve só o app.
 
 ## Rodar
 
