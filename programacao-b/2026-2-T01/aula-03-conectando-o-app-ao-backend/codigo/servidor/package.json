@@ -1,0 +1,19 @@
+{
+  "name": "agenda-servidor",
+  "version": "1.0.0",
+  "description": "API REST da agenda de contatos --- COMP0511 Programação B (DCOMP/UFS)",
+  "type": "module",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js",
+    "lento": "ATRASO_MS=1500 node servidor.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  },
+  "private": true
+}

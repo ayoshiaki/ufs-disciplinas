@@ -34,5 +34,14 @@ title: "COMP0511 — Programação B — Turma 1 · 2026/2"
     </div>
   </a>
 
+  <a class="week-card" href="{{ 'programacao-b/2026-2-T01/aula-03-conectando-o-app-ao-backend' | relative_url }}">
+    <div class="week-num">03</div>
+    <div class="week-body">
+      <div class="week-title">Conectando o app ao backend</div>
+      <div class="week-desc">HTTP por dentro, um servidor REST com Express e a camada <code>api.js</code> — a agenda de contatos que cria, altera e remove no nosso servidor.</div>
+      <div class="week-badges"><span class="week-badge pdf">3 PDFs</span></div>
+    </div>
+  </a>
+
 </div>
 

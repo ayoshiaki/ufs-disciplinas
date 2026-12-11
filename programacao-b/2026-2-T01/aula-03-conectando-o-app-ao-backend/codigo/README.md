@@ -1,0 +1,62 @@
+# Código da aula --- Conectando o app ao backend
+
+Dois lados:
+
+- `servidor/` é a API REST (Node + Express) que **o professor roda** e expõe com
+  um túnel https. Veja `servidor/README.md`.
+- Todo o resto são arquivos de um projeto **Snack** (https://snack.expo.dev).
+  Abra o Snack, apague o `App.js` que vem pronto e cole o arquivo desejado.
+
+A partir do checkpoint 1 a agenda tem **dois arquivos**: `App.js` e `api.js`. No
+Snack, crie o segundo pelo ícone de novo arquivo, na barra lateral de arquivos.
+Em todo `api.js` (e no `01-painel-http`), troque as duas linhas do topo:
+
+```js
+const SERVIDOR = 'https://COLE-O-ENDERECO.trycloudflare.com';  // o professor passa
+const DUPLA = 'dupla-00';                                       // a sua dupla
+```
+
+O endereço pode ser do túnel da Cloudflare ou do ngrok (`...ngrok-free.app`).
+As requisições já mandam o cabeçalho `ngrok-skip-browser-warning`, sem o qual o
+Snack **Web** falha com erro de CORS atrás do ngrok gratuito; veja
+`servidor/README.md`.
+
+Como nas aulas anteriores, o Snack mostra **Add dependency** para as bibliotecas
+de navegação e de área segura: aceite.
+
+| Diretório | Quando usar na aula | O que introduz |
+|---|---|---|
+| `servidor/` | Bloco do servidor --- projetar o código e o terminal | rotas, `express.json`, validação, 201/400/404/409/204, CORS |
+| `01-painel-http/` | Bloco de HTTP --- demonstração | a requisição e a resposta cruas: método, caminho, corpo, status |
+| `02-formulario/` | Bloco de formulários --- demonstração | campos controlados, objeto de erros, validar antes de enviar |
+| `agenda/ponto-de-partida/` | Início da aula | o checkpoint 4 da aula anterior (lê de `randomuser.me`) |
+| `agenda/checkpoint-1/` | Gabarito da Tarefa 1 | `api.js` com `requisitar` e `listarContatos`; a Lista lê do nosso servidor |
+| `agenda/checkpoint-2/` | Gabarito da Tarefa 2 | tela Novo, `criarContato` (POST), erros do servidor por campo, `useFocusEffect` |
+| `agenda/checkpoint-3/` | Gabarito final | favorito com `alterarContato` (PATCH), remover com `removerContato` (DELETE) |
+
+## Como foi testado
+
+Em 2026-09-27, com Expo SDK 57 / React Native 0.86, cada `App.js` foi
+empacotado com `expo export --platform web` e aberto em uma janela de 390×800,
+apontando para o servidor rodando em `localhost:3000` (Node 24, Express 5.2):
+
+- `01-painel-http`: Listar → 200; Criar Ada → 201, e de novo → 409; Criar
+  inválido → 400 com os dois campos; Rota errada → 404.
+- `02-formulario`: e-mail `ana@` recusado; `ana@x.com` aceito.
+- `checkpoint-1`: a lista mostra os quatro contatos iniciais; o Detalhe abre.
+- `checkpoint-2`: nome `G` e e-mail `grace` mostram os dois erros sem chamar o
+  servidor; Grace Hopper válida é criada e aparece na Lista ao voltar; outro
+  contato com `GRACE@exemplo.com` volta 409 e a mensagem aparece sob o e-mail.
+- `checkpoint-3`: favoritar → PATCH 200 e a estrela aparece na Lista; remover em
+  dois toques → DELETE 204, volta e o contato sumiu.
+
+Em 2026-09-30, pelo ngrok gratuito: o Expo Go listou, criou, favoritou e
+removeu contatos; no Snack Web, sem o cabeçalho `ngrok-skip-browser-warning` o
+`GET` falhava por CORS, e com ele a consulta `OPTIONS` voltou 204 e o `GET` 200,
+ambos com `Access-Control-Allow-Origin: *`.
+
+O túnel da Cloudflare **não** foi testado daqui; teste-o na rede da sala antes da
+aula (roteiro no `plano-de-aula.md`).
+
+**Aviso ao projetar a aula:** publique cada checkpoint só depois que a turma
+tentar a etapa. O `ponto-de-partida` pode ser liberado logo no início.

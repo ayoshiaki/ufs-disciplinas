@@ -31,3 +31,7 @@ _site/
 .jekyll-cache/
 .jekyll-metadata
 Gemfile.lock
+
+# Node (servidores das aulas)
+node_modules/
+**/servidor/dados.json

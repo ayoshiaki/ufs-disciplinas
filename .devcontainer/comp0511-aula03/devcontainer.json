@@ -1,0 +1,24 @@
+{
+  "name": "COMP0511 - Programação B (servidor da agenda)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "workspaceFolder": "/workspaces/ufs-disciplinas/programacao-b/2026-2-T01/aula-03-conectando-o-app-ao-backend/codigo/servidor",
+  "hostRequirements": {
+    "cpus": 2
+  },
+  "postCreateCommand": "npm install",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "API da agenda",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+  "remoteUser": "node"
+}

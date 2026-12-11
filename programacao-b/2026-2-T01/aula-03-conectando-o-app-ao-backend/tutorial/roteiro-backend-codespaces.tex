@@ -1,0 +1,473 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[portuguese]{babel}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=1.0]
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{listings}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ufsazul}{HTML}{003B71}
+\definecolor{bgcode}{HTML}{F5F7FA}
+\definecolor{linecode}{HTML}{D0D7DE}
+\definecolor{cmtcolor}{HTML}{008000}
+\definecolor{strcolor}{HTML}{A31515}
+\definecolor{avisocor}{HTML}{B35900}
+\definecolor{dicacor}{HTML}{1A7F37}
+
+\titleformat{\section}{\Large\bfseries\color{ufsazul}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{ufsazul}}{\thesubsection}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\color{gray}Servidor da agenda no GitHub Codespaces}
+\rhead{\small\color{gray}COMP0511 --- DCOMP/UFS}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{bgcode},
+  frame=single, rulecolor=\color{linecode},
+  framesep=4pt, xleftmargin=6pt, xrightmargin=6pt,
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, upquote=true,
+  commentstyle=\color{cmtcolor}, stringstyle=\color{strcolor},
+  extendedchars=true,
+}
+\lstdefinestyle{sh}{language=bash, morecomment=[l]{\#}}
+\lstdefinestyle{json}{morestring=[b]", morecomment=[l]{//}}
+\lstdefinelanguage{JavaScript}{
+  morekeywords={const,let,import,from,export},
+  morecomment=[l]{//}, morestring=[b]', morestring=[b]`,
+}
+
+\newtcolorbox{aviso}[1][Atenção]{colback=avisocor!6, colframe=avisocor,
+  fonttitle=\bfseries, title=#1, boxrule=0.6pt, arc=2pt}
+\newtcolorbox{dica}[1][Dica]{colback=dicacor!6, colframe=dicacor,
+  fonttitle=\bfseries, title=#1, boxrule=0.6pt, arc=2pt}
+
+\newcommand{\menu}[1]{\textsf{\textbf{#1}}}
+\newcommand{\caixa}{$\square$}
+
+\setlist{itemsep=2pt, topsep=4pt}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{ufsazul} Como subir o servidor da agenda\\[2pt]
+   no GitHub Codespaces}\\[8pt]
+  {\large Roteiro do professor --- aula \emph{Conectando o app ao backend}}\\[4pt]
+  {\small COMP0511 Programação B --- DCOMP/UFS}
+\end{center}
+
+\vspace{4pt}
+\noindent
+Este roteiro mostra como rodar a API REST da agenda (\texttt{codigo/servidor})
+dentro de um \emph{codespace} do GitHub. O codespace dá ao servidor um
+endereço \textbf{https} público. É esse endereço que os apps das duplas
+(Snack Web e Expo Go) usam no lugar do túnel da Cloudflare ou do ngrok.
+
+\begin{aviso}[Ainda não testado]
+  O servidor em si foi testado localmente e pelo ngrok. O caminho pelo
+  Codespaces \textbf{ainda não foi testado} com o Snack Web nem com o Expo Go.
+  Faça o ensaio completo da Seção~\ref{sec:checklist} pelo menos um dia antes
+  da aula, usando um celular na rede da sala.
+\end{aviso}
+
+\section{Visão geral}
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=10mm and 14mm,
+    caixa/.style={draw=ufsazul, thick, rounded corners=3pt, align=center,
+      fill=ufsazul!5, minimum height=11mm, font=\small},
+    seta/.style={-{Stealth[length=2.5mm]}, thick, ufsazul},
+  ]
+  \node[caixa] (snack) {Snack Web\\(navegador)};
+  \node[caixa, below=6mm of snack] (expo) {Expo Go\\(celular)};
+  \node[caixa, right=18mm of $(snack)!0.5!(expo)$, text width=40mm] (gh)
+    {\texttt{https://<nome>-3000.}\\\texttt{app.github.dev}\\[2pt]
+     \footnotesize encaminhamento de porta do GitHub};
+  \node[caixa, right=14mm of gh, text width=34mm] (srv)
+    {\texttt{node servidor.js}\\porta 3000\\[2pt]
+     \footnotesize grava em \texttt{dados.json}};
+  \begin{scope}[on background layer]
+    \node[draw=gray, dashed, rounded corners=4pt, fit=(srv), inner sep=6pt,
+      label={[font=\footnotesize\color{gray}]above:codespace (máquina na nuvem)}] {};
+  \end{scope}
+  \draw[seta] (snack.east) -- (gh.west);
+  \draw[seta] (expo.east) -- (gh.west);
+  \draw[seta] (gh) -- node[above, font=\footnotesize]{http} (srv);
+\end{tikzpicture}
+\end{center}
+
+\noindent Em resumo:
+\begin{enumerate}
+  \item instalar a aula no repositório \texttt{ufs-disciplinas}, com a
+    configuração própria de codespace;
+  \item abrir o codespace pelo link \emph{Abrir no Codespaces};
+  \item rodar \texttt{npm start} no terminal do codespace;
+  \item tornar a porta 3000 \textbf{pública};
+  \item testar o endereço e passá-lo para a turma.
+\end{enumerate}
+
+\paragraph{Por que pode ser melhor que o túnel rápido.} O endereço não muda
+enquanto o mesmo codespace existir. Dá para distribuí-lo antes da aula, e o
+\texttt{dados.json} continua no disco quando o codespace é desligado e religado.
+O notebook do professor também deixa de precisar ficar ligado e conectado.
+
+\section{O que é preciso}
+
+\begin{itemize}
+  \item Uma conta no GitHub com acesso ao repositório
+    \texttt{ayoshiaki/ufs-disciplinas}. Para contas pessoais, o Codespaces tem
+    uma cota gratuita mensal (veja a Seção~\ref{sec:custos}).
+  \item O GitHub CLI (\texttt{gh}) é opcional, mas facilita vários passos:
+    \texttt{brew install gh} e depois \texttt{gh auth login}.
+  \item Um navegador. O codespace abre o VS Code no próprio navegador.
+\end{itemize}
+
+\section{Passo 1 --- A aula no repositório}
+
+O servidor fica no repositório \texttt{ufs-disciplinas}, dentro da pasta da
+aula:
+
+\begin{lstlisting}
+programacao-b/2026-2-T01/aula-03-conectando-o-app-ao-backend/codigo/servidor/
+\end{lstlisting}
+
+\noindent Como na Aula 23 de Programação C, a aula tem uma configuração de
+codespace só dela, em \texttt{.devcontainer/comp0511-aula03/devcontainer.json}:
+
+\begin{lstlisting}[style=json]
+{
+  "name": "COMP0511 - Programação B (servidor da agenda)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "workspaceFolder": "/workspaces/ufs-disciplinas/programacao-b/2026-2-T01/aula-03-conectando-o-app-ao-backend/codigo/servidor",
+  "hostRequirements": { "cpus": 2 },
+  "postCreateCommand": "npm install",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "API da agenda", "onAutoForward": "notify" }
+  },
+  "remoteUser": "node"
+}
+\end{lstlisting}
+
+\noindent Com ela, o codespace já abre na pasta \texttt{servidor/}, com o
+Node 22, o \texttt{npm install} feito e a porta 3000 encaminhada. O
+\texttt{.gitignore} da raiz ignora \texttt{node\_modules/} e
+\texttt{**/servidor/dados.json}. Assim os dados de teste não vão para o
+repositório, e cada dupla recomeça com os quatro contatos iniciais.
+
+\begin{aviso}[Antes de abrir o codespace]
+  A pasta da aula, a pasta \texttt{.devcontainer/comp0511-aula03/} e o
+  \texttt{.gitignore} precisam estar \textbf{commitados e enviados} para a
+  \texttt{main} (\texttt{git push}). O codespace é criado a partir do
+  GitHub, não da sua cópia local. Se a pasta da aula mudar de nome, ajuste o
+  \texttt{workspaceFolder}.
+\end{aviso}
+
+\section{Passo 2 --- Criar o codespace}
+
+\begin{enumerate}
+  \item Abra o link abaixo. Ele pode ir na página da aula como um botão
+    \emph{Abrir no Codespaces}, igual ao da Aula 23:
+\begin{lstlisting}
+https://github.com/codespaces/new?repo=ayoshiaki/ufs-disciplinas&ref=main&devcontainer_path=.devcontainer/comp0511-aula03/devcontainer.json
+\end{lstlisting}
+  \item Confira se o campo \menu{Dev container configuration} mostra
+    \emph{COMP0511 - Programação B (servidor da agenda)} e clique em
+    \menu{Create codespace}.
+  \item Espere o VS Code abrir no navegador. Na primeira vez leva de um a
+    três minutos, porque o \texttt{npm install} roda nesse momento.
+\end{enumerate}
+
+\noindent Pelo terminal do seu computador, o equivalente é:
+
+\begin{lstlisting}[style=sh]
+gh auth refresh -h github.com -s codespace   # uma vez: permissão de codespaces
+gh codespace create -R ayoshiaki/ufs-disciplinas -b main \
+   --devcontainer-path .devcontainer/comp0511-aula03/devcontainer.json
+gh codespace list                            # mostra o NOME do codespace
+\end{lstlisting}
+
+\begin{dica}[Só o professor abre este codespace]
+  O repositório é público, mas os alunos \textbf{não} precisam criar
+  codespaces: eles só usam o endereço do servidor do professor. Se um aluno
+  abrir o link, ele cria um servidor próprio, separado, que gasta a cota
+  dele.
+\end{dica}
+
+\section{Passo 3 --- Iniciar o servidor}
+
+No terminal do codespace (\menu{Terminal} $\rightarrow$ \menu{New Terminal}),
+que já abre na pasta \texttt{servidor/}:
+
+\begin{lstlisting}[style=sh]
+node -v          # v22
+npm start        # "ouvindo" na porta 3000
+\end{lstlisting}
+
+\noindent Se aparecer \texttt{Cannot find package 'express'}, rode
+\texttt{npm install} antes.
+
+\noindent Outras formas de iniciar:
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  Comando & Efeito \\
+  \midrule
+  \texttt{npm run lento} & cada resposta demora 1,5\,s (para mostrar o
+    indicador de carregamento) \\
+  \texttt{ATRASO\_MS=500 npm start} & atraso escolhido, em milissegundos \\
+  \texttt{PORT=3001 npm start} & outra porta (lembre de encaminhá-la e
+    torná-la pública) \\
+  \texttt{ARQUIVO=turma-b.json npm start} & grava em outro arquivo, por
+    exemplo uma turma por arquivo \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent Deixe esse terminal aberto e projetado. Cada requisição aparece em
+uma linha:
+
+\begin{lstlisting}
+15:21:06  PATCH  /duplas/dupla-teste/contatos/8e2d...  {"favorito":true}  -> 200 (4 ms)
+15:21:16  DELETE /duplas/dupla-teste/contatos/8e2d...  -> 204 (3 ms)
+\end{lstlisting}
+
+\section{Passo 4 --- Tornar a porta 3000 pública}
+
+\begin{aviso}[Passo obrigatório]
+  Por padrão a porta encaminhada é \textbf{privada}: só abre para quem está
+  logado no GitHub como dono do codespace. Os apps dos alunos recebem uma
+  página de login (HTML) em vez do JSON. No Snack Web isso aparece como erro
+  de CORS ou \emph{Failed to fetch}.
+\end{aviso}
+
+\noindent Pelo VS Code do codespace:
+\begin{enumerate}
+  \item Abra a aba \menu{Ports}, ao lado de \menu{Terminal} no painel de
+    baixo.
+  \item Clique com o botão direito na linha da porta \texttt{3000}.
+  \item Escolha \menu{Port Visibility} $\rightarrow$ \menu{Public}. O ícone de
+    cadeado deve sumir da linha.
+  \item Copie o endereço da coluna \menu{Forwarded Address}.
+\end{enumerate}
+
+\noindent Pelo terminal do seu computador:
+
+\begin{lstlisting}[style=sh]
+gh codespace ports -c NOME-DO-CODESPACE                     # lista as portas
+gh codespace ports visibility 3000:public -c NOME-DO-CODESPACE
+\end{lstlisting}
+
+\noindent O endereço tem este formato. Dentro do codespace, este comando o
+imprime:
+
+\begin{lstlisting}[style=sh]
+echo "https://${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}"
+# https://nome-aleatorio-abc123-3000.app.github.dev
+\end{lstlisting}
+
+\section{Passo 5 --- Testar o endereço}
+
+Teste do seu computador, \textbf{fora} do codespace, ou pelo celular. Troque
+\texttt{ENDERECO} pelo endereço copiado.
+
+\begin{lstlisting}[style=sh]
+# 1. listar: deve voltar 200 e um vetor JSON com os 4 contatos iniciais
+curl -i https://ENDERECO/duplas/dupla-teste/contatos
+
+# 2. criar: deve voltar 201 (e 409 se repetir o comando)
+curl -i -X POST -H 'Content-Type: application/json' \
+     -d '{"nome":"Ada Lovelace","email":"ada@exemplo.com"}' \
+     https://ENDERECO/duplas/dupla-teste/contatos
+
+# 3. consulta previa do CORS, como o Snack Web faz:
+#    deve voltar 204 com "Access-Control-Allow-Origin: *"
+curl -i -X OPTIONS \
+     -H 'Origin: https://snack.expo.dev' \
+     -H 'Access-Control-Request-Method: GET' \
+     -H 'Access-Control-Request-Headers: ngrok-skip-browser-warning' \
+     https://ENDERECO/duplas/dupla-teste/contatos
+\end{lstlisting}
+
+\noindent As três requisições devem aparecer no terminal do \texttt{npm start}.
+Se a resposta for HTML, um redirecionamento (\texttt{302}) ou \texttt{401},
+a porta ainda está privada. Volte ao Passo~4.
+
+\noindent Depois, faça o teste de verdade. Abra o \texttt{checkpoint-3} no
+Snack, aponte-o para o endereço e liste, crie, favorite e remova um contato:
+uma vez no \textbf{Snack Web} e outra no \textbf{Expo Go}.
+
+\section{Passo 6 --- Passar o endereço para a turma}
+
+Em todo \texttt{api.js} (e no \texttt{01-painel-http}), as duplas trocam as
+duas linhas do topo:
+
+\begin{lstlisting}[language=JavaScript]
+const SERVIDOR = 'https://nome-aleatorio-abc123-3000.app.github.dev';
+const DUPLA = 'dupla-07';
+\end{lstlisting}
+
+\begin{itemize}
+  \item \textbf{Sem barra no final} do endereço. O código monta
+    \texttt{\$\{SERVIDOR\}/duplas/...}, e uma barra a mais gera
+    \texttt{//duplas}, que responde 404.
+  \item O cabeçalho \texttt{ngrok-skip-browser-warning} que os apps mandam
+    não atrapalha: o GitHub e o Express o ignoram, e o \texttt{cors()} o
+    libera na consulta prévia.
+  \item Um QR code ou um link curto com o endereço economiza tempo na sala.
+\end{itemize}
+
+\section{Antes da aula: tempo de inatividade}
+
+O codespace \textbf{desliga sozinho} depois de um período sem atividade. O
+padrão é 30 minutos. Atividade quer dizer você digitando ou mexendo no editor.
+As requisições dos alunos e as linhas que o servidor imprime podem não contar.
+Se o codespace desligar, o servidor cai no meio da aula.
+
+\begin{enumerate}
+  \item Abra \url{https://github.com/settings/codespaces}.
+  \item Em \menu{Default idle timeout}, coloque \textbf{240} minutos (o
+    máximo).
+  \item Esse valor só vale para codespaces \textbf{criados depois} da
+    mudança. Se o seu já existia, apague-o e crie outro (Passo~2). O endereço
+    vai mudar.
+\end{enumerate}
+
+\noindent Durante a aula, mantenha a aba do codespace aberta e clique no
+terminal de vez em quando, principalmente nos intervalos.
+
+\section{Checklist}\label{sec:checklist}
+
+\subsection*{Na véspera (ensaio)}
+\begin{itemize}[label=\caixa]
+  \item Idle timeout em 240 min, ajustado \emph{antes} de criar o codespace.
+  \item Codespace criado; \texttt{npm start} rodando; porta 3000 pública.
+  \item Os três \texttt{curl} do Passo~5 funcionam de fora do codespace.
+  \item \texttt{checkpoint-3} funcionou no Snack Web \textbf{e} no Expo Go,
+    pela rede da sala ou pelo 4G de um celular.
+  \item Endereço anotado e QR code pronto.
+  \item Plano B testado: túnel da Cloudflare a partir do notebook
+    (\texttt{servidor/README.md}).
+\end{itemize}
+
+\subsection*{30 minutos antes}
+\begin{itemize}[label=\caixa]
+  \item Abrir o codespace em \url{https://github.com/codespaces}. Se estava
+    parado, ele religa com o mesmo endereço.
+  \item Apagar os dados do ensaio:
+    \texttt{rm dados.json}, com o servidor parado.
+  \item \texttt{npm start}.
+  \item Conferir na aba \menu{Ports} que a 3000 continua \textbf{Public}.
+  \item Rodar o \texttt{curl} de listagem uma vez.
+\end{itemize}
+
+\subsection*{Depois da aula}
+\begin{itemize}[label=\caixa]
+  \item \texttt{Ctrl+C} no servidor. Parar o codespace (\menu{Codespaces}
+    $\rightarrow$ \menu{Stop current codespace}) para não gastar a cota.
+  \item Se quiser guardar o que as duplas criaram, baixar o
+    \texttt{dados.json} (botão direito no arquivo $\rightarrow$
+    \menu{Download}).
+\end{itemize}
+
+\section{Religar, recomeçar e apagar}
+
+\begin{description}[style=nextline, leftmargin=1.2em]
+  \item[O codespace desligou (por inatividade ou porque você o parou)]
+    Abra \url{https://github.com/codespaces} e clique nele. O endereço é o
+    mesmo, mas o servidor \textbf{não} volta sozinho: rode
+    \texttt{npm start} de novo e confira se a porta
+    continua pública.
+  \item[Recomeçar os dados do zero]
+    Pare o servidor (\texttt{Ctrl+C}), rode \texttt{rm dados.json} e inicie
+    de novo. Cada dupla volta a ganhar os quatro contatos iniciais no
+    primeiro acesso.
+  \item[Apagar o codespace]
+    Codespaces parados são apagados automaticamente depois de 30 dias sem
+    uso (padrão). Apagar à mão libera o armazenamento da cota, mas o
+    próximo codespace terá \textbf{outro endereço}.
+\end{description}
+
+\section{Problemas comuns}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}X@{}}
+  \toprule
+  Sintoma & Causa provável e solução \\
+  \midrule
+  \texttt{curl} devolve HTML, \texttt{302} ou \texttt{401} &
+    Porta privada. Torne-a pública (Passo~4). \\
+  Snack Web: \emph{Failed to fetch} ou \emph{blocked by CORS policy}, e nada
+    aparece no terminal &
+    Porta privada, servidor parado ou endereço errado. Teste o endereço com
+    \texttt{curl}. \\
+  \texttt{502 Bad Gateway} &
+    A porta está encaminhada, mas o servidor não está rodando. Rode
+    \texttt{npm start}. \\
+  Tudo responde \texttt{404} &
+    Barra sobrando no fim do \texttt{SERVIDOR}, ou caminho digitado
+    errado. \\
+  \texttt{Error: listen EADDRINUSE :::3000} &
+    Já há um servidor rodando em outro terminal. Feche-o ou use
+    \texttt{PORT=3001}. \\
+  \texttt{Cannot find package 'express'} &
+    Faltou o \texttt{npm install} (o \texttt{postCreateCommand} falhou?). \\
+  O endereço parou de responder no meio da aula &
+    O codespace desligou por inatividade. Religue-o, rode
+    \texttt{npm start} e confira a visibilidade. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Custos e limites}\label{sec:custos}
+
+\begin{itemize}
+  \item Contas pessoais têm, por mês, uma cota gratuita de horas de núcleo e
+    de armazenamento. A cota é de 120 horas de núcleo e 15\,GB, o que dá
+    cerca de 60 horas numa máquina de 2 núcleos, mais que suficiente para
+    algumas aulas. O consumo aparece em
+    \url{https://github.com/settings/billing}.
+  \item Só o tempo \textbf{ligado} consome horas. Pare o codespace ao
+    terminar.
+  \item O servidor guarda tudo em memória e num arquivo JSON, com limite de
+    100 contatos por dupla. Uma máquina de 2 núcleos sobra para uma turma.
+  \item Os GitHub Education Benefits (Professor ou Estudante) podem
+    aumentar a cota. Confira as condições atuais em
+    \url{https://education.github.com}.
+\end{itemize}
+
+\section{Plano B}
+
+Se o Codespaces falhar na hora da aula, rode o servidor no notebook e abra o
+túnel rápido da Cloudflare, como descrito em \texttt{servidor/README.md}:
+
+\begin{lstlisting}[style=sh]
+cd codigo/servidor && npm start                    # terminal 1
+cloudflared tunnel --url http://localhost:3000     # terminal 2
+\end{lstlisting}
+
+\noindent Passe o novo endereço \texttt{https://...trycloudflare.com} para a
+turma. Os apps não mudam, só a linha do \texttt{SERVIDOR}.
+
+\end{document}

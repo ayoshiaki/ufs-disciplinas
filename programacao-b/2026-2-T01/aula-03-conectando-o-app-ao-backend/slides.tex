@@ -1,0 +1,1512 @@
+\documentclass[aspectratio=169]{beamer}
+
+% Tema UFS --- Universidade Federal de Sergipe
+\usetheme{UFS}
+
+% Pacotes base
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{xcolor}
+
+% TikZ e bibliotecas
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, matrix, fit,
+  backgrounds, decorations.pathreplacing, shadows, patterns, calc}
+
+% Listagens --- paleta VS Code Light+
+\usepackage{listings}
+\definecolor{bgcolor}{HTML}{FFFFFF}
+\definecolor{linecolor}{HTML}{DDDDDD}
+\definecolor{numcolor}{HTML}{999999}
+\definecolor{kwcolor}{HTML}{0000FF}
+\definecolor{strcolor}{HTML}{A31515}
+\definecolor{cmtcolor}{HTML}{008000}
+
+% listings nao conhece JavaScript/JSX: definimos a linguagem
+\lstdefinelanguage{JavaScript}{
+  morekeywords={const,let,var,function,return,import,from,export,default,
+    if,else,for,while,new,class,extends,super,this,typeof,null,undefined,
+    true,false,async,await,of,in,delete,try,catch,finally,throw},
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  sensitive=true,
+}
+
+\lstdefinestyle{ufsStyle}{
+  backgroundcolor=\color{bgcolor},
+  basicstyle=\ttfamily\footnotesize\color{black},
+  keywordstyle=\color{kwcolor}\bfseries,
+  stringstyle=\color{strcolor},
+  commentstyle=\color{cmtcolor}\itshape,
+  numberstyle=\tiny\color{numcolor},
+  numbers=left, numbersep=12pt,
+  xleftmargin=20pt, framexleftmargin=20pt,
+  breaklines=true, tabsize=2,
+  keepspaces=true, showspaces=false,
+  showstringspaces=false, showtabs=false,
+  frame=single, rulecolor=\color{linecolor},
+  framesep=4pt, captionpos=b, upquote=true,
+  columns=fullflexible,
+  literate=%
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1 {ã}{{\~a}}1 {õ}{{\~o}}1
+    {ç}{{\c c}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+    {Ú}{{\'U}}1 {Ç}{{\c C}}1 {à}{{\`a}}1 {`}{{\`{}}}1,
+}
+\lstset{style=ufsStyle, language=JavaScript}
+
+\lstdefinestyle{js}{
+  style=ufsStyle, language=JavaScript, numbers=none,
+  basicstyle=\ttfamily\scriptsize\color{black},
+  aboveskip=4pt, belowskip=1pt,
+}
+\lstdefinestyle{jsx}{
+  style=ufsStyle, language=JavaScript, numbers=none,
+  basicstyle=\ttfamily\tiny\color{black},
+  aboveskip=3pt, belowskip=1pt,
+}
+
+% terminal do servidor (o log que a turma ve projetado)
+\lstdefinestyle{term}{
+  basicstyle=\ttfamily\tiny\color{white}, backgroundcolor=\color{black!85},
+  numbers=none, frame=single, rulecolor=\color{black!85}, framesep=4pt,
+  columns=fullflexible, keepspaces=true, breaklines=true, upquote=true,
+  showstringspaces=false, language={}, aboveskip=3pt, belowskip=1pt,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {ã}{{\~a}}1 {ç}{{\c c}}1,
+}
+
+% --- Estilos TikZ reutilizados ---
+\tikzset{
+  cx/.style={rectangle, draw=UFSBlue, fill=UFSBlue!8, rounded corners,
+    minimum width=2.8cm, minimum height=0.8cm, font=\scriptsize, align=center},
+  cxr/.style={rectangle, draw=UFSRed, fill=UFSRed!8, rounded corners,
+    minimum width=2.8cm, minimum height=0.8cm, font=\scriptsize, align=center},
+  cxy/.style={rectangle, draw=UFSYellow!80!black, fill=UFSYellow!20,
+    rounded corners, minimum width=2.8cm, minimum height=0.8cm,
+    font=\scriptsize, align=center},
+  cxg/.style={rectangle, draw=UFSGray, fill=black!4, rounded corners,
+    minimum width=2.8cm, minimum height=0.8cm, font=\scriptsize, align=center},
+  cel/.style={rectangle, draw=UFSGray, fill=white, rounded corners=3pt,
+    minimum width=2.6cm, minimum height=0.55cm, font=\tiny, align=center},
+  seta/.style={->, thick, UFSBlue, >={Stealth[length=4pt]}},
+  setar/.style={->, thick, UFSRed, >={Stealth[length=4pt]}},
+  setag/.style={->, thick, UFSGray, >={Stealth[length=4pt]}},
+  rot/.style={font=\tiny, text=UFSGray},
+  item/.style={rectangle, draw=UFSBlue, fill=UFSBlue!10, rounded corners,
+    minimum width=10.2cm, minimum height=0.68cm, font=\small},
+}
+
+% Referencia da fonte no rodape do frame
+\newcommand{\fonte}[1]{\vfill\hfill{\scriptsize\textcolor{UFSGray}{Fonte: #1}}}
+
+% Linha de estudo: \estudo{y}{num}{cor}{tema}{descricao}{na agenda}
+\newcommand{\estudo}[6]{%
+  \node[circle, fill=#3, text=white, font=\scriptsize\bfseries,
+    minimum size=0.55cm, inner sep=0pt] at (0.3,#1) {#2};
+  \node[anchor=west, text width=6.7cm, align=flush left, font=\scriptsize]
+    at (0.8,#1) {\textbf{\textcolor{#3}{#4}}\\[1pt]#5};
+  \node[anchor=west, text width=3.35cm, align=flush left, font=\tiny,
+    fill=#3!7, draw=#3!35, rounded corners=2pt, inner sep=4pt,
+    minimum height=1.05cm] at (7.75,#1)
+    {\textbf{Na agenda:} #6};
+}
+
+% --- Metadados ---
+\title{Conectando o app ao backend}
+\subtitle{A agenda de contatos que cria, altera e remove no nosso servidor}
+\author{Prof.\ André Yoshiaki Kashiwabara}
+\institute{DCOMP -- Universidade Federal de Sergipe\\
+\texttt{andreyoshiaki@dcomp.ufs.br}}
+\date{}
+
+\begin{document}
+\shorthandoff{"}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ==================================================================
+\begin{frame}{O que você vai aprender hoje}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[item] (t1) at (0, 0)    {O que viaja na rede: requisição, resposta, método e status};
+    \node[item] (t2) at (0,-0.85) {Um servidor de verdade: rotas, validação e CORS com Express};
+    \node[item] (t3) at (0,-1.70) {Um só arquivo do app conversa com o servidor};
+    \node[item] (t4) at (0,-2.55) {Formulários validados que enviam dados (\texttt{POST})};
+    \node[item] (t5) at (0,-3.40) {Alterar e remover (\texttt{PATCH} e \texttt{DELETE})};
+    \draw[seta] (t1) -- (t2);
+    \draw[seta] (t2) -- (t3);
+    \draw[seta] (t3) -- (t4);
+    \draw[seta] (t4) -- (t5);
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% ==================================================================
+\begin{frame}{Onde a aula termina}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \textbf{A meta de hoje}\\[0.3em]
+      A mesma agenda, agora lendo e \emph{escrevendo} em um servidor que roda
+      no notebook do professor. Cada dupla tem a sua lista: cria contatos,
+      marca favoritos e remove --- e tudo continua lá quando o app fecha.
+
+      \medskip
+      \textbf{De onde partimos}\\[0.3em]
+      O checkpoint 4 da aula passada: lista, detalhe e dados de
+      \texttt{randomuser.me}.
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.8, transform shape]
+        % celular: lista
+        \draw[rounded corners=5pt, draw=UFSGray, fill=black!3] (0,0) rectangle (2.6,4.2);
+        \fill[UFSBlue!15] (0.05,3.65) rectangle (2.55,4.15);
+        \node[font=\tiny\bfseries] at (1.0,3.9) {Contatos};
+        \node[font=\tiny\bfseries, text=UFSBlue] at (2.05,3.9) {+ Novo};
+        \foreach \y/\ini/\nome/\fav in {3.0/BL/Bertha Lutz/0, 2.3/CL/César Lattes/1,
+                                       1.6/GH/Grace Hopper/0, 0.9/NS/Nise da Silveira/1} {
+          \draw[fill=UFSBlue!80, draw=UFSBlue] (0.4,\y) circle (0.22);
+          \node[font=\tiny, text=white] at (0.4,\y) {\ini};
+          \node[font=\tiny, anchor=west] at (0.7,\y) {\nome};
+          \ifnum\fav=1 \node[font=\small, text=orange] at (2.42,\y) {$\star$}; \fi
+        }
+        % servidor
+        \node[cx, minimum width=2.6cm, minimum height=1.1cm] (srv) at (5.0,3.0)
+          {servidor Express\\ \texttt{dados.json}};
+        \draw[setar, <->] (2.65,3.0) -- node[rot, above] {HTTPS} (srv.west);
+        % terminal
+        \draw[fill=black!85, draw=black!85, rounded corners=2pt] (3.4,0.1) rectangle (7.1,1.9);
+        \node[font=\tiny\ttfamily, text=white, anchor=west, align=left] at (3.5,1.0)
+          {GET\ \ \ \ .../contatos \ \ \ \ -> 200\\
+           POST\ \ \ .../contatos \ \ \ \ -> 201\\
+           PATCH\ \ .../contatos/8e2d -> 200\\
+           DELETE .../contatos/8e2d -> 204};
+        \draw[setag] (srv) -- (5.0,1.9);
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================================================================
+\section{De onde partimos}
+% ==================================================================
+
+\begin{frame}{Pergunta}
+  \begin{center}
+    \vspace{0.8em}
+    {\Large No exercício de casa, a estrela marcava os favoritos.}
+
+    \vspace{0.6em}
+    {\Large Você favorita três contatos no celular, fecha o Expo Go\\
+    e abre a mesma agenda no Snack Web.}
+
+    \vspace{0.6em}
+    {\Large As três estrelas estão lá?}
+
+    \vspace{1.2em}
+    \begin{tikzpicture}
+      \node[cel, minimum width=3.6cm, minimum height=0.8cm] at (-2.2,0) {sim, é o mesmo Snack};
+      \node[cel, minimum width=3.6cm, minimum height=0.8cm] at (2.2,0) {não};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Resposta: não --- o estado mora na memória de \emph{um} aparelho}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{center}
+      \begin{tikzpicture}
+        \node[cxg, minimum width=2.0cm] (c1) at (0,1.2) {celular\\ \texttt{useState}: 3 $\star$};
+        \node[cxg, minimum width=2.0cm] (c2) at (2.6,1.2) {Snack Web\\ \texttt{useState}: vazio};
+        \node[rot, text=UFSRed] at (1.3,0.3) {nada liga um ao outro};
+        \node[cxg, minimum width=2.0cm] (d1) at (0,-1.0) {celular};
+        \node[cxg, minimum width=2.0cm] (d2) at (2.6,-1.0) {Snack Web};
+        \node[cx, minimum width=2.0cm] (s) at (1.3,-2.3) {servidor\\ 3 $\star$};
+        \draw[seta, <->] (d1) -- (s);
+        \draw[seta, <->] (d2) -- (s);
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \texttt{useState} vive enquanto o componente está montado, no aparelho
+      em que ele roda. Fechou o app, acabou.
+
+      \medskip
+      Para dois aparelhos --- ou duas pessoas --- verem os mesmos dados, os
+      dados precisam morar em um terceiro lugar que os dois consultam:
+      um \textbf{servidor}.
+
+      \medskip
+      O app deixa de ser o dono dos dados e passa a ser uma \emph{janela}
+      para eles.
+    \end{column}
+  \end{columns}
+  \fonte{React Docs, ``State: A Component's Memory''~\cite{react2025docs}}
+\end{frame}
+
+\begin{frame}{O que muda em relação à aula passada}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}L{3.2cm}L{4.6cm}L{4.6cm}@{}}
+    \toprule
+    & \textbf{Aula passada} & \textbf{Hoje} \\
+    \midrule
+    De onde vêm os dados & \texttt{randomuser.me}, de outra pessoa & o nosso servidor, que a turma vê rodando \\
+    O que o app faz & só lê (\texttt{GET}) & lê, cria, altera e remove \\
+    Quem valida & ninguém & o app \emph{e} o servidor \\
+    Onde está o \texttt{fetch} & dentro da tela & em um arquivo só, \texttt{api.js} \\
+    Formato dos dados & o da API, convertido por \texttt{paraContato} & o servidor já responde no formato das telas \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% ==================================================================
+\section{O que viaja na rede}
+% ==================================================================
+
+\begin{frame}{Por que precisamos de um protocolo?}
+  \centering
+  \begin{tikzpicture}[
+    card/.style={rectangle, rounded corners=3pt, text width=4.9cm,
+      minimum height=2.3cm, inner xsep=7pt, inner ysep=10pt, align=flush left,
+      font=\small,
+      anchor=north west},
+    tag/.style={rectangle, rounded corners=2pt, font=\scriptsize\bfseries,
+      text=white, inner xsep=5pt, inner ysep=2pt, anchor=west},
+    ponta/.style={rectangle, rounded corners=4pt, minimum width=2.5cm,
+      minimum height=1.0cm, font=\small, align=center, thick}]
+    % --- cartões problema / solução
+    \node[card, fill=UFSRed!6, draw=UFSRed!40] (prob) at (0,0) {%
+      App e servidor: pessoas, linguagens e máquinas \textbf{diferentes}.
+      Como o app diz \emph{``crie este contato''} --- e como sabe se deu certo?};
+    \node[card, fill=UFSBlue!6, draw=UFSBlue!40] (sol) at (6.0,0) {%
+      Um formato de mensagem \textbf{combinado por todos}: o \textbf{HTTP}.
+      Sempre um par, sempre nesta ordem: \emph{requisição} $\rightarrow$
+      \emph{resposta}.};
+    \node[tag, fill=UFSRed]  at ([xshift=6pt]prob.north west) {Problema};
+    \node[tag, fill=UFSBlue] at ([xshift=6pt]sol.north west)  {Solução};
+    \draw[-{Stealth[length=6pt]}, very thick, UFSGray!70]
+      ([xshift=2pt]prob.east) -- ([xshift=-2pt]sol.west);
+    % --- o par requisição/resposta
+    \node[ponta, draw=UFSGray, fill=black!4] (app) at (1.3,-3.75)
+      {\textbf{app}\\[-1pt]{\scriptsize cliente}};
+    \node[ponta, draw=UFSBlue, fill=UFSBlue!10] (srv) at (10.25,-3.75)
+      {\textbf{servidor}\\[-1pt]{\scriptsize Express}};
+    \draw[seta, very thick] ([yshift=7pt]app.east) --
+      node[above, font=\scriptsize, text=UFSBlue]
+        {\textbf{1} requisição \enspace \texttt{POST /duplas/dupla-07/contatos}}
+      ([yshift=7pt]srv.west);
+    \draw[setar, very thick] ([yshift=-7pt]srv.west) --
+      node[below, font=\scriptsize, text=UFSRed]
+        {\textbf{2} resposta \enspace \texttt{201 Created} + o contato criado}
+      ([yshift=-7pt]app.east);
+  \end{tikzpicture}
+  \fonte{MDN, ``An Overview of HTTP''~\cite{mdn2025http}}
+\end{frame}
+
+\begin{frame}{HTTP: Definição}
+  \begin{block}{Definição}
+    HTTP é um protocolo de \textbf{requisição e resposta}, sem estado: cada
+    requisição carrega tudo o que o servidor precisa para atendê-la, e o
+    servidor não se lembra da anterior. A requisição tem \emph{método},
+    \emph{caminho}, \emph{cabeçalhos} e, às vezes, \emph{corpo}; a resposta
+    tem \emph{código de status}, cabeçalhos e, às vezes, corpo.
+  \end{block}
+  \begin{exampleblock}{Intuição}
+    Um balcão de repartição pública. Você entrega um formulário preenchido
+    (a requisição) e recebe de volta um carimbo --- deferido, indeferido,
+    documento não encontrado --- e talvez um papel (a resposta). O atendente
+    não lembra de você na próxima vez: leve tudo de novo.
+  \end{exampleblock}
+  \fonte{RFC 9110, ``HTTP Semantics'', seções 3 e 6~\cite{rfc9110}}
+\end{frame}
+
+\begin{frame}{Anatomia de uma requisição e de uma resposta}
+  \begin{center}
+  \begin{tikzpicture}[
+    lin/.style={font=\tiny\ttfamily, anchor=west},
+    ann/.style={font=\tiny, text=UFSGray, anchor=west}]
+    % requisicao
+    \draw[draw=UFSBlue, fill=UFSBlue!5, rounded corners] (0,0) rectangle (6.6,3.1);
+    \node[font=\scriptsize\bfseries, text=UFSBlue, anchor=west] at (0.1,2.85) {requisição};
+    \node[lin] at (0.1,2.35) {\textcolor{UFSRed}{POST} /duplas/dupla-07/contatos};
+    \node[lin] at (0.1,1.85) {Content-Type: application/json};
+    \node[lin] at (0.1,1.05) {\{"nome":"Grace Hopper",};
+    \node[lin] at (0.1,0.60) {\ "email":"grace@exemplo.com"\}};
+    \draw[UFSGray, dashed] (0.1,1.45) -- (6.5,1.45);
+    \node[ann] at (5.0,2.35) {método + caminho};
+    \node[ann] at (5.0,1.85) {cabeçalho};
+    \node[ann] at (5.0,0.85) {corpo};
+    % resposta
+    \draw[draw=UFSRed, fill=UFSRed!5, rounded corners] (7.0,0) rectangle (13.0,3.1);
+    \node[font=\scriptsize\bfseries, text=UFSRed, anchor=west] at (7.1,2.85) {resposta};
+    \node[lin] at (7.1,2.35) {\textcolor{UFSRed}{201} Created};
+    \node[lin] at (7.1,1.85) {Content-Type: application/json};
+    \draw[UFSGray, dashed] (7.1,1.45) -- (12.9,1.45);
+    \node[lin] at (7.1,1.05) {\{"id":"8e2d...","nome":"Grace...",};
+    \node[lin] at (7.1,0.60) {\ "favorito":false, ...\}};
+    \node[ann] at (11.3,2.35) {status};
+  \end{tikzpicture}
+  \end{center}
+  \small
+  O corpo viaja como \emph{texto}. No app, \texttt{JSON.stringify} transforma o
+  objeto em texto antes de enviar; o cabeçalho \texttt{Content-Type} avisa o
+  servidor de que aquele texto é JSON.
+  \fonte{RFC 9110, seções 8.3 (Content-Type) e 15 (status)~\cite{rfc9110}; MDN~\cite{mdn2025http}}
+\end{frame}
+
+\begin{frame}{Recursos e caminhos}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[font=\scriptsize\ttfamily]
+        \node[cxg, minimum width=2.2cm, minimum height=0.55cm] (d) at (0,0) {/duplas/dupla-07};
+        \node[cx, minimum width=2.2cm, minimum height=0.55cm] (c) at (0,-1.1) {/contatos};
+        \node[cel, minimum width=1.3cm] (i1) at (-1.5,-2.3) {/8e2d...};
+        \node[cel, minimum width=1.3cm] (i2) at (0,-2.3) {/41b7...};
+        \node[cel, minimum width=1.3cm] (i3) at (1.5,-2.3) {/c09a...};
+        \draw[setag] (d) -- (c);
+        \draw[setag] (c) -- (i1);
+        \draw[setag] (c) -- (i2);
+        \draw[setag] (c) -- (i3);
+        \node[rot, font=\tiny\rmfamily] at (2.4,-1.1) {coleção};
+        \node[rot, font=\tiny\rmfamily] at (0,-2.85) {itens, um por \texttt{id}};
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Recurso}
+        Cada coisa que o servidor guarda recebe um endereço próprio. O caminho
+        diz \emph{o quê}; o método diz \emph{o que fazer} com ele.
+      \end{block}
+      \small
+      \texttt{GET /duplas/dupla-07/contatos} --- a lista inteira.\\
+      \texttt{GET /duplas/dupla-07/contatos/8e2d...} --- um contato.\\[0.3em]
+      Esse estilo de organizar uma API em recursos e métodos padronizados
+      chama-se \textbf{REST}.
+    \end{column}
+  \end{columns}
+  \fonte{Fielding (2000), cap.\ 5, seção 5.2.1.1 ``Resources and Resource Identifiers''~\cite{fielding2000architectural}}
+\end{frame}
+
+\begin{frame}{Métodos: o verbo da requisição}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}lllcc@{}}
+    \toprule
+    \textbf{Método} & \textbf{Na agenda} & \textbf{Corpo} & \textbf{Seguro} & \textbf{Idempotente} \\
+    \midrule
+    \texttt{GET}    & listar ou ler um contato      & ---                   & sim & sim \\
+    \texttt{POST}   & criar um contato              & o contato novo        & não & não \\
+    \texttt{PUT}    & substituir o contato inteiro  & o contato completo    & não & sim \\
+    \texttt{PATCH}  & alterar parte do contato      & só o que muda         & não & não* \\
+    \texttt{DELETE} & remover                       & ---                   & não & sim \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}\small
+    \item \textbf{Seguro}: não muda nada no servidor. Pode repetir à vontade.
+    \item \textbf{Idempotente}: repetir tem o mesmo efeito que fazer uma vez.
+      Dois \texttt{POST} iguais criam \emph{dois} contatos; dois \texttt{DELETE}
+      removem um só.
+    \item {\footnotesize * \texttt{PATCH} não é idempotente em geral; o nosso
+      (\texttt{\{ favorito: true \}}) é.}
+  \end{itemize}
+  \fonte{RFC 9110, seções 9.2.1--9.2.2 e 9.3~\cite{rfc9110}; RFC 5789, seção 2~\cite{rfc5789}}
+\end{frame}
+
+\begin{frame}{Códigos de status: o carimbo da resposta}
+  \begin{columns}[T]
+    \begin{column}{0.36\textwidth}
+      \begin{center}
+      \begin{tikzpicture}
+        \node[cx, minimum width=3.4cm, minimum height=0.6cm] at (0,0) {\texttt{2xx} deu certo};
+        \node[cxy, minimum width=3.4cm, minimum height=0.6cm] at (0,-0.85) {\texttt{4xx} culpa do cliente};
+        \node[cxr, minimum width=3.4cm, minimum height=0.6cm] at (0,-1.7) {\texttt{5xx} culpa do servidor};
+      \end{tikzpicture}
+      \end{center}
+      \small
+      A primeira casa já diz de quem é o problema --- e quem precisa mudar
+      alguma coisa.
+    \end{column}
+    \begin{column}{0.60\textwidth}
+      \small
+      \begin{tabular}{@{}lL{5.2cm}@{}}
+        \toprule
+        \textbf{Código} & \textbf{Na agenda} \\
+        \midrule
+        \texttt{200 OK} & listou, leu ou alterou \\
+        \texttt{201 Created} & criou; o corpo é o contato novo \\
+        \texttt{204 No Content} & removeu; \emph{não há} corpo \\
+        \texttt{400 Bad Request} & dados inválidos (e-mail sem \texttt{@}) \\
+        \texttt{404 Not Found} & \texttt{id} ou rota que não existe \\
+        \texttt{409 Conflict} & e-mail que já está na lista \\
+        \texttt{500} & erro no código do servidor \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \fonte{RFC 9110, seção 15 (15.3.2, 15.3.5, 15.5.1, 15.5.5, 15.5.10)~\cite{rfc9110}}
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo: o painel HTTP}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+\begin{lstlisting}[style=jsx]
+async function enviar(pedido) {
+  const opcoes = { method: pedido.metodo, headers: {} };
+  if (pedido.corpo) {
+    opcoes.headers['Content-Type'] = 'application/json';
+    opcoes.body = JSON.stringify(pedido.corpo);
+  }
+  try {
+    const resposta = await fetch(SERVIDOR + pedido.caminho,
+                                 opcoes);
+    const texto = await resposta.text(); // 204: vazio
+    setRecebido({ status: resposta.status, corpo: texto });
+  } catch (e) {
+    // so chega aqui se NAO houve resposta
+    setRecebido({ status: 'sem resposta', corpo: e.message });
+  }
+}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \small
+      Quatro botões: \textbf{Listar}, \textbf{Criar Ada},
+      \textbf{Criar inválido} e \textbf{Rota errada}. A tela mostra o que foi
+      enviado e o que voltou.
+
+      \medskip
+      Ao vivo, com o terminal do servidor projetado ao lado: cada toque vira
+      uma linha no terminal.
+
+      \medskip
+      {\scriptsize\color{UFSGray}\texttt{codigo/01-painel-http}}
+    \end{column}
+  \end{columns}
+  \fonte{MDN, ``Using the Fetch API'', seção ``Setting a body''~\cite{mdn2025fetch}}
+\end{frame}
+
+\begin{frame}{Pergunta}
+  \begin{center}
+    \vspace{1.0em}
+    {\Large No painel, você toca em \textbf{Criar Ada}: volta \texttt{201}.}
+
+    \vspace{0.6em}
+    {\Large Toca de novo, com o mesmo corpo.}
+
+    \vspace{0.6em}
+    {\Large O que volta agora? E o \texttt{fetch} cai no \texttt{catch}?}
+
+    \vspace{1.2em}
+    \begin{tikzpicture}
+      \node[cel, minimum width=2.8cm, minimum height=0.8cm] at (-4.2,0) {\texttt{201} de novo:\\ duas Adas};
+      \node[cel, minimum width=2.8cm, minimum height=0.8cm] at (-1.4,0) {\texttt{200}: nada muda};
+      \node[cel, minimum width=2.8cm, minimum height=0.8cm] at (1.4,0) {um erro \texttt{4xx}};
+      \node[cel, minimum width=2.8cm, minimum height=0.8cm] at (4.2,0) {exceção no\\ \texttt{catch}};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}[fragile]{Resposta: \texttt{409 Conflict} --- e nenhuma exceção}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+\begin{lstlisting}[style=term]
+POST /duplas/dupla-07/contatos {"nome":"Ada..."} -> 201
+POST /duplas/dupla-07/contatos {"nome":"Ada..."} -> 409
+\end{lstlisting}
+\begin{lstlisting}[style=jsx]
+{
+  "erro": "e-mail já cadastrado",
+  "campos": {
+    "email": "já existe um contato com este e-mail"
+  }
+}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \textbf{Por que 409:} \texttt{POST} não é idempotente, então o servidor
+      precisa decidir o que fazer com a repetição. O nosso não aceita dois
+      contatos com o mesmo e-mail.
+
+      \medskip
+      \textbf{Por que não há exceção:} para o \texttt{fetch}, uma resposta
+      \texttt{409} é uma resposta como outra qualquer. Ele só rejeita quando
+      \emph{não há} resposta --- sem rede, endereço errado.
+      Quem separa sucesso de erro é \texttt{resposta.ok}.
+    \end{column}
+  \end{columns}
+  \fonte{RFC 9110, seção 15.5.10~\cite{rfc9110}; MDN, ``Using the Fetch API'', ``Checking response status''~\cite{mdn2025fetch}}
+\end{frame}
+
+\begin{frame}{Recapitulando: o que viaja na rede}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}
+      \item toda conversa HTTP é um par: requisição e resposta;
+      \item a requisição tem método, caminho, cabeçalhos e corpo;
+      \item o caminho nomeia o recurso; o método diz o que fazer com ele;
+      \item o corpo viaja como texto: \texttt{JSON.stringify} + \texttt{Content-Type};
+      \item o status diz o resultado: \texttt{2xx} certo, \texttt{4xx} cliente, \texttt{5xx} servidor;
+      \item \texttt{fetch} só rejeita sem resposta; o resto se confere em \texttt{resposta.ok}.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ==================================================================
+\section{O servidor}
+% ==================================================================
+
+\begin{frame}{Por que um servidor nosso?}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Problema:}\\[0.3em]
+      \texttt{randomuser.me} só deixa ler. Para criar, alterar e remover,
+      alguém precisa receber os pedidos, conferir se fazem sentido e
+      guardar o resultado.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Solução:}\\[0.3em]
+      Um programa que fica ouvindo uma porta e, para cada combinação de
+      método e caminho, executa uma função. Em JavaScript, a biblioteca
+      mais usada para isso é o \textbf{Express}.
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{alertblock}{Quem escreve o quê hoje}
+    O servidor já está pronto e roda no notebook do professor. Vamos
+    \emph{lê-lo} juntos; as duplas escrevem só o app.
+  \end{alertblock}
+  \fonte{Brown (2019), cap.\ 2, ``Getting Started with Node''~\cite{brown2019web}}
+\end{frame}
+
+\begin{frame}[fragile]{Express: Definição}
+  \begin{block}{Definição}
+    Uma \textbf{rota} Express é um método, um caminho e uma função. A função
+    recebe a requisição (\texttt{req}) e a resposta (\texttt{res}) e decide
+    o status e o corpo. \texttt{:dupla} e \texttt{:id} são partes variáveis
+    do caminho, que chegam em \texttt{req.params}.
+  \end{block}
+\begin{lstlisting}[style=js]
+app.get('/duplas/:dupla/contatos/:id', (req, res) => {
+  const contato = req.contatos.find((c) => c.id === req.params.id);
+  if (!contato) return res.status(404).json({ erro: 'contato não encontrado' });
+  res.json(contato);                           // 200 é o padrão
+});
+\end{lstlisting}
+  \fonte{Express Docs, ``Routing'', seção ``Route parameters''~\cite{express2025docs}}
+\end{frame}
+
+\begin{frame}{O caminho de uma requisição dentro do servidor}
+  \begin{center}
+  \begin{tikzpicture}[
+    mw/.style={rectangle, draw=UFSBlue, fill=UFSBlue!8, rounded corners,
+      minimum width=1.9cm, minimum height=0.95cm, font=\tiny, align=center}]
+    \node[cxg, minimum width=1.4cm, minimum height=0.95cm] (in) at (0,0) {requisição};
+    \node[mw] (m1) at (2.1,0) {1. registra\\ no terminal};
+    \node[mw] (m2) at (4.2,0) {2. atraso\\ (\texttt{npm run lento})};
+    \node[mw] (m3) at (6.3,0) {3. \texttt{cors()}};
+    \node[mw] (m4) at (8.4,0) {4. \texttt{express.json()}\\ corpo $\to$ \texttt{req.body}};
+    \node[cxy, minimum width=1.9cm, minimum height=0.95cm, font=\tiny] (r) at (10.6,0) {a rota que\\ casar};
+    \node[cxr, minimum width=2.2cm, minimum height=0.6cm, font=\tiny] (n) at (8.4,-1.4) {nenhuma rota casou:\\ \texttt{404}};
+    \node[cxr, minimum width=2.2cm, minimum height=0.6cm, font=\tiny] (e) at (11.0,-1.4) {exceção:\\ \texttt{500} (JSON ruim: \texttt{400})};
+    \draw[seta] (in) -- (m1);
+    \draw[seta] (m1) -- (m2);
+    \draw[seta] (m2) -- (m3);
+    \draw[seta] (m3) -- (m4);
+    \draw[seta] (m4) -- (r);
+    \draw[setar] (r.south) -- (n.north east);
+    \draw[setar] (r.south) -- (e.north);
+  \end{tikzpicture}
+  \end{center}
+  \begin{block}{Middleware}
+    Uma função \texttt{(req, res, next)} que roda \emph{antes} das rotas, em
+    toda requisição, na ordem em que foi registrada com \texttt{app.use}. Ou
+    ela responde, ou chama \texttt{next()} e passa adiante.
+  \end{block}
+  \fonte{Express Docs, ``Using middleware'' e ``Error handling''~\cite{express2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Criar: o \texttt{POST} no servidor}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+\begin{lstlisting}[style=jsx]
+app.post('/duplas/:dupla/contatos', (req, res) => {
+  const dados = soPermitidos(req.body ?? {});
+  const campos = validar(dados, false);
+  if (Object.keys(campos).length) {
+    return res.status(400)
+      .json({ erro: 'dados inválidos', campos });
+  }
+  if (emailRepetido(req.contatos, dados.email)) {
+    return res.status(409).json({ erro: 'e-mail já cadastrado',
+      campos: { email: 'já existe um contato com este e-mail' } });
+  }
+  const contato = novoContato(dados);  // o id nasce AQUI
+  req.contatos.push(contato);
+  salvar();                            // grava dados.json
+  res.status(201).json(contato);
+});
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \textbf{A ordem importa:} primeiro recusa o que é inválido, depois o que
+      conflita; só então grava.
+
+      \medskip
+      \textbf{Quem inventa o \texttt{id}} é o servidor (\texttt{randomUUID}).
+      Se o app mandar um \texttt{id}, \texttt{soPermitidos} o joga fora.
+
+      \medskip
+      \textbf{A resposta devolve o contato criado}, já com \texttt{id} e
+      \texttt{criadoEm}: o app não precisa adivinhar nada.
+    \end{column}
+  \end{columns}
+  \fonte{\texttt{codigo/servidor/servidor.js}; Express Docs, ``Routing''~\cite{express2025docs}}
+\end{frame}
+
+\begin{frame}{Pergunta}
+  \begin{center}
+    \vspace{1.2em}
+    {\Large O app vai validar o formulário antes de enviar:\\
+    nome com duas letras, e-mail com \texttt{@} e ponto.}
+
+    \vspace{0.8em}
+    {\Large Então o servidor ainda precisa validar tudo de novo?}
+
+    \vspace{1.4em}
+    \begin{tikzpicture}
+      \node[cel, minimum width=4.2cm, minimum height=0.8cm] at (-2.6,0) {não: é trabalho repetido};
+      \node[cel, minimum width=4.2cm, minimum height=0.8cm] at (2.6,0) {sim};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}[fragile]{Resposta: sim --- o servidor nunca confia no que chega}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \small
+      Qualquer um fala HTTP, não só o nosso app. Este comando, no terminal,
+      passa longe da validação do formulário:
+\begin{lstlisting}[style=term]
+curl -X POST -H 'Content-Type: application/json' \
+  -d '{"nome":"","email":"x","favorito":"sim"}' \
+  https://.../duplas/dupla-07/contatos
+\end{lstlisting}
+      Um app antigo, com outra regra, também continua instalado em algum
+      celular.
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{center}
+      \begin{tikzpicture}
+        \node[cxg, minimum width=3.6cm, minimum height=0.8cm] (a) at (0,0)
+          {\textbf{validar no app}\\ rápido, sem rede, mensagem amigável};
+        \node[cx, minimum width=3.6cm, minimum height=0.8cm] (s) at (0,-1.3)
+          {\textbf{validar no servidor}\\ obrigatório: é quem decide};
+        \draw[seta] (a) -- (s);
+      \end{tikzpicture}
+      \end{center}
+      \small
+      No app, a validação é \emph{conforto}. No servidor, é
+      \emph{segurança}. As duas usam a mesma regra.
+    \end{column}
+  \end{columns}
+  \fonte{OWASP Top 10:2021, ``A04 Insecure Design''~\cite{owasp2021top10}}
+\end{frame}
+
+\begin{frame}{CORS: por que o Snack Web pede licença}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \begin{center}
+      \begin{tikzpicture}
+        \node[cxg, minimum width=2.4cm, font=\tiny] (p) at (0,0) {página em\\ \texttt{snack.expo.dev}};
+        \node[cx, minimum width=2.4cm, font=\tiny] (s) at (4.6,0) {API em\\ \texttt{...trycloudflare.com}};
+        \draw[UFSGray, dashed] (p.south) -- (0,-2.3);
+        \draw[UFSGray, dashed] (s.south) -- (4.6,-2.3);
+        \draw[setag] (0,-0.9) -- node[rot, above] {1. \texttt{OPTIONS}: posso mandar um \texttt{POST}?} (4.6,-0.9);
+        \draw[seta] (4.6,-1.5) -- node[rot, above] {2. pode (cabeçalhos CORS)} (0,-1.5);
+        \draw[setar] (0,-2.1) -- node[rot, above] {3. o \texttt{POST} de verdade} (4.6,-2.1);
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Definição}
+        O navegador só entrega a uma página respostas vindas de \emph{outro}
+        endereço se esse outro endereço autorizar, por cabeçalhos. É a
+        política de mesma origem.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \small
+  \begin{itemize}
+    \item \texttt{app.use(cors())} no servidor autoriza qualquer origem.
+    \item As linhas \texttt{OPTIONS} no terminal vêm \emph{só} do Snack Web:
+      o Expo Go não é navegador e não faz a consulta.
+    \item Sem \texttt{cors()}: funciona no celular, falha no Web (``Failed to fetch'').
+  \end{itemize}
+  \fonte{MDN, ``Cross-Origin Resource Sharing (CORS)'', seção ``Preflighted requests''~\cite{mdn2025cors}}
+\end{frame}
+
+\begin{frame}{Do notebook para o celular: o túnel}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[cxg, minimum width=1.6cm] (cel) at (0,0) {celular\\ Expo Go};
+    \node[cx, minimum width=3.0cm] (cf) at (3.9,0) {Cloudflare\\ {\tiny\texttt{https://xyz.trycloudflare.com}}};
+    \node[cxy, minimum width=1.9cm] (cl) at (8.0,0) {\texttt{cloudflared}};
+    \node[cx, minimum width=1.9cm] (srv) at (11.0,0) {Express\\ {\tiny\texttt{localhost:3000}}};
+    \draw[seta] (cel) -- node[rot, above] {HTTPS} (cf);
+    \draw[seta, <->] (cf) -- node[rot, above] {túnel} (cl);
+    \draw[seta] (cl) -- (srv);
+    \draw[UFSGray, dashed, rounded corners] (6.9,-0.85) rectangle (12.2,0.85);
+    \node[rot] at (9.55,-1.1) {notebook do professor};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}\small
+    \item \texttt{localhost} no celular é o \emph{próprio celular}: o endereço do notebook não serve.
+    \item Rede da universidade isola os aparelhos; e o Android recusa \texttt{http://} sem cadeado.
+    \item O túnel dá um endereço \texttt{https} público que chega até o notebook, sem cadastro:
+      \texttt{cloudflared tunnel -{}-url http://localhost:3000}.
+    \item O endereço muda a cada túnel aberto: ele vai em \emph{uma} linha do \texttt{api.js}.
+  \end{itemize}
+  \fonte{Cloudflare, ``Quick Tunnels''~\cite{cloudflare2025tunnel}; \texttt{codigo/servidor/README.md}}
+\end{frame}
+
+\begin{frame}{Recapitulando: o servidor}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}
+      \item uma rota Express é método + caminho + função \texttt{(req, res)};
+      \item middlewares rodam antes das rotas, em ordem: log, CORS, \texttt{express.json};
+      \item o servidor valida tudo de novo e gera o \texttt{id}: nunca confia no cliente;
+      \item a resposta de um \texttt{POST} traz o objeto criado, com status \texttt{201};
+      \item CORS só pesa no navegador; o \texttt{OPTIONS} é a consulta prévia;
+      \item o celular chega ao notebook por um túnel \texttt{https}.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ==================================================================
+\section{Uma camada para a rede}
+% ==================================================================
+
+\begin{frame}{Por que tirar o \texttt{fetch} das telas?}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Problema:}\\[0.3em]
+      Três telas vão falar com o servidor, de quatro jeitos. Se cada uma
+      montar URL, cabeçalho e tratamento de erro, trocar o endereço do túnel
+      vira caça ao tesouro.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Solução:}\\[0.3em]
+      Um arquivo, \texttt{api.js}, que é o \emph{único} a conhecer o servidor.
+      As telas chamam funções com nome de negócio: \texttt{listarContatos()},
+      \texttt{criarContato(dados)}.
+    \end{column}
+  \end{columns}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[cxg, minimum width=1.6cm, minimum height=0.45cm] (l) at (0,0.55) {Lista};
+    \node[cxg, minimum width=1.6cm, minimum height=0.45cm] (n) at (0,0) {Novo};
+    \node[cxg, minimum width=1.6cm, minimum height=0.45cm] (d) at (0,-0.55) {Detalhe};
+    \node[cxy, minimum width=2.4cm, minimum height=1.5cm] (a) at (3.6,0) {\texttt{api.js}\\ endereço, dupla,\\ \texttt{fetch}, erros};
+    \node[cx, minimum width=2.0cm, minimum height=0.9cm] (s) at (7.2,0) {servidor};
+    \draw[setag] (l) -- (a);
+    \draw[setag] (n) -- (a);
+    \draw[setag] (d) -- (a);
+    \draw[seta, <->] (a) -- node[rot, above] {HTTP} (s);
+  \end{tikzpicture}
+  \end{center}
+  \fonte{Fowler (2002), cap.\ 18, ``Gateway''~\cite{fowler2002patterns}}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{requisitar}: o \texttt{fetch} escrito uma vez só}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+\begin{lstlisting}[style=jsx]
+async function requisitar(url, metodo = 'GET', corpo) {
+  const opcoes = { method: metodo, headers: {} };
+  if (corpo !== undefined) {
+    opcoes.headers['Content-Type'] = 'application/json';
+    opcoes.body = JSON.stringify(corpo);
+  }
+  const resposta = await fetch(url, opcoes); // sem rede: lança
+  if (resposta.status === 204) return null;   // sem corpo
+  const json = await resposta.json().catch(() => ({}));
+  if (!resposta.ok) {                         // 400, 404, 409...
+    const erro = new Error(json.erro || `HTTP ${resposta.status}`);
+    erro.status = resposta.status;
+    erro.campos = json.campos || {};
+    throw erro;
+  }
+  return json;
+}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \textbf{Uma regra para toda a agenda:} se deu certo, devolve o JSON; se
+      não, \emph{lança} um \texttt{Error}.
+
+      \medskip
+      Assim a tela usa um só \texttt{try}/\texttt{catch} para os dois tipos de
+      falha: sem rede e resposta de erro.
+
+      \medskip
+      O \texttt{.catch(() => (\{\}))} protege de corpos que não são JSON ---
+      a página de erro do túnel, por exemplo.
+    \end{column}
+  \end{columns}
+  \fonte{\texttt{codigo/agenda/checkpoint-3/api.js}; Flanagan (2020), seção 15.11.1 ``fetch()''~\cite{flanagan2020javascript}}
+\end{frame}
+
+\begin{frame}[fragile]{As funções que as telas enxergam}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+\begin{lstlisting}[style=jsx]
+const SERVIDOR = 'https://COLE-O-ENDERECO...';
+const DUPLA = 'dupla-00';
+const CONTATOS = `${SERVIDOR}/duplas/${DUPLA}/contatos`;
+export function listarContatos() {
+  return requisitar(CONTATOS); }
+export function criarContato(dados) {
+  return requisitar(CONTATOS, 'POST', dados); }
+export function alterarContato(id, mudancas) {
+  return requisitar(`${CONTATOS}/${id}`, 'PATCH', mudancas); }
+export function removerContato(id) {
+  return requisitar(`${CONTATOS}/${id}`, 'DELETE'); }
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \begin{tabular}{@{}lL{2.5cm}@{}}
+        \toprule
+        \textbf{Resultado} & \textbf{O que a tela recebe} \\
+        \midrule
+        \texttt{200}, \texttt{201} & o JSON \\
+        \texttt{204} & \texttt{null} \\
+        \texttt{400}, \texttt{409} & \texttt{Error} com \texttt{.campos} \\
+        \texttt{404}, \texttt{500} & \texttt{Error} com \texttt{.status} \\
+        sem rede & \texttt{TypeError} do \texttt{fetch} \\
+        \bottomrule
+      \end{tabular}
+
+      \smallskip
+      Na tela: \texttt{import \{ listarContatos \} from './api';}
+    \end{column}
+  \end{columns}
+  \fonte{\texttt{codigo/agenda/checkpoint-3/api.js}; Fowler (2002), cap.\ 18, ``Gateway''~\cite{fowler2002patterns}}
+\end{frame}
+
+\begin{frame}{Tarefa 1 --- checkpoint 1: a lista vem do nosso servidor}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \begin{enumerate}
+        \item crie \texttt{api.js} com \texttt{requisitar} e \texttt{listarContatos};
+        \item preencha \texttt{SERVIDOR} (no quadro) e \texttt{DUPLA} (a sua);
+        \item na Lista, troque o \texttt{fetch} por \texttt{listarContatos()};
+        \item apague \texttt{paraContato}, \texttt{endereco} e a página: o servidor já
+          responde no formato das telas;
+        \item sem foto, um círculo com as iniciais; na linha, a cidade.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Tempo}
+        15 minutos, em duplas.
+      \end{block}
+      \begin{block}{Conferência}
+        Aparecem os quatro contatos iniciais: Bertha, César, Nise e Tobias.
+        No terminal projetado surge um \texttt{GET} com o nome da sua dupla.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Recapitulando: uma camada para a rede}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}
+      \item só \texttt{api.js} conhece endereço, dupla e \texttt{fetch};
+      \item as telas chamam funções com nome do que querem fazer;
+      \item \texttt{requisitar} transforma toda falha em exceção --- um só \texttt{try}/\texttt{catch} na tela;
+      \item o erro carrega \texttt{status} e \texttt{campos} para a tela decidir a mensagem;
+      \item trocar de servidor é mudar uma linha.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ==================================================================
+\section{Formulários e \texttt{POST}}
+% ==================================================================
+
+\begin{frame}{Por que um formulário com regras?}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Problema:}\\[0.3em]
+      Para criar um contato, o usuário digita. E digita errado: e-mail sem
+      \texttt{@}, nome vazio, toca em Salvar duas vezes. Cada erro que só o
+      servidor descobre custa uma ida e volta pela rede.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Solução:}\\[0.3em]
+      Guardar cada campo no estado, validar tudo ao tocar em Salvar, mostrar
+      a mensagem \emph{embaixo do campo} com problema, e só então enviar ---
+      com o botão desligado enquanto espera.
+    \end{column}
+  \end{columns}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[cxg, minimum width=1.8cm, minimum height=0.6cm] (d) at (0,0) {digita};
+    \node[cx, minimum width=1.8cm, minimum height=0.6cm] (v) at (2.6,0) {valida no app};
+    \node[cx, minimum width=1.8cm, minimum height=0.6cm] (p) at (5.4,0) {\texttt{POST}};
+    \node[cx, minimum width=1.8cm, minimum height=0.6cm] (s) at (8.2,0) {servidor valida};
+    \node[cxg, minimum width=1.8cm, minimum height=0.6cm] (ok) at (11.0,0) {volta à Lista};
+    \draw[seta] (d) -- (v);
+    \draw[seta] (v) -- node[rot, above] {ok} (p);
+    \draw[seta] (p) -- (s);
+    \draw[seta] (s) -- node[rot, above] {201} (ok);
+    \draw[setar] (v.south) -- ++(0,-0.35) -| node[rot, below, pos=0.25, text=UFSRed] {erro no campo} ([xshift=-4pt]d.south);
+    \draw[setar] (s.south) -- ++(0,-0.75) -| node[rot, below, pos=0.25, text=UFSRed] {400 / 409: erro no campo} ([xshift=4pt]d.south);
+  \end{tikzpicture}
+  \end{center}
+  \fonte{React Native Docs, ``Handling Text Input''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Campos controlados: Definição}
+  \begin{block}{Definição}
+    Um \textbf{campo controlado} mostra o que está no estado
+    (\texttt{value}) e avisa cada tecla (\texttt{onChangeText}). O estado é
+    a única fonte do texto: para ler, limpar ou validar, basta usar a variável.
+  \end{block}
+\begin{lstlisting}[style=js]
+const [email, setEmail] = useState('');
+
+<TextInput
+  value={email}
+  onChangeText={setEmail}
+  keyboardType="email-address"   // teclado com @
+  autoCapitalize="none"          // nada de "Ana@..."
+  autoCorrect={false}
+/>
+\end{lstlisting}
+  \fonte{React Docs, ``Reacting to Input with State''~\cite{react2025docs}; React Native Docs, ``TextInput''~\cite{reactnative2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Um objeto de erros, um erro por campo}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+\begin{lstlisting}[style=jsx]
+function validar({ nome, email }) {
+  const erros = {};
+  if (nome.trim().length < 2) {
+    erros.nome = 'o nome precisa de ao menos 2 letras';
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    erros.email = 'e-mail inválido';
+  }
+  return erros;               // {} quando está tudo certo
+}
+
+function Campo({ rotulo, erro, ...props }) {
+  return (
+    <View>
+      <Text>{rotulo}</Text>
+      <TextInput {...props} />
+      {erro && <Text style={estilos.erro}>{erro}</Text>}
+    </View>
+  );
+}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \textbf{Mesmo formato do servidor.} O \texttt{campos} do \texttt{400} e
+      do \texttt{409} tem a forma \texttt{\{ email: '...' \}}. Então erros do
+      app e do servidor vão para o mesmo estado e aparecem no mesmo lugar.
+
+      \medskip
+      \textbf{A mesma regra dos dois lados.} A expressão regular é a mesma do
+      \texttt{servidor.js}; se divergirem, o usuário vê o app aceitar e o
+      servidor recusar.
+
+      \medskip
+      {\scriptsize\color{UFSGray}Demonstração: \texttt{codigo/02-formulario}}
+    \end{column}
+  \end{columns}
+  \fonte{React Docs, ``Passing Props to a Component'', seção ``Forwarding props with the JSX spread syntax''~\cite{react2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Enviar: o \texttt{salvar} da tela Novo}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+\begin{lstlisting}[style=jsx]
+async function salvar() {
+  const encontrados = validar({ nome, email });
+  setErros(encontrados);
+  setErroGeral(null);
+  if (Object.keys(encontrados).length > 0) return;
+
+  setEnviando(true);        // desliga o botao
+  try {
+    await criarContato({ nome, email, cidade });
+    navigation.goBack();
+  } catch (e) {
+    setErros(e.campos || {});         // 400 / 409
+    if (!e.campos || Object.keys(e.campos).length === 0) {
+      setErroGeral(e.message);        // sem rede, 500
+    }
+    setEnviando(false);
+  }
+}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \textbf{Dois toques rápidos em Salvar} fariam dois \texttt{POST} --- e
+      \texttt{POST} não é idempotente. \texttt{disabled=\{enviando\}} no
+      \texttt{Pressable} e um \texttt{ActivityIndicator} no lugar do texto.
+
+      \medskip
+      \textbf{Dois tipos de erro, dois lugares:} erro de campo embaixo do
+      campo; erro geral (sem rede, servidor caído) acima do botão.
+    \end{column}
+  \end{columns}
+  \fonte{\texttt{codigo/agenda/checkpoint-2}; RFC 9110, seção 9.2.2~\cite{rfc9110}}
+\end{frame}
+
+\begin{frame}[fragile]{Pergunta}
+\begin{lstlisting}[style=js]
+function Lista() {
+  useEffect(() => { carregar(); }, []);   // como no checkpoint 1
+  ...
+}
+// na tela Novo, depois do 201:
+navigation.goBack();
+\end{lstlisting}
+  \begin{center}
+    \vspace{0.6em}
+    {\Large Você cria a Grace Hopper e volta para a Lista.}\\[0.4em]
+    {\Large A Grace aparece?}
+
+    \vspace{1.0em}
+    \begin{tikzpicture}
+      \node[cel, minimum width=4.2cm, minimum height=0.8cm] at (-2.6,0) {sim, o servidor já a guardou};
+      \node[cel, minimum width=4.2cm, minimum height=0.8cm] at (2.6,0) {não};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}[fragile]{Resposta: não --- a Lista nunca saiu da pilha}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{center}
+      \begin{tikzpicture}
+        \node[cxg, minimum width=2.2cm, minimum height=0.55cm] (l1) at (0,0) {Lista};
+        \node[cx, minimum width=2.2cm, minimum height=0.55cm] (n) at (0,0.65) {Novo};
+        \node[cxg, minimum width=2.2cm, minimum height=0.55cm] (l2) at (3.2,0) {Lista};
+        \draw[seta] (1.3,0.3) -- node[rot, above] {\texttt{goBack}} (2.0,0.3);
+        \node[rot, align=center] at (0,-0.6) {montada,\\ efeito já rodou};
+        \node[rot, align=center, text=UFSRed] at (3.2,-0.6) {a mesma instância:\\ \texttt{[]} não roda de novo};
+      \end{tikzpicture}
+      \end{center}
+      \small
+      Lembre da aula passada: quem fica embaixo na pilha continua montado.
+      O \texttt{useEffect(..., [])} rodou uma vez, ao abrir --- e não sabe
+      que a tela voltou a aparecer.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+\begin{lstlisting}[style=jsx]
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback } from 'react';
+
+// roda toda vez que a Lista volta a ficar
+// visivel: ao abrir e ao voltar de outra tela
+useFocusEffect(
+  useCallback(() => {
+    carregar();
+  }, [])
+);
+\end{lstlisting}
+      \small
+      \texttt{useCallback} evita que a função mude a cada renderização ---
+      senão o efeito rodaria em laço.
+    \end{column}
+  \end{columns}
+  \fonte{React Navigation Docs, ``Navigation lifecycle'' e ``useFocusEffect''~\cite{reactnavigation2025docs}}
+\end{frame}
+
+\begin{frame}[fragile]{Um botão no cabeçalho}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+\begin{lstlisting}[style=jsx]
+<Pilha.Screen
+  name="Lista"
+  component={Lista}
+  options={({ navigation }) => ({
+    title: 'Contatos',
+    headerRight: () => (
+      <Pressable onPress={() => navigation.navigate('Novo')}>
+        <Text style={estilos.acaoCabecalho}>+ Novo</Text>
+      </Pressable>
+    ),
+  })}
+/>
+<Pilha.Screen name="Novo" component={Novo}
+  options={{ title: 'Novo contato' }} />
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \texttt{options} pode ser uma função: recebe \texttt{navigation} (e
+      \texttt{route}) e devolve as opções da tela.
+
+      \medskip
+      \texttt{headerRight} é um componente desenhado à direita do título.
+      O botão de voltar da tela Novo vem de graça.
+    \end{column}
+  \end{columns}
+  \fonte{React Navigation Docs, ``Header buttons''~\cite{reactnavigation2025docs}}
+\end{frame}
+
+\begin{frame}{Tarefa 2 --- checkpoint 2: criar contatos}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \begin{enumerate}
+        \item em \texttt{api.js}, escreva \texttt{criarContato(dados)};
+        \item crie a tela Novo: nome, e-mail e cidade (opcional);
+        \item valide no app; erros embaixo de cada campo;
+        \item envie; erros do servidor (\texttt{e.campos}) no mesmo lugar;
+        \item botão desligado enquanto envia;
+        \item \texttt{+ Novo} no cabeçalho da Lista;
+        \item a Lista recarrega ao voltar: \texttt{useFocusEffect}.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{block}{Tempo}
+        20 minutos, em duplas.
+      \end{block}
+      \begin{block}{Conferência}
+        \texttt{G} e \texttt{grace}: dois erros, nenhuma linha no terminal.
+        Grace válida: \texttt{201} e aparece na Lista. Outro contato com
+        \texttt{GRACE@exemplo.com}: \texttt{409} embaixo do e-mail.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Recapitulando: formulários e \texttt{POST}}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}
+      \item campo controlado: \texttt{value} vem do estado, \texttt{onChangeText} o atualiza;
+      \item \texttt{validar} devolve \texttt{\{ campo: mensagem \}} --- o mesmo formato do servidor;
+      \item só envia sem erro; desliga o botão enquanto espera;
+      \item erro de campo embaixo do campo; erro geral acima do botão;
+      \item \texttt{useFocusEffect} recarrega a tela que volta ao topo da pilha.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ==================================================================
+\section{Alterar e remover}
+% ==================================================================
+
+\begin{frame}{\texttt{PUT} ou \texttt{PATCH}?}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[font=\tiny\ttfamily]
+        \node[cx, minimum width=4.6cm, minimum height=1.1cm, align=left] at (0,0)
+          {PUT .../contatos/8e2d\\
+           \{"nome":"Nise da Silveira","email":"nise@...",\\
+           \ "cidade":"Maceió (AL)","favorito":true\}};
+        \node[cxy, minimum width=4.6cm, minimum height=0.8cm, align=left] at (0,-1.3)
+          {PATCH .../contatos/8e2d\\ \{"favorito":true\}};
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Definição}
+        \texttt{PUT} \emph{substitui} o recurso pelo que foi enviado: o que
+        faltar é apagado. \texttt{PATCH} envia só as \emph{mudanças}; o resto
+        fica como está.
+      \end{block}
+      \small
+      Para ligar uma estrela, \texttt{PATCH} manda um campo. Com
+      \texttt{PUT}, o app precisaria ter --- e reenviar --- o contato inteiro.
+    \end{column}
+  \end{columns}
+  \medskip
+  \small
+  No nosso servidor, \texttt{PUT} sem \texttt{cidade} deixa a cidade vazia;
+  \texttt{PATCH} sem \texttt{cidade} não toca nela.
+  \fonte{RFC 9110, seção 9.3.4~\cite{rfc9110}; RFC 5789, seções 1 e 2~\cite{rfc5789}}
+\end{frame}
+
+\begin{frame}[fragile]{A verdade é o que o servidor diz}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+\begin{lstlisting}[style=jsx]
+function Detalhe({ route }) {
+  // copia local: comeca com o que veio da Lista
+  const [contato, setContato] = useState(route.params.contato);
+  const [ocupado, setOcupado] = useState(false);
+
+  async function alternarFavorito() {
+    setOcupado(true);
+    try {
+      const atualizado = await alterarContato(
+        contato.id, { favorito: !contato.favorito });
+      setContato(atualizado);   // o que o servidor gravou
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+  ...
+}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \small
+      \textbf{Por que não \texttt{setContato(\{ ...contato, favorito: true \})}?}
+      Porque a mudança pode ter falhado, ou o servidor pode ter ajustado
+      algum campo. A resposta do \texttt{PATCH} é o contato como ficou
+      gravado: é ela que a tela mostra.
+
+      \medskip
+      \textbf{E a Lista?} Ela não sabe da mudança --- mas o
+      \texttt{useFocusEffect} busca tudo de novo quando ela volta a aparecer.
+    \end{column}
+  \end{columns}
+  \fonte{\texttt{codigo/agenda/checkpoint-3}; RFC 5789, seção 2~\cite{rfc5789}}
+\end{frame}
+
+\begin{frame}[fragile]{Remover: \texttt{DELETE}, \texttt{204} e dois toques}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+\begin{lstlisting}[style=jsx]
+const [confirmando, setConfirmando] = useState(false);
+
+async function remover() {
+  if (!confirmando) {        // 1o toque so pergunta
+    setConfirmando(true);
+    return;
+  }
+  setOcupado(true);
+  try {
+    await removerContato(contato.id);   // 204 -> null
+    navigation.goBack();
+  } catch (e) {
+    setErro(e.message);
+    setOcupado(false);
+    setConfirmando(false);
+  }
+}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \textbf{\texttt{204 No Content}}: deu certo e não há corpo. Chamar
+      \texttt{resposta.json()} daria erro --- por isso \texttt{requisitar}
+      devolve \texttt{null} antes.
+
+      \medskip
+      \textbf{Confirmação em dois toques:} o botão vira vermelho e diz
+      ``Toque de novo para remover''. Remover não tem volta; um toque
+      acidental não pode bastar. Funciona igual no celular e no Snack Web.
+    \end{column}
+  \end{columns}
+  \fonte{RFC 9110, seções 9.3.5 e 15.3.5~\cite{rfc9110}}
+\end{frame}
+
+\begin{frame}{Quando o servidor não colabora: suspeitos de sempre}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}L{4.6cm}L{7.6cm}@{}}
+    \toprule
+    \textbf{Sintoma} & \textbf{Causa provável e o que fazer} \\
+    \midrule
+    \texttt{Network request failed}
+      & endereço do túnel errado ou com \texttt{http://}; confira \texttt{SERVIDOR} \\
+    \texttt{HTTP 530} ou \texttt{502}
+      & o túnel ou o servidor caiu: avise o professor \\
+    \texttt{400} dizendo que falta o nome, e você mandou
+      & faltou \texttt{Content-Type: application/json}: o servidor não leu o corpo \\
+    \texttt{404 rota inexistente}
+      & caminho digitado errado (\texttt{/contato} em vez de \texttt{/contatos}) \\
+    Falha só no Snack Web, com aviso de CORS
+      & servidor sem \texttt{cors()}; no celular funciona \\
+    A Lista não mostra o que acabou de criar
+      & \texttt{useEffect(..., [])} em vez de \texttt{useFocusEffect} \\
+    Dois contatos iguais
+      & botão ligado durante o envio; ou \texttt{409} desligado \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \fonte{Express Docs, ``express.json''~\cite{express2025docs}; MDN, ``CORS''~\cite{mdn2025cors}}
+\end{frame}
+
+\begin{frame}{Tarefa 3 --- checkpoint 3: alterar e remover}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \begin{enumerate}
+        \item em \texttt{api.js}: \texttt{alterarContato(id, mudancas)} e
+          \texttt{removerContato(id)};
+        \item no Detalhe, o contato vira estado local;
+        \item botão da estrela: \texttt{PATCH} com \texttt{\{ favorito \}} e
+          \texttt{setContato} com a resposta;
+        \item botão Remover com confirmação em dois toques; depois volta;
+        \item na Lista, a estrela aparece nos favoritos.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Tempo}
+        15 minutos, em duplas.
+      \end{block}
+      \begin{block}{Conferência}
+        Favoritar: \texttt{PATCH ... -> 200} e a estrela na Lista. Remover:
+        \texttt{DELETE ... -> 204} e o contato sumiu. Abra no Snack Web: os
+        mesmos dados.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Recapitulando: alterar e remover}
+  \begin{block}{O que aprendemos}
+    \begin{itemize}
+      \item \texttt{PUT} substitui o recurso inteiro; \texttt{PATCH} manda só o que muda;
+      \item a tela mostra o que o servidor devolveu, não o que ela supôs;
+      \item \texttt{DELETE} volta \texttt{204}, sem corpo: não chame \texttt{.json()};
+      \item ação sem volta pede confirmação;
+      \item a Lista não precisa ser avisada: ela relê o servidor ao voltar.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ==================================================================
+\section{Fechamento}
+% ==================================================================
+
+\begin{frame}{O caminho que percorremos}
+  \begin{center}
+  \begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+    \node[cel, minimum width=11.0cm, minimum height=0.55cm] at (0,0)
+      {HTTP: método + caminho + corpo vão; status + corpo voltam};
+    \node[cel, minimum width=11.0cm, minimum height=0.55cm] at (0,-0.75)
+      {\texttt{fetch} só rejeita sem resposta; \texttt{4xx} e \texttt{5xx} se conferem em \texttt{resposta.ok}};
+    \node[cel, minimum width=11.0cm, minimum height=0.55cm] at (0,-1.5)
+      {o servidor valida de novo, gera o \texttt{id} e responde com o objeto gravado};
+    \node[cel, minimum width=11.0cm, minimum height=0.55cm] at (0,-2.25)
+      {só \texttt{api.js} fala com o servidor; as telas chamam funções};
+    \node[cel, minimum width=11.0cm, minimum height=0.55cm] at (0,-3.0)
+      {formulário: campos controlados, erro por campo, botão desligado ao enviar};
+    \node[cel, minimum width=11.0cm, minimum height=0.55cm] at (0,-3.75)
+      {\texttt{POST} cria, \texttt{PATCH} altera, \texttt{DELETE} remove; \texttt{useFocusEffect} relê};
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Para casa}
+  \begin{block}{Tarefa --- a partir do checkpoint 3}
+    \begin{enumerate}
+      \item \textbf{editar}: no Detalhe, um botão abre o formulário preenchido e
+        salva com \texttt{PUT} (escreva \texttt{substituirContato} em \texttt{api.js});
+      \item um interruptor ``só favoritos'' no topo da Lista;
+      \item \textbf{estrela otimista}: muda na hora do toque e \emph{volta atrás}
+        se o servidor responder erro;
+      \item \textbf{sem rede}: guarde a última lista com \texttt{AsyncStorage} e
+        mostre-a com o aviso ``offline'' quando \texttt{listarContatos} falhar.
+    \end{enumerate}
+  \end{block}
+  \small\textbf{Entrega:} a URL do Snack no SIGAA. \quad
+  \textbf{Dica do item 1:} o formulário do Novo pode servir às duas telas.
+  \fonte{RFC 9110, seção 9.3.4~\cite{rfc9110}; documentação do \texttt{AsyncStorage}~\cite{asyncstorage2025docs}}
+\end{frame}
+
+\begin{frame}{Daqui em diante: o app por dentro}
+  \small Esta foi a última aula de \emph{frontend} mobile. Os próximos passos,
+  em ordem de prioridade:
+  \vspace{0.6em}
+
+  \centering
+  \begin{tikzpicture}
+    \estudo{0}{1}{UFSBlue}{Estado compartilhado: Context e \texttt{useReducer}}
+      {Várias telas precisando do mesmo dado: passar \emph{props} de tela
+       em tela não escala.}
+      {um contador de favoritos no cabeçalho, visível em todas as telas.}
+    \estudo{-1.35}{2}{UFSBlue}{Dados do servidor com cache: TanStack Query}
+      {Cache, recarga, ``carregando'' e erro prontos; atualização otimista
+       sem escrever o desfazer à mão.}
+      {trocar o par \texttt{useFocusEffect} + \texttt{useState} da Lista.}
+    \estudo{-2.7}{3}{UFSBlue}{TypeScript, testes e acessibilidade}
+      {Tipos pegam erros antes de rodar; Jest e Testing Library testam
+       telas; rótulos servem ao leitor de tela.}
+      {tipar \texttt{Contato} e testar a validação do formulário.}
+  \end{tikzpicture}
+  \fonte{React~\cite{react2025docs}; TanStack Query~\cite{tanstack2025query}; React Native~\cite{reactnative2025docs}; RNTL~\cite{rntl2025docs}}
+\end{frame}
+
+\begin{frame}{Daqui em diante: o app no mundo}
+  \centering
+  \begin{tikzpicture}
+    \estudo{0}{4}{UFSRed}{Login no app}
+      {\emph{Token} no \texttt{expo-secure-store}, não no
+       \texttt{AsyncStorage}; telas diferentes para quem entrou.}
+      {o servidor passa a exigir identidade --- tema da próxima aula.}
+    \estudo{-1.35}{5}{UFSRed}{Recursos do aparelho e permissões}
+      {Câmera e galeria (\texttt{expo-image-picker}), localização,
+       notificações; pedir permissão e lidar com o ``não''.}
+      {uma foto para cada contato.}
+    \estudo{-2.7}{6}{UFSRed}{Publicar: Expo Router e EAS}
+      {Expo Router: navegação por arquivos; EAS Build gera o instalador,
+       EAS Update envia correções.}
+      {instalar a agenda no celular sem o Expo Go.}
+  \end{tikzpicture}
+  \vspace{0.6em}
+
+  \raggedright\small\textbf{Como estudar:} um tema por vez, sempre aplicado à agenda que
+  vocês já têm. Comece por 1, 2 e 4 --- aparecem em quase todo app.
+  \fonte{Expo, SecureStore, ImagePicker, Expo Router e EAS~\cite{expo2025docs}; React Navigation, ``Authentication flows''~\cite{reactnavigation2025docs}}
+\end{frame}
+
+\begin{frame}{Na próxima aula}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{De onde partimos}\\[0.3em]
+      Uma agenda que lê e escreve no servidor, com uma camada de acesso à
+      rede e formulários validados dos dois lados.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{O que ainda falta}\\[0.3em]
+      Qualquer pessoa que souber o nome de uma dupla consegue ler e apagar
+      os contatos dela: o servidor ainda não sabe \emph{quem} está pedindo.
+    \end{column}
+  \end{columns}
+  \begin{block}{Antes da próxima aula}
+    Deixe o Snack do checkpoint 3 salvo --- vamos continuar deste ponto.
+  \end{block}
+\end{frame}
+
+\section*{Referências}
+\begin{frame}[allowframebreaks]{Referências}
+  \scriptsize
+  \nocite{*}
+  \bibliographystyle{plain}
+  \bibliography{referencias}
+\end{frame}
+
+\end{document}

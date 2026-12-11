@@ -1,0 +1,748 @@
+% Roteiro do aluno --- Conectando o app ao backend
+% Compilar: xelatex roteiro.tex (duas vezes, por causa das referências cruzadas)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2cm,top=2.6cm,headheight=22pt,bottom=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[default]{sourcesanspro}
+\setmonofont{Inconsolatazi4}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Regular,ItalicFeatures={FakeSlant=0.15},Scale=0.95,RawFeature={+zero}]
+\usepackage{polyglossia}
+\setdefaultlanguage{portuguese}
+
+\usepackage{xcolor}
+\definecolor{UFSBlue}{RGB}{3,78,162}
+\definecolor{UFSYellow}{RGB}{253,185,19}
+\definecolor{UFSRed}{RGB}{237,28,36}
+\definecolor{UFSGray}{RGB}{100,100,100}
+\definecolor{Fundo}{RGB}{244,246,250}
+\definecolor{Comentario}{RGB}{110,120,135}
+\definecolor{Cadeia}{RGB}{0,120,80}
+
+\usepackage{graphicx}
+\graphicspath{{\detokenize{/Users/yoshiaki/work/ufs-disciplinas/theme/}}}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{amssymb}
+\usepackage{pgffor}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% ---------- títulos ----------
+\titleformat{\section}{\needspace{5\baselineskip}\Large\bfseries\color{UFSBlue}}{\thesection}{0.6em}{}[{\color{UFSYellow}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{UFSBlue}}{}{0em}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% ---------- cabeçalho e rodapé ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{UFSGray}COMP0511 --- Programação B}
+\fancyhead[R]{\small\color{UFSGray}Conectando o app ao backend --- roteiro prático}
+\fancyfoot[C]{\small\color{UFSGray}\thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{UFSLightRule}\leaders\hrule height \headrulewidth\hfill}}
+\definecolor{UFSLightRule}{RGB}{200,205,215}
+
+% ---------- código ----------
+\lstdefinelanguage{JSX}{
+  keywords={import,from,export,default,function,return,const,let,var,if,else,true,false,null,undefined,new,typeof,async,await,try,catch,finally,throw},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  string=[b]',
+  morestring=[b]",
+  morestring=[b]`,
+}
+\lstset{
+  language=JSX,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{UFSBlue}\bfseries,
+  commentstyle=\color{Comentario}\itshape,
+  stringstyle=\color{Cadeia},
+  backgroundcolor=\color{Fundo},
+  frame=leftline,
+  framerule=2.5pt,
+  rulecolor=\color{UFSBlue},
+  xleftmargin=8pt,
+  framexleftmargin=6pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  breaklines=true,
+  tabsize=2,
+}
+% blocos curtos não se partem entre páginas
+\newtcblisting{codigo}{listing only, listing engine=listings, enhanced, unbreakable,
+  colback=Fundo, colframe=UFSBlue, boxrule=0pt, leftrule=2.5pt, arc=0pt,
+  left=6pt, right=4pt, top=2pt, bottom=2pt, before skip=6pt, after skip=6pt,
+  listing options={backgroundcolor={}, frame=none, xleftmargin=0pt, framexleftmargin=0pt, aboveskip=0pt, belowskip=0pt}}
+\newcommand{\cod}[1]{\texttt{#1}}
+
+% ---------- caixas ----------
+\newtcolorbox{previsao}[1][]{enhanced, unbreakable, colback=UFSYellow!10, colframe=UFSYellow!85!black,
+  boxrule=0.8pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title={\bfseries Antes de rodar, escreva a sua resposta}, coltitle=black, #1}
+\newtcolorbox{aviso}[1][]{enhanced, breakable, colback=UFSBlue!5, colframe=UFSBlue,
+  boxrule=0pt, leftrule=3pt, arc=0pt, left=8pt, right=8pt, top=5pt, bottom=5pt, #1}
+\newtcolorbox{tarefa}[1]{enhanced, unbreakable, colback=white, colframe=UFSBlue,
+  boxrule=1pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title={\bfseries #1}, colbacktitle=UFSBlue, coltitle=white}
+
+% espaço pautado para a resposta escrita à mão
+\newcommand{\linhas}[1]{%
+  \par\vspace{2pt}%
+  \foreach \i in {1,...,#1}{\noindent\textcolor{UFSGray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{11pt}}%
+}
+
+\newcommand{\caixa}{\(\square\)}
+
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
+
+% blocos de texto puro (HTTP cru, terminal): sem realce de JavaScript
+\newtcblisting{texto}{listing only, listing engine=listings, enhanced, unbreakable,
+  colback=Fundo, colframe=UFSBlue, boxrule=0pt, leftrule=2.5pt, arc=0pt,
+  left=6pt, right=4pt, top=2pt, bottom=2pt, before skip=6pt, after skip=6pt,
+  listing options={language={}, backgroundcolor={}, frame=none, xleftmargin=0pt, framexleftmargin=0pt, aboveskip=0pt, belowskip=0pt}}
+
+\begin{document}
+
+% ================= capa compacta =================
+\begin{minipage}[c]{0.24\textwidth}
+  \includegraphics[width=\linewidth]{ufs_principal_positiva.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.72\textwidth}
+  \raggedleft
+  {\small\color{UFSGray}Departamento de Computação --- DCOMP/UFS\\COMP0511 --- Programação B}\\[6pt]
+  {\LARGE\bfseries\color{UFSBlue} Conectando o app\\ao backend}\\[4pt]
+  {\large Roteiro prático}\\[4pt]
+  {\small Prof. Dr. André Yoshiaki Kashiwabara --- \href{mailto:andreyoshiaki@dcomp.ufs.br}{andreyoshiaki@dcomp.ufs.br}}
+\end{minipage}
+
+\vspace{6pt}
+{\color{UFSYellow}\rule{\linewidth}{2pt}}
+
+\vspace{4pt}
+Nome(s): \rule{0.62\linewidth}{0.4pt} \quad Data: \rule{0.15\linewidth}{0.4pt}
+
+Este roteiro acompanha os slides. Continuamos no \textbf{Snack} (\url{https://snack.expo.dev})
+e no \textbf{Expo Go}, a partir do checkpoint 4 da aula passada. Hoje a agenda deixa de
+ler dados de \cod{randomuser.me} e passa a ler \textbf{e escrever} em um servidor nosso, que
+roda no notebook do professor. Os programas de exemplo estão no
+\hyperref[apx:codigos]{Apêndice} (p.~\pageref{apx:codigos}).
+
+\subsection{Ao final da aula você será capaz de}
+\begin{itemize}
+  \item ler uma requisição e uma resposta HTTP: método, caminho, cabeçalho, corpo e código de status;
+  \item explicar o que faz cada rota de um servidor Express e por que ele valida tudo de novo;
+  \item concentrar o acesso à rede em um único arquivo (\cod{api.js}) que as telas usam;
+  \item montar um formulário com campos controlados, erro por campo e envio com \cod{POST};
+  \item alterar com \cod{PATCH} e remover com \cod{DELETE}, mostrando sempre o que o servidor devolveu.
+\end{itemize}
+
+\subsection{Antes de começar}
+\begin{enumerate}
+  \item Abra o Snack do seu checkpoint 4. Se não o tiver, use o programa
+        \textbf{A.1 --- ponto de partida} do apêndice.
+  \item Anote duas coisas que o professor vai passar no quadro:
+  \begin{itemize}
+    \item o \textbf{endereço do servidor}, algo como \cod{https://palavras-aleatorias.trycloudflare.com}:\\
+          \rule{0.8\linewidth}{0.4pt}
+    \item o \textbf{nome da sua dupla}, como \cod{dupla-07}: \rule{0.3\linewidth}{0.4pt}
+  \end{itemize}
+  \item Abra o endereço do servidor no navegador do celular ou do notebook. Deve aparecer
+        \cod{\{"mensagem":"API da agenda --- COMP0511", ...\}}. Depois, acrescente
+        \cod{/duplas/dupla-07/contatos} (com a sua dupla) e veja os quatro contatos iniciais.
+\end{enumerate}
+
+% ================= 1 =================
+\section{A pergunta do exercício de casa}
+
+\begin{previsao}[title={\bfseries Antes de seguir, escreva a sua resposta}]
+Você favorita três contatos no celular, fecha o Expo Go e abre a mesma agenda no
+Snack Web. As estrelas estão lá?
+
+Minha resposta: \linhas{2}
+Depois de responder, confira na p.~\pageref{apx:respostas}.
+\end{previsao}
+
+% ================= 2 =================
+\section{O que viaja na rede}
+
+HTTP é um protocolo de \textbf{requisição e resposta}. O app manda uma requisição; o
+servidor devolve uma resposta. O servidor não se lembra da requisição anterior:
+cada uma leva tudo o que é preciso.
+
+\begin{texto}
+POST /duplas/dupla-07/contatos              ← método + caminho
+Content-Type: application/json              ← cabeçalho
+
+{"nome":"Grace Hopper","email":"grace@exemplo.com"}   ← corpo
+\end{texto}
+
+\begin{texto}
+201 Created                                 ← código de status
+Content-Type: application/json
+
+{"id":"8e2d...","nome":"Grace Hopper","email":"grace@exemplo.com",
+ "cidade":"","favorito":false,"criadoEm":"2026-..."}
+\end{texto}
+
+O corpo viaja como \textbf{texto}: \cod{JSON.stringify} transforma o objeto em texto, e o
+cabeçalho \cod{Content-Type: application/json} avisa o servidor de que aquele texto é JSON.
+
+\subsection{Recursos e métodos}
+O \textbf{caminho} nomeia a coisa (o \emph{recurso}); o \textbf{método} diz o que fazer com ela.
+
+\begin{tabularx}{\linewidth}{@{}l X l l l@{}}
+\toprule
+\textbf{Método} & \textbf{Na agenda} & \textbf{Corpo} & \textbf{Seguro} & \textbf{Idempotente} \\
+\midrule
+\cod{GET} & listar ou ler um contato & --- & sim & sim \\
+\cod{POST} & criar um contato & o contato novo & não & não \\
+\cod{PUT} & substituir o contato inteiro & o contato completo & não & sim \\
+\cod{PATCH} & alterar parte do contato & só o que muda & não & não (o nosso, sim) \\
+\cod{DELETE} & remover & --- & não & sim \\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+  \item \textbf{Seguro}: não muda nada no servidor.
+  \item \textbf{Idempotente}: repetir tem o mesmo efeito que fazer uma vez. Dois \cod{POST} iguais
+        criariam dois contatos; dois \cod{DELETE} removem um só.
+\end{itemize}
+
+\subsection{Códigos de status}
+A primeira casa diz de quem é o problema: \cod{2xx} deu certo, \cod{4xx} culpa do cliente,
+\cod{5xx} culpa do servidor.
+
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Código} & \textbf{Na agenda} \\
+\midrule
+\cod{200 OK} & listou, leu ou alterou \\
+\cod{201 Created} & criou; o corpo é o contato novo \\
+\cod{204 No Content} & removeu; \textbf{não há corpo} \\
+\cod{400 Bad Request} & dados inválidos \\
+\cod{404 Not Found} & \cod{id} ou rota que não existe \\
+\cod{409 Conflict} & e-mail que já está na lista \\
+\cod{500} & erro no código do servidor \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Experimente: o painel HTTP}
+Cole o programa \textbf{A.2 --- painel HTTP} do apêndice (\cod{codigo/01-painel-http/App.js})
+em um Snack novo, troque \cod{SERVIDOR} e \cod{DUPLA} no topo e toque nos quatro botões.
+
+\begin{previsao}[title={\bfseries Antes de tocar duas vezes em ``Criar Ada'', escreva a sua resposta}]
+O que volta na segunda vez? O \cod{fetch} cai no \cod{catch}?
+
+Minha resposta: \linhas{2}
+Depois de responder, confira na p.~\pageref{apx:respostas}.
+\end{previsao}
+
+% ================= 3 =================
+\section{O servidor}
+
+O servidor está pronto em \cod{codigo/servidor/servidor.js} (programa \textbf{A.4} do apêndice)
+e roda no notebook do professor. Você não precisa rodá-lo, mas precisa saber lê-lo.
+
+\subsection{Rotas}
+Uma rota Express é \textbf{método + caminho + função}. \cod{:dupla} e \cod{:id} são partes
+variáveis do caminho e chegam em \cod{req.params}.
+
+\begin{codigo}
+app.get('/duplas/:dupla/contatos/:id', (req, res) => {
+  const contato = req.contatos.find((c) => c.id === req.params.id);
+  if (!contato) return res.status(404).json({ erro: 'contato não encontrado' });
+  res.json(contato);                           // 200 é o padrão
+});
+\end{codigo}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.2\linewidth}@{}}
+\toprule
+\textbf{Método} & \textbf{Caminho} & \textbf{Corpo} & \textbf{Resposta} \\
+\midrule
+\cod{GET} & \cod{/duplas/:dupla/contatos} & --- & \cod{200} + vetor ordenado por nome \\
+\cod{GET} & \cod{/duplas/:dupla/contatos/:id} & --- & \cod{200} + contato, ou \cod{404} \\
+\cod{POST} & \cod{/duplas/:dupla/contatos} & \cod{\{ nome, email, cidade? \}} & \cod{201}; \cod{400}; \cod{409} \\
+\cod{PUT} & \cod{/duplas/:dupla/contatos/:id} & contato inteiro & \cod{200}; \cod{400}; \cod{404}; \cod{409} \\
+\cod{PATCH} & \cod{/duplas/:dupla/contatos/:id} & só o que muda & \cod{200}; \cod{400}; \cod{404}; \cod{409} \\
+\cod{DELETE} & \cod{/duplas/:dupla/contatos/:id} & --- & \cod{204} sem corpo, ou \cod{404} \\
+\bottomrule
+\end{tabularx}
+}
+
+Todo erro volta no formato \cod{\{ "erro": "mensagem", "campos": \{ "email": "..." \} \}},
+com \cod{campos} só quando o problema é de um campo específico.
+
+\subsection{Middleware}
+Antes das rotas, toda requisição passa por funções \cod{(req, res, next)} registradas
+com \cod{app.use}, na ordem: registrar no terminal $\rightarrow$ atraso (só no modo lento) $\rightarrow$
+\cod{cors()} $\rightarrow$ \cod{express.json()}, que transforma o corpo em \cod{req.body}. Se nenhuma rota
+casar, a resposta é \cod{404}; se uma rota lançar exceção, \cod{500}.
+
+\subsection{Por que o servidor valida de novo?}
+
+\begin{previsao}[title={\bfseries Antes de ler a resposta, escreva a sua}]
+O app vai validar o formulário antes de enviar. O servidor ainda precisa validar?
+
+Minha resposta: \linhas{2}
+Depois de responder, confira na p.~\pageref{apx:respostas}.
+\end{previsao}
+
+\subsection{CORS e o túnel}
+\begin{itemize}
+  \item \textbf{CORS.} O navegador só entrega a uma página respostas de \emph{outro} endereço se esse
+        endereço autorizar. Por isso, quem usa o \textbf{Snack Web} vê no terminal uma linha
+        \cod{OPTIONS} antes de cada \cod{POST}, \cod{PATCH} e \cod{DELETE}: é o navegador perguntando se
+        pode. O Expo Go não é navegador e não pergunta. \cod{app.use(cors())} autoriza todos.
+  \item \textbf{Túnel.} \cod{localhost} no celular é o próprio celular. O professor usa
+        \cod{cloudflared tunnel --url http://localhost:3000}, que cria um endereço \cod{https}
+        público apontando para o notebook. O endereço muda cada vez que o túnel é aberto ---
+        é por isso que ele fica em \textbf{uma} linha do seu \cod{api.js}.
+\end{itemize}
+
+% ================= 4 =================
+\section{Uma camada para a rede: \texttt{api.js}}
+
+Hoje três telas vão falar com o servidor, de quatro jeitos. Em vez de espalhar
+\cod{fetch} pelas telas, um arquivo só conhece o servidor; as telas chamam funções com
+nome do que querem fazer.
+
+No Snack, crie o arquivo \cod{api.js} pelo ícone de \textbf{novo arquivo}, na barra lateral.
+
+\begin{codigo}
+const SERVIDOR = 'https://COLE-O-ENDERECO.trycloudflare.com';  // o professor passa
+const DUPLA = 'dupla-00';                                       // a sua dupla
+
+const CONTATOS = `${SERVIDOR}/duplas/${DUPLA}/contatos`;
+
+// Uma requisição HTTP qualquer. Devolve o JSON da resposta
+// ou lança um Error com .status e .campos (erros por campo).
+async function requisitar(url, metodo = 'GET', corpo) {
+  const opcoes = { method: metodo, headers: {} };
+  if (corpo !== undefined) {
+    opcoes.headers['Content-Type'] = 'application/json';
+    opcoes.body = JSON.stringify(corpo);
+  }
+
+  const resposta = await fetch(url, opcoes);      // sem rede: lança aqui
+  if (resposta.status === 204) {
+    return null;                                  // 204: deu certo, sem corpo
+  }
+  // se o corpo não for JSON (ex.: página de erro do túnel), segue com {}
+  const json = await resposta.json().catch(() => ({}));
+
+  if (!resposta.ok) {                             // 400, 404, 409, 500...
+    const erro = new Error(json.erro || `HTTP ${resposta.status}`);
+    erro.status = resposta.status;
+    erro.campos = json.campos || {};
+    throw erro;
+  }
+  return json;
+}
+
+export function listarContatos() {
+  return requisitar(CONTATOS);
+}
+\end{codigo}
+
+Na tela: \cod{import \{ listarContatos \} from './api';}
+
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Resultado} & \textbf{O que a tela recebe} \\
+\midrule
+\cod{200}, \cod{201} & o JSON \\
+\cod{204} & \cod{null} \\
+\cod{400}, \cod{409} & \cod{Error} com \cod{.campos} \\
+\cod{404}, \cod{500} & \cod{Error} com \cod{.status} \\
+sem rede & \cod{TypeError} lançado pelo \cod{fetch} \\
+\bottomrule
+\end{tabularx}
+
+Uma regra só: se deu certo, devolve; se não, \textbf{lança}. A tela usa um único
+\cod{try}/\cod{catch} para os dois tipos de falha.
+
+\begin{tarefa}{Tarefa 1 --- checkpoint 1: a lista vem do nosso servidor (15 minutos)}
+\begin{enumerate}[label=\caixa]
+  \item crie \cod{api.js} com \cod{requisitar} e \cod{listarContatos};
+  \item preencha \cod{SERVIDOR} e \cod{DUPLA};
+  \item na Lista, troque o \cod{fetch} por \cod{setContatos(await listarContatos())};
+  \item apague \cod{paraContato}, \cod{endereco} e o controle de página: o servidor já responde no
+        formato das telas (\cod{id}, \cod{nome}, \cod{email}, \cod{cidade}, \cod{favorito});
+  \item os contatos não têm foto: faça um componente \cod{Avatar} com as iniciais do nome em um
+        círculo; na linha, mostre a cidade (ou o e-mail, se não houver cidade).
+\end{enumerate}
+\textbf{Conferência:} aparecem Bertha Lutz, César Lattes, Nise da Silveira e Tobias
+Barreto; no terminal projetado surge um \cod{GET} com o nome da sua dupla.
+\end{tarefa}
+
+% ================= 5 =================
+\section{Formulários e \texttt{POST}}
+
+\subsection{Campos controlados}
+Um \textbf{campo controlado} mostra o que está no estado e avisa cada tecla:
+
+\begin{codigo}
+const [email, setEmail] = useState('');
+
+<TextInput
+  value={email}
+  onChangeText={setEmail}
+  keyboardType="email-address"   // teclado com @
+  autoCapitalize="none"          // nada de "Ana@..."
+  autoCorrect={false}
+/>
+\end{codigo}
+
+\subsection{Um objeto de erros}
+\cod{validar} devolve \cod{\{ campo: 'mensagem' \}} só para os campos com problema --- o mesmo
+formato do \cod{campos} que o servidor devolve no \cod{400} e no \cod{409}. Assim, erros do app e
+do servidor vão para o mesmo estado e aparecem no mesmo lugar.
+
+\begin{codigo}
+function validar({ nome, email }) {
+  const erros = {};
+  if (nome.trim().length < 2) {
+    erros.nome = 'o nome precisa de ao menos 2 letras';
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    erros.email = 'e-mail inválido';
+  }
+  return erros;               // {} quando está tudo certo
+}
+
+function Campo({ rotulo, erro, ...props }) {
+  return (
+    <View>
+      <Text>{rotulo}</Text>
+      <TextInput {...props} />
+      {erro && <Text style={estilos.erro}>{erro}</Text>}
+    </View>
+  );
+}
+\end{codigo}
+
+A demonstração sem rede é o programa \textbf{A.3 --- formulário} do apêndice (\cod{codigo/02-formulario/App.js}).
+
+\subsection{Enviar}
+\begin{codigo}
+async function salvar() {
+  const encontrados = validar({ nome, email });
+  setErros(encontrados);
+  setErroGeral(null);
+  if (Object.keys(encontrados).length > 0) return;
+
+  setEnviando(true);                          // desliga o botão: nada de POST duplo
+  try {
+    await criarContato({ nome, email, cidade });
+    navigation.goBack();
+  } catch (e) {
+    setErros(e.campos || {});                 // 400/409: erro em um campo
+    if (!e.campos || Object.keys(e.campos).length === 0) {
+      setErroGeral(e.message);                // sem rede, 500...
+    }
+    setEnviando(false);
+  }
+}
+\end{codigo}
+
+No botão: \cod{disabled=\{enviando\}} e, enquanto envia, um \cod{ActivityIndicator} no lugar do
+texto. Dois toques rápidos fariam dois \cod{POST} --- e \cod{POST} não é idempotente.
+
+\subsection{A Lista volta desatualizada}
+
+\begin{previsao}[title={\bfseries Antes de testar, escreva a sua resposta}]
+A Lista carrega com \cod{useEffect(() => \{ carregar(); \}, [])}. Você cria a Grace Hopper na
+tela Novo e volta. A Grace aparece?
+
+Minha resposta: \linhas{2}
+Depois de responder, confira na p.~\pageref{apx:respostas}.
+\end{previsao}
+
+\subsection{Um botão no cabeçalho}
+\begin{codigo}
+<Pilha.Screen
+  name="Lista"
+  component={Lista}
+  options={({ navigation }) => ({
+    title: 'Contatos',
+    headerRight: () => (
+      <Pressable onPress={() => navigation.navigate('Novo')}>
+        <Text style={estilos.acaoCabecalho}>+ Novo</Text>
+      </Pressable>
+    ),
+  })}
+/>
+<Pilha.Screen name="Novo" component={Novo} options={{ title: 'Novo contato' }} />
+\end{codigo}
+
+\begin{tarefa}{Tarefa 2 --- checkpoint 2: criar contatos (20 minutos)}
+\begin{enumerate}[label=\caixa]
+  \item em \cod{api.js}, escreva \cod{criarContato(dados)} (um \cod{POST} em \cod{CONTATOS});
+  \item crie a tela Novo: nome, e-mail e cidade (opcional);
+  \item valide no app; mostre cada erro embaixo do seu campo;
+  \item envie; erros do servidor (\cod{e.campos}) no mesmo lugar; erro geral acima do botão;
+  \item desligue o botão enquanto envia;
+  \item ponha \cod{+ Novo} no cabeçalho da Lista;
+  \item troque o \cod{useEffect} da Lista por \cod{useFocusEffect}.
+\end{enumerate}
+\textbf{Conferência:}
+\begin{itemize}
+  \item nome \cod{G} e e-mail \cod{grace}: dois erros, e \textbf{nenhuma} linha nova no terminal;
+  \item Grace Hopper com \cod{grace@exemplo.com}: \cod{POST ... -> 201} e ela aparece na Lista ao voltar;
+  \item outro contato com \cod{GRACE@exemplo.com}: \cod{409}, com a mensagem embaixo do e-mail.
+\end{itemize}
+\end{tarefa}
+
+% ================= 6 =================
+\section{Alterar e remover}
+
+\subsection{\texttt{PUT} ou \texttt{PATCH}?}
+\cod{PUT} \textbf{substitui} o recurso inteiro: o que faltar é apagado. \cod{PATCH} manda só as
+\textbf{mudanças}. Para ligar a estrela, \cod{PATCH} com \cod{\{ "favorito": true \}} basta. No nosso
+servidor, \cod{PUT} sem \cod{cidade} deixa a cidade vazia; \cod{PATCH} sem \cod{cidade} não toca nela.
+
+\begin{codigo}
+export function alterarContato(id, mudancas) {
+  return requisitar(`${CONTATOS}/${id}`, 'PATCH', mudancas);
+}
+
+export function removerContato(id) {
+  return requisitar(`${CONTATOS}/${id}`, 'DELETE');
+}
+\end{codigo}
+
+\subsection{A verdade é o que o servidor diz}
+No Detalhe, o contato vira estado local, que começa com o que veio da Lista e é
+substituído pelo que o servidor devolver:
+
+\begin{codigo}
+const [contato, setContato] = useState(route.params.contato);
+
+async function alternarFavorito() {
+  setOcupado(true);
+  setErro(null);
+  try {
+    const atualizado = await alterarContato(contato.id, { favorito: !contato.favorito });
+    setContato(atualizado);                   // o que ficou gravado
+  } catch (e) {
+    setErro(e.message);
+  } finally {
+    setOcupado(false);
+  }
+}
+\end{codigo}
+
+Não use \cod{setContato(\{ ...contato, favorito: true \})}: a mudança pode ter falhado, e a
+tela estaria mentindo. A Lista não precisa ser avisada --- o \cod{useFocusEffect} relê o
+servidor quando ela volta a aparecer.
+
+\subsection{Remover, com confirmação}
+\cod{DELETE} responde \cod{204 No Content}: deu certo e não há corpo (por isso \cod{requisitar}
+devolve \cod{null} antes de chamar \cod{.json()}). Remover não tem volta, então o primeiro
+toque só pergunta:
+
+\begin{codigo}
+async function remover() {
+  if (!confirmando) {                         // primeiro toque só pergunta
+    setConfirmando(true);
+    return;
+  }
+  setOcupado(true);
+  setErro(null);
+  try {
+    await removerContato(contato.id);
+    navigation.goBack();
+  } catch (e) {
+    setErro(e.message);
+    setOcupado(false);
+    setConfirmando(false);
+  }
+}
+\end{codigo}
+
+O botão muda para vermelho com o texto \emph{Toque de novo para remover}. Funciona igual
+no celular e no Snack Web.
+
+\subsection{Quando o servidor não colabora}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Sintoma} & \textbf{Causa provável e o que fazer} \\
+\midrule
+\cod{Network request failed} & endereço do túnel errado ou com \cod{http://}; confira \cod{SERVIDOR} \\
+\cod{HTTP 530} ou \cod{502} & o túnel ou o servidor caiu: avise o professor \\
+\cod{400} dizendo que falta o nome, e você mandou & faltou \cod{Content-Type: application/json}: o servidor não leu o corpo \\
+\cod{404 rota inexistente} & caminho digitado errado (\cod{/contato} em vez de \cod{/contatos}) \\
+Falha só no Snack Web, com aviso de CORS & servidor sem \cod{cors()}; no celular funciona \\
+A Lista não mostra o que acabou de criar & \cod{useEffect(..., [])} em vez de \cod{useFocusEffect} \\
+Dois contatos iguais & botão ligado durante o envio \\
+\bottomrule
+\end{tabularx}
+
+\begin{tarefa}{Tarefa 3 --- checkpoint 3: alterar e remover (15 minutos)}
+\begin{enumerate}[label=\caixa]
+  \item em \cod{api.js}, escreva \cod{alterarContato(id, mudancas)} e \cod{removerContato(id)};
+  \item no Detalhe, o contato vira estado local;
+  \item um botão de estrela faz \cod{PATCH} com \cod{\{ favorito \}} e chama \cod{setContato} com a resposta;
+  \item um botão Remover, com confirmação em dois toques, faz \cod{DELETE} e volta para a Lista;
+  \item na Lista, mostre $\bigstar$ nos favoritos.
+\end{enumerate}
+\textbf{Conferência:} favoritar $\rightarrow$ \cod{PATCH ... -> 200} e a estrela aparece na Lista; remover $\rightarrow$
+\cod{DELETE ... -> 204} e o contato sumiu. Abra a agenda no Snack Web: os mesmos dados.
+\end{tarefa}
+
+% ================= 7 =================
+\section{Desafio para casa}
+
+A partir do checkpoint 3:
+\begin{enumerate}
+  \item \textbf{editar}: no Detalhe, um botão \emph{Editar} abre o formulário preenchido com o
+        contato e salva com \cod{PUT} (escreva \cod{substituirContato(id, contato)} em \cod{api.js});
+        o mesmo \cod{409} do e-mail repetido deve aparecer embaixo do campo;
+  \item um interruptor (\cod{Switch}) \textbf{só favoritos} no topo da Lista;
+  \item \textbf{estrela otimista}: a estrela muda no instante do toque, antes da resposta; se o
+        servidor responder erro, ela \textbf{volta} ao que era e a mensagem aparece;
+  \item \textbf{sem rede}: sempre que \cod{listarContatos} der certo, guarde a lista com
+        \cod{AsyncStorage}; quando falhar, mostre a última lista guardada com um aviso
+        \emph{offline --- dados de HH:MM}, em vez da tela de erro.
+\end{enumerate}
+
+Para o item 4, instale pelo Snack (aceite o \textbf{Add dependency}):
+
+\begin{codigo}
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+await AsyncStorage.setItem('contatos', JSON.stringify({ quando: Date.now(), contatos }));
+const guardado = JSON.parse(await AsyncStorage.getItem('contatos'));   // null se não houver
+\end{codigo}
+
+Pergunta que decide o item 1: a tela Novo e a tela Editar precisam ser dois
+componentes? Dica: o formulário pode receber os valores iniciais e a função de
+salvar por props.
+
+\textbf{Entrega:} a URL do Snack, pelo SIGAA.
+
+\subsection{Critérios de avaliação}
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+\toprule
+\textbf{Critério} & \textbf{Peso} \\
+\midrule
+Editar com \cod{PUT}, com erros do app e do servidor por campo & 30\% \\
+O filtro ``só favoritos'' combina com a busca por nome & 15\% \\
+A estrela otimista desfaz a mudança quando o servidor falha & 25\% \\
+Sem rede, a última lista aparece com o aviso e o horário & 30\% \\
+\bottomrule
+\end{tabularx}
+
+\section*{Referências}
+{\small
+\begin{itemize}
+  \item MDN --- An Overview of HTTP --- \url{https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview}
+  \item MDN --- Using the Fetch API --- \url{https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch}
+  \item MDN --- Cross-Origin Resource Sharing (CORS) --- \url{https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS}
+  \item \textsc{Fielding}, R. T.; \textsc{Nottingham}, M.; \textsc{Reschke}, J. \emph{HTTP Semantics}. RFC 9110, 2022 --- §9 (métodos) e §15 (códigos de status). DOI 10.17487/RFC9110.
+  \item \textsc{Dusseault}, L.; \textsc{Snell}, J. \emph{PATCH Method for HTTP}. RFC 5789, 2010. DOI 10.17487/RFC5789.
+  \item \textsc{Fielding}, R. T. \emph{Architectural Styles and the Design of Network-based Software Architectures}. Tese (Doutorado), UC Irvine, 2000 --- cap.~5 (REST).
+  \item Express 5.x --- Routing, Using middleware, Error handling --- \url{https://expressjs.com/}
+  \item \textsc{Brown}, E. \emph{Web Development with Node and Express}. 2.~ed. O'Reilly, 2019.
+  \item \textsc{Fowler}, M. \emph{Patterns of Enterprise Application Architecture}. Addison-Wesley, 2002 --- cap.~18, \emph{Gateway}.
+  \item OWASP Top 10:2021 --- A04 Insecure Design --- \url{https://owasp.org/Top10/A04_2021-Insecure_Design/}
+  \item React Docs --- Reacting to Input with State --- \url{https://react.dev/learn}
+  \item React Native Docs --- Handling Text Input, TextInput --- \url{https://reactnative.dev/docs/getting-started}
+  \item React Navigation Docs --- Navigation lifecycle, \cod{useFocusEffect}, Header buttons --- \url{https://reactnavigation.org/docs/getting-started}
+  \item \cod{@react-native-async-storage/async-storage} --- \url{https://docs.expo.dev/versions/latest/sdk/async-storage/}
+  \item Cloudflare --- Quick Tunnels --- \url{https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/}
+\end{itemize}
+}
+
+% ================= apêndices =================
+\clearpage
+\section*{Apêndice --- programas para colar no Snack}\label{apx:codigos}
+Ao copiar do PDF, a indentação pode se perder; isso não muda o funcionamento do JavaScript.
+Quando o Snack mostrar \textbf{Add dependency}, aceite. Em A.2, troque \cod{SERVIDOR} e
+\cod{DUPLA} no topo.
+
+\subsection*{A.1 --- Ponto de partida (o checkpoint 4 da aula passada)}
+\lstinputlisting{../codigo/agenda/ponto-de-partida/App.js}
+
+\clearpage
+\subsection*{A.2 --- Painel HTTP}
+\lstinputlisting{../codigo/01-painel-http/App.js}
+
+\subsection*{A.3 --- Formulário com validação (sem rede)}
+\lstinputlisting{../codigo/02-formulario/App.js}
+
+\clearpage
+\subsection*{A.4 --- O servidor (\texttt{servidor.js}), para ler}
+Roda no notebook do professor; não é para colar no Snack.
+\lstinputlisting{../codigo/servidor/servidor.js}
+
+\clearpage
+\section*{Respostas das previsões}\label{apx:respostas}
+\textit{Leia só depois de escrever a sua resposta.}
+
+\subsection*{As estrelas no outro aparelho}
+\textbf{Não.} \cod{useState} vive enquanto o componente está montado, no aparelho em que ele
+roda. Para dois aparelhos verem os mesmos dados, os dados precisam morar em um
+terceiro lugar que os dois consultam: um \textbf{servidor}. O app deixa de ser o dono dos
+dados e passa a ser uma janela para eles.
+
+\subsection*{``Criar Ada'' duas vezes}
+Volta \textbf{\cod{409 Conflict}}, com o corpo
+\cod{\{"erro":"e-mail já cadastrado","campos":\{"email":"já existe um contato com este e-mail"\}\}}.
+E \textbf{não} há exceção: para o \cod{fetch}, uma resposta 409 é uma resposta como outra
+qualquer. Ele só rejeita quando não há resposta nenhuma (sem rede, endereço errado).
+Quem separa sucesso de erro é \cod{resposta.ok} (verdadeiro para 200--299).
+
+\subsection*{Por que o servidor valida de novo}
+\textbf{Sim.} Qualquer programa fala HTTP, não só o nosso app. Este comando passa longe
+do formulário:
+
+\begin{texto}
+curl -X POST -H 'Content-Type: application/json' \
+  -d '{"nome":"","email":"x","favorito":"sim"}' \
+  https://.../duplas/dupla-07/contatos
+\end{texto}
+
+No app, a validação é \textbf{conforto} (rápida, sem rede, mensagem amigável). No servidor,
+é \textbf{segurança}: é quem decide. Pelo mesmo motivo, o \cod{id} é criado pelo servidor, e
+um \cod{id} enviado pelo app é descartado.
+
+\subsection*{A Lista volta desatualizada}
+\textbf{Não.} A Lista nunca saiu da pilha: continuou montada enquanto o Novo estava por
+cima, e o efeito com \cod{[]} só roda ao montar. A saída é rodar a busca toda vez que a
+tela \textbf{volta a ficar visível}:
+
+\begin{codigo}
+import { useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+
+useFocusEffect(
+  useCallback(() => {
+    carregar();
+  }, [])
+);
+\end{codigo}
+
+O \cod{useCallback} impede que a função mude a cada renderização --- sem ele, o efeito
+rodaria em laço.
+
+\end{document}
