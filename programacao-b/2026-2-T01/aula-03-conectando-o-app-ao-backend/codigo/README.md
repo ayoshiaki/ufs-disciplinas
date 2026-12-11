@@ -38,6 +38,28 @@ de navegação e de área segura: aceite.
 
 ## Como foi testado
 
+**Expo SDK 58.** O Expo Go novo só abre projetos SDK 58, então no Snack escolha
+o SDK 58 no seletor de versão. O código não precisou de mudança: nenhuma API
+removida no React Native 0.87/0.88 é usada, o React Navigation continua na 7 e
+o `react-native-safe-area-context` foi para a 5.11 sem mudança de API.
+
+Em 2026-12-11, num projeto `blank@sdk-58` (expo 58.1.2, React 19.3, React
+Native 0.88.2, `@react-navigation/native` 7.5, `native-stack` 7.21,
+`react-native-safe-area-context` 5.11; `expo-doctor` sem problemas):
+
+- os seis programas empacotam com `expo export --platform web`;
+- com Jest (`jest-expo` 58 e Testing Library 14), cada `App.js` foi renderizado
+  conversando com o servidor de verdade (porta 3999): no `01-painel-http`,
+  200/201/409/400/404; no `02-formulario`, `ana@` recusado e `ana@x.com`
+  aceito; no `ponto-de-partida`, a lista carrega do `randomuser.me`; no
+  `checkpoint-1`, os quatro contatos e o Detalhe; no `checkpoint-2`, os dois
+  erros sem `POST`, `POST` 201 com a Grace na Lista e 409 com "já existe um
+  contato com este e-mail"; no `checkpoint-3`, `PATCH` 200 com "★ Favorito" e
+  `DELETE` 204 em dois toques, de volta à Lista sem a Grace.
+
+Não foi testado no SDK 58: o Expo Go num celular de verdade e o Snack em si.
+Confira os dois no ensaio.
+
 Em 2026-09-27, com Expo SDK 57 / React Native 0.86, cada `App.js` foi
 empacotado com `expo export --platform web` e aberto em uma janela de 390×800,
 apontando para o servidor rodando em `localhost:3000` (Node 24, Express 5.2):
