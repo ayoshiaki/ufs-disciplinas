@@ -155,8 +155,8 @@
   \begin{columns}[T]
     \begin{column}{0.44\textwidth}
       \textbf{A meta de hoje}\\[0.3em]
-      A mesma agenda, agora lendo e \emph{escrevendo} em um servidor que roda
-      no notebook do professor. Cada dupla tem a sua lista: cria contatos,
+      A mesma agenda, agora lendo e \emph{escrevendo} em um servidor que o
+      professor roda no GitHub Codespaces. Cada dupla tem a sua lista: cria contatos,
       marca favoritos e remove --- e tudo continua lá quando o app fecha.
 
       \medskip
@@ -587,7 +587,7 @@ POST /duplas/dupla-07/contatos {"nome":"Ada..."} -> 409
   \end{columns}
   \medskip
   \begin{alertblock}{Quem escreve o quê hoje}
-    O servidor já está pronto e roda no notebook do professor. Vamos
+    O servidor já está pronto e o professor o roda no Codespaces. Vamos
     \emph{lê-lo} juntos; as duplas escrevem só o app.
   \end{alertblock}
   \fonte{Brown (2019), cap.\ 2, ``Getting Started with Node''~\cite{brown2019web}}
@@ -734,7 +734,7 @@ curl -X POST -H 'Content-Type: application/json' \
       \begin{center}
       \begin{tikzpicture}
         \node[cxg, minimum width=2.4cm, font=\tiny] (p) at (0,0) {página em\\ \texttt{snack.expo.dev}};
-        \node[cx, minimum width=2.4cm, font=\tiny] (s) at (4.6,0) {API em\\ \texttt{...trycloudflare.com}};
+        \node[cx, minimum width=2.4cm, font=\tiny] (s) at (4.6,0) {API em\\ \texttt{...app.github.dev}};
         \draw[UFSGray, dashed] (p.south) -- (0,-2.3);
         \draw[UFSGray, dashed] (s.south) -- (4.6,-2.3);
         \draw[setag] (0,-0.9) -- node[rot, above] {1. \texttt{OPTIONS}: posso mandar um \texttt{POST}?} (4.6,-0.9);
@@ -761,28 +761,26 @@ curl -X POST -H 'Content-Type: application/json' \
   \fonte{MDN, ``Cross-Origin Resource Sharing (CORS)'', seção ``Preflighted requests''~\cite{mdn2025cors}}
 \end{frame}
 
-\begin{frame}{Do notebook para o celular: o túnel}
+\begin{frame}{Da nuvem para o celular: o Codespaces}
   \begin{center}
   \begin{tikzpicture}
     \node[cxg, minimum width=1.6cm] (cel) at (0,0) {celular\\ Expo Go};
-    \node[cx, minimum width=3.0cm] (cf) at (3.9,0) {Cloudflare\\ {\tiny\texttt{https://xyz.trycloudflare.com}}};
-    \node[cxy, minimum width=1.9cm] (cl) at (8.0,0) {\texttt{cloudflared}};
-    \node[cx, minimum width=1.9cm] (srv) at (11.0,0) {Express\\ {\tiny\texttt{localhost:3000}}};
-    \draw[seta] (cel) -- node[rot, above] {HTTPS} (cf);
-    \draw[seta, <->] (cf) -- node[rot, above] {túnel} (cl);
-    \draw[seta] (cl) -- (srv);
-    \draw[UFSGray, dashed, rounded corners] (6.9,-0.85) rectangle (12.2,0.85);
-    \node[rot] at (9.55,-1.1) {notebook do professor};
+    \node[cx, minimum width=3.6cm] (gh) at (4.3,0) {GitHub\\ {\tiny\texttt{https://xyz-3000.app.github.dev}}};
+    \node[cx, minimum width=1.9cm] (srv) at (9.6,0) {Express\\ {\tiny\texttt{localhost:3000}}};
+    \draw[seta] (cel) -- node[rot, above] {HTTPS} (gh);
+    \draw[seta] (gh) -- node[rot, above] {porta 3000} (srv);
+    \draw[UFSGray, dashed, rounded corners] (8.2,-0.85) rectangle (11.0,0.85);
+    \node[rot] at (9.6,-1.1) {codespace (máquina na nuvem)};
   \end{tikzpicture}
   \end{center}
   \begin{itemize}\small
     \item \texttt{localhost} no celular é o \emph{próprio celular}: o endereço do notebook não serve.
     \item Rede da universidade isola os aparelhos; e o Android recusa \texttt{http://} sem cadeado.
-    \item O túnel dá um endereço \texttt{https} público que chega até o notebook, sem cadastro:
-      \texttt{cloudflared tunnel -{}-url http://localhost:3000}.
-    \item O endereço muda a cada túnel aberto: ele vai em \emph{uma} linha do \texttt{api.js}.
+    \item O servidor roda num \emph{codespace} do GitHub, e o GitHub encaminha a porta 3000
+      para um endereço \texttt{https} público (porta marcada como \emph{Public}).
+    \item O endereço vale enquanto o codespace existir: ele vai em \emph{uma} linha do \texttt{api.js}.
   \end{itemize}
-  \fonte{Cloudflare, ``Quick Tunnels''~\cite{cloudflare2025tunnel}; \texttt{codigo/servidor/README.md}}
+  \fonte{GitHub Docs, ``Forwarding ports in your codespace''~\cite{github2025codespaces}; \texttt{codigo/servidor/README.md}}
 \end{frame}
 
 \begin{frame}{Recapitulando: o servidor}
@@ -793,7 +791,7 @@ curl -X POST -H 'Content-Type: application/json' \
       \item o servidor valida tudo de novo e gera o \texttt{id}: nunca confia no cliente;
       \item a resposta de um \texttt{POST} traz o objeto criado, com status \texttt{201};
       \item CORS só pesa no navegador; o \texttt{OPTIONS} é a consulta prévia;
-      \item o celular chega ao notebook por um túnel \texttt{https}.
+      \item o celular chega ao servidor por um endereço \texttt{https} público.
     \end{itemize}
   \end{block}
 \end{frame}
@@ -807,7 +805,7 @@ curl -X POST -H 'Content-Type: application/json' \
     \begin{column}{0.5\textwidth}
       \textbf{Problema:}\\[0.3em]
       Três telas vão falar com o servidor, de quatro jeitos. Se cada uma
-      montar URL, cabeçalho e tratamento de erro, trocar o endereço do túnel
+      montar URL, cabeçalho e tratamento de erro, trocar o endereço do servidor
       vira caça ao tesouro.
     \end{column}
     \begin{column}{0.5\textwidth}
@@ -867,7 +865,7 @@ async function requisitar(url, metodo = 'GET', corpo) {
 
       \medskip
       O \texttt{.catch(() => (\{\}))} protege de corpos que não são JSON ---
-      a página de erro do túnel, por exemplo.
+      a página de login do GitHub, por exemplo.
     \end{column}
   \end{columns}
   \fonte{\texttt{codigo/agenda/checkpoint-3/api.js}; Flanagan (2020), seção 15.11.1 ``fetch()''~\cite{flanagan2020javascript}}
@@ -1340,9 +1338,9 @@ async function remover() {
     \textbf{Sintoma} & \textbf{Causa provável e o que fazer} \\
     \midrule
     \texttt{Network request failed}
-      & endereço do túnel errado ou com \texttt{http://}; confira \texttt{SERVIDOR} \\
-    \texttt{HTTP 530} ou \texttt{502}
-      & o túnel ou o servidor caiu: avise o professor \\
+      & endereço do servidor errado ou com \texttt{http://}; confira \texttt{SERVIDOR} \\
+    \texttt{HTTP 502}
+      & o servidor ou o codespace caiu: avise o professor \\
     \texttt{400} dizendo que falta o nome, e você mandou
       & faltou \texttt{Content-Type: application/json}: o servidor não leu o corpo \\
     \texttt{404 rota inexistente}

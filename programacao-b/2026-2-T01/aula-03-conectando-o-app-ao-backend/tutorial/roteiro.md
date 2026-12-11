@@ -6,7 +6,7 @@ Prof. Dr. André Yoshiaki Kashiwabara — andreyoshiaki@dcomp.ufs.br
 Este roteiro acompanha os slides. Continuamos no **Snack** (<https://snack.expo.dev>)
 e no **Expo Go**, a partir do checkpoint 4 da aula passada. Hoje a agenda deixa de
 ler dados de `randomuser.me` e passa a ler **e escrever** em um servidor nosso, que
-roda no notebook do professor.
+o professor roda no GitHub Codespaces.
 
 ## Objetivos
 
@@ -23,7 +23,7 @@ Ao final desta aula você será capaz de:
 1. Abra o Snack do seu checkpoint 4. Se não o tiver, use
    [`codigo/agenda/ponto-de-partida/App.js`](../codigo/agenda/ponto-de-partida/App.js).
 2. Anote duas coisas que o professor vai passar no quadro:
-   - o **endereço do servidor**, algo como `https://palavras-aleatorias.trycloudflare.com`;
+   - o **endereço do servidor**, algo como `https://nome-aleatorio-abc123-3000.app.github.dev`;
    - o **nome da sua dupla**, como `dupla-07`.
 3. Abra o endereço do servidor no navegador do celular ou do notebook. Deve aparecer
    `{"mensagem":"API da agenda --- COMP0511", ...}`. Depois, acrescente
@@ -125,7 +125,7 @@ Quem separa sucesso de erro é `resposta.ok` (verdadeiro para 200–299).
 ## 3. O servidor
 
 O servidor está pronto em [`codigo/servidor/servidor.js`](../codigo/servidor/servidor.js)
-e roda no notebook do professor. Você não precisa rodá-lo, mas precisa saber lê-lo.
+e o professor o roda num codespace do GitHub. Você não precisa rodá-lo, mas precisa saber lê-lo.
 
 ### Rotas
 
@@ -181,16 +181,17 @@ No app, a validação é **conforto** (rápida, sem rede, mensagem amigável). N
 um `id` enviado pelo app é descartado.
 </details>
 
-### CORS e o túnel
+### CORS e o endereço público
 
 - **CORS.** O navegador só entrega a uma página respostas de *outro* endereço se esse
   endereço autorizar. Por isso, quem usa o **Snack Web** vê no terminal uma linha
   `OPTIONS` antes de cada `POST`, `PATCH` e `DELETE`: é o navegador perguntando se
   pode. O Expo Go não é navegador e não pergunta. `app.use(cors())` autoriza todos.
-- **Túnel.** `localhost` no celular é o próprio celular. O professor usa
-  `cloudflared tunnel --url http://localhost:3000`, que cria um endereço `https`
-  público apontando para o notebook. O endereço muda cada vez que o túnel é aberto —
-  é por isso que ele fica em **uma** linha do seu `api.js`.
+- **Endereço público.** `localhost` no celular é o próprio celular. Por isso o
+  servidor roda num **codespace** do GitHub, uma máquina na nuvem: o GitHub
+  encaminha a porta 3000 para um endereço `https` público, como
+  `https://nome-aleatorio-abc123-3000.app.github.dev`. Se o servidor mudar de
+  lugar, o endereço muda; é por isso que ele fica em **uma** linha do seu `api.js`.
 
 ---
 
@@ -203,7 +204,7 @@ nome do que querem fazer.
 No Snack, crie o arquivo `api.js` pelo ícone de **novo arquivo**, na barra lateral.
 
 ```js
-const SERVIDOR = 'https://COLE-O-ENDERECO.trycloudflare.com';  // o professor passa
+const SERVIDOR = 'https://COLE-O-ENDERECO-3000.app.github.dev';  // o professor passa
 const DUPLA = 'dupla-00';                                       // a sua dupla
 
 const CONTATOS = `${SERVIDOR}/duplas/${DUPLA}/contatos`;
@@ -221,7 +222,7 @@ async function requisitar(url, metodo = 'GET', corpo) {
   if (resposta.status === 204) {
     return null;                                  // 204: deu certo, sem corpo
   }
-  // se o corpo não for JSON (ex.: página de erro do túnel), segue com {}
+  // se o corpo não for JSON (ex.: página de erro do GitHub ou de um túnel), segue com {}
   const json = await resposta.json().catch(() => ({}));
 
   if (!resposta.ok) {                             // 400, 404, 409, 500...
@@ -481,8 +482,9 @@ no celular e no Snack Web.
 
 | Sintoma | Causa provável e o que fazer |
 |---|---|
-| `Network request failed` | endereço do túnel errado ou com `http://`; confira `SERVIDOR` |
-| `HTTP 530` ou `502` | o túnel ou o servidor caiu: avise o professor |
+| `Network request failed` | endereço do servidor errado, com `http://` ou com `/` no final; confira `SERVIDOR` |
+| `HTTP 502` | o servidor ou o codespace caiu: avise o professor |
+| Resposta em HTML (página de login do GitHub) ou `HTTP 401` | a porta do codespace ficou privada: avise o professor |
 | `400` dizendo que falta o nome, e você mandou | faltou `Content-Type: application/json`: o servidor não leu o corpo |
 | `404 rota inexistente` | caminho digitado errado (`/contato` em vez de `/contatos`) |
 | Falha só no Snack Web, com aviso de CORS | servidor sem `cors()`; no celular funciona |
@@ -558,6 +560,6 @@ salvar por props.
 - React Native Docs — Handling Text Input, TextInput — <https://reactnative.dev/docs/getting-started>
 - React Navigation Docs — Navigation lifecycle, `useFocusEffect`, Header buttons — <https://reactnavigation.org/docs/getting-started>
 - `@react-native-async-storage/async-storage` — <https://docs.expo.dev/versions/latest/sdk/async-storage/>
-- Cloudflare — Quick Tunnels — <https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/>
+- GitHub Docs — Forwarding ports in your codespace — <https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace>
 
 A lista completa, com dados bibliográficos, está em [`../referencias.bib`](../referencias.bib).

@@ -2,8 +2,9 @@
 
 Dois lados:
 
-- `servidor/` é a API REST (Node + Express) que **o professor roda** e expõe com
-  um túnel https. Veja `servidor/README.md`.
+- `servidor/` é a API REST (Node + Express) que **o professor roda** no GitHub
+  Codespaces, com a porta 3000 pública em https. Veja
+  `../tutorial/roteiro-backend-codespaces.pdf` e `servidor/README.md`.
 - Todo o resto são arquivos de um projeto **Snack** (https://snack.expo.dev).
   Abra o Snack, apague o `App.js` que vem pronto e cole o arquivo desejado.
 
@@ -12,11 +13,12 @@ Snack, crie o segundo pelo ícone de novo arquivo, na barra lateral de arquivos.
 Em todo `api.js` (e no `01-painel-http`), troque as duas linhas do topo:
 
 ```js
-const SERVIDOR = 'https://COLE-O-ENDERECO.trycloudflare.com';  // o professor passa
-const DUPLA = 'dupla-00';                                       // a sua dupla
+const SERVIDOR = 'https://COLE-O-ENDERECO-3000.app.github.dev';  // o professor passa
+const DUPLA = 'dupla-00';                                         // a sua dupla
 ```
 
-O endereço pode ser do túnel da Cloudflare ou do ngrok (`...ngrok-free.app`).
+O endereço é o do codespace (`...-3000.app.github.dev`), sem `/` no final. No
+plano B, ele pode ser de um túnel da Cloudflare ou do ngrok (`...ngrok-free.app`).
 As requisições já mandam o cabeçalho `ngrok-skip-browser-warning`, sem o qual o
 Snack **Web** falha com erro de CORS atrás do ngrok gratuito; veja
 `servidor/README.md`.
@@ -55,8 +57,9 @@ removeu contatos; no Snack Web, sem o cabeçalho `ngrok-skip-browser-warning` o
 `GET` falhava por CORS, e com ele a consulta `OPTIONS` voltou 204 e o `GET` 200,
 ambos com `Access-Control-Allow-Origin: *`.
 
-O túnel da Cloudflare **não** foi testado daqui; teste-o na rede da sala antes da
-aula (roteiro no `plano-de-aula.md`).
+O GitHub Codespaces e o túnel da Cloudflare **não** foram testados daqui. Faça o
+ensaio do `../tutorial/roteiro-backend-codespaces.pdf` na rede da sala antes da
+aula.
 
 **Aviso ao projetar a aula:** publique cada checkpoint só depois que a turma
 tentar a etapa. O `ponto-de-partida` pode ser liberado logo no início.

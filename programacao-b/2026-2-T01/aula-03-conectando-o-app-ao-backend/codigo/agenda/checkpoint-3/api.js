@@ -3,7 +3,7 @@
 // As telas nunca chamam fetch: chamam as funções deste arquivo.
 // Trocar de servidor (ou de dupla) é mudar as duas linhas abaixo.
 // ============================================================
-const SERVIDOR = 'https://COLE-O-ENDERECO.trycloudflare.com';
+const SERVIDOR = 'https://COLE-O-ENDERECO-3000.app.github.dev';
 const DUPLA = 'dupla-00';
 
 const CONTATOS = `${SERVIDOR}/duplas/${DUPLA}/contatos`;
@@ -23,7 +23,7 @@ async function requisitar(url, metodo = 'GET', corpo) {
   if (resposta.status === 204) {
     return null;                                  // 204: deu certo, sem corpo
   }
-  // se o corpo não for JSON (ex.: página de erro do túnel), segue com {}
+  // se o corpo não for JSON (ex.: página de erro do GitHub ou de um túnel), segue com {}
   const json = await resposta.json().catch(() => ({}));
 
   if (!resposta.ok) {                             // 400, 404, 409, 500...

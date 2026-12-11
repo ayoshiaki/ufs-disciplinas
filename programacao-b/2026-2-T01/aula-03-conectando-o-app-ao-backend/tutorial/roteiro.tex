@@ -142,7 +142,7 @@ Nome(s): \rule{0.62\linewidth}{0.4pt} \quad Data: \rule{0.15\linewidth}{0.4pt}
 Este roteiro acompanha os slides. Continuamos no \textbf{Snack} (\url{https://snack.expo.dev})
 e no \textbf{Expo Go}, a partir do checkpoint 4 da aula passada. Hoje a agenda deixa de
 ler dados de \cod{randomuser.me} e passa a ler \textbf{e escrever} em um servidor nosso, que
-roda no notebook do professor. Os programas de exemplo estão no
+o professor roda no GitHub Codespaces. Os programas de exemplo estão no
 \hyperref[apx:codigos]{Apêndice} (p.~\pageref{apx:codigos}).
 
 \subsection{Ao final da aula você será capaz de}
@@ -160,7 +160,7 @@ roda no notebook do professor. Os programas de exemplo estão no
         \textbf{A.1 --- ponto de partida} do apêndice.
   \item Anote duas coisas que o professor vai passar no quadro:
   \begin{itemize}
-    \item o \textbf{endereço do servidor}, algo como \cod{https://palavras-aleatorias.trycloudflare.com}:\\
+    \item o \textbf{endereço do servidor}, algo como \cod{https://nome-aleatorio-abc123-3000.app.github.dev}:\\
           \rule{0.8\linewidth}{0.4pt}
     \item o \textbf{nome da sua dupla}, como \cod{dupla-07}: \rule{0.3\linewidth}{0.4pt}
   \end{itemize}
@@ -259,7 +259,7 @@ Depois de responder, confira na p.~\pageref{apx:respostas}.
 \section{O servidor}
 
 O servidor está pronto em \cod{codigo/servidor/servidor.js} (programa \textbf{A.4} do apêndice)
-e roda no notebook do professor. Você não precisa rodá-lo, mas precisa saber lê-lo.
+e o professor o roda num codespace do GitHub. Você não precisa rodá-lo, mas precisa saber lê-lo.
 
 \subsection{Rotas}
 Uma rota Express é \textbf{método + caminho + função}. \cod{:dupla} e \cod{:id} são partes
@@ -306,16 +306,17 @@ Minha resposta: \linhas{2}
 Depois de responder, confira na p.~\pageref{apx:respostas}.
 \end{previsao}
 
-\subsection{CORS e o túnel}
+\subsection{CORS e o endereço público}
 \begin{itemize}
   \item \textbf{CORS.} O navegador só entrega a uma página respostas de \emph{outro} endereço se esse
         endereço autorizar. Por isso, quem usa o \textbf{Snack Web} vê no terminal uma linha
         \cod{OPTIONS} antes de cada \cod{POST}, \cod{PATCH} e \cod{DELETE}: é o navegador perguntando se
         pode. O Expo Go não é navegador e não pergunta. \cod{app.use(cors())} autoriza todos.
-  \item \textbf{Túnel.} \cod{localhost} no celular é o próprio celular. O professor usa
-        \cod{cloudflared tunnel --url http://localhost:3000}, que cria um endereço \cod{https}
-        público apontando para o notebook. O endereço muda cada vez que o túnel é aberto ---
-        é por isso que ele fica em \textbf{uma} linha do seu \cod{api.js}.
+  \item \textbf{Endereço público.} \cod{localhost} no celular é o próprio celular. Por isso o
+        servidor roda num \textbf{codespace} do GitHub, uma máquina na nuvem: o GitHub
+        encaminha a porta 3000 para um endereço \cod{https} público, como
+        \cod{https://nome-aleatorio-abc123-3000.app.github.dev}. Se o servidor mudar de
+        lugar, o endereço muda; é por isso que ele fica em \textbf{uma} linha do seu \cod{api.js}.
 \end{itemize}
 
 % ================= 4 =================
@@ -328,7 +329,7 @@ nome do que querem fazer.
 No Snack, crie o arquivo \cod{api.js} pelo ícone de \textbf{novo arquivo}, na barra lateral.
 
 \begin{codigo}
-const SERVIDOR = 'https://COLE-O-ENDERECO.trycloudflare.com';  // o professor passa
+const SERVIDOR = 'https://COLE-O-ENDERECO-3000.app.github.dev';  // o professor passa
 const DUPLA = 'dupla-00';                                       // a sua dupla
 
 const CONTATOS = `${SERVIDOR}/duplas/${DUPLA}/contatos`;
@@ -346,7 +347,7 @@ async function requisitar(url, metodo = 'GET', corpo) {
   if (resposta.status === 204) {
     return null;                                  // 204: deu certo, sem corpo
   }
-  // se o corpo não for JSON (ex.: página de erro do túnel), segue com {}
+  // se o corpo não for JSON (ex.: página de erro do GitHub ou de um túnel), segue com {}
   const json = await resposta.json().catch(() => ({}));
 
   if (!resposta.ok) {                             // 400, 404, 409, 500...
@@ -587,8 +588,9 @@ no celular e no Snack Web.
 \toprule
 \textbf{Sintoma} & \textbf{Causa provável e o que fazer} \\
 \midrule
-\cod{Network request failed} & endereço do túnel errado ou com \cod{http://}; confira \cod{SERVIDOR} \\
-\cod{HTTP 530} ou \cod{502} & o túnel ou o servidor caiu: avise o professor \\
+\cod{Network request failed} & endereço do servidor errado, com \cod{http://} ou com \cod{/} no final; confira \cod{SERVIDOR} \\
+\cod{HTTP 502} & o servidor ou o codespace caiu: avise o professor \\
+Resposta em HTML (página de login do GitHub) ou \cod{HTTP 401} & a porta do codespace ficou privada: avise o professor \\
 \cod{400} dizendo que falta o nome, e você mandou & faltou \cod{Content-Type: application/json}: o servidor não leu o corpo \\
 \cod{404 rota inexistente} & caminho digitado errado (\cod{/contato} em vez de \cod{/contatos}) \\
 Falha só no Snack Web, com aviso de CORS & servidor sem \cod{cors()}; no celular funciona \\
@@ -669,7 +671,7 @@ Sem rede, a última lista aparece com o aviso e o horário & 30\% \\
   \item React Native Docs --- Handling Text Input, TextInput --- \url{https://reactnative.dev/docs/getting-started}
   \item React Navigation Docs --- Navigation lifecycle, \cod{useFocusEffect}, Header buttons --- \url{https://reactnavigation.org/docs/getting-started}
   \item \cod{@react-native-async-storage/async-storage} --- \url{https://docs.expo.dev/versions/latest/sdk/async-storage/}
-  \item Cloudflare --- Quick Tunnels --- \url{https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/}
+  \item GitHub Docs --- Forwarding ports in your codespace --- \url{https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace}
 \end{itemize}
 }
 
@@ -692,7 +694,7 @@ Quando o Snack mostrar \textbf{Add dependency}, aceite. Em A.2, troque \cod{SERV
 
 \clearpage
 \subsection*{A.4 --- O servidor (\texttt{servidor.js}), para ler}
-Roda no notebook do professor; não é para colar no Snack.
+Roda no codespace do professor; não é para colar no Snack.
 \lstinputlisting{../codigo/servidor/servidor.js}
 
 \clearpage
