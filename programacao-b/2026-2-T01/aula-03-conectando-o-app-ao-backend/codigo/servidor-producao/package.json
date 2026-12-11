@@ -1,0 +1,20 @@
+{
+  "name": "agenda-servidor-producao",
+  "version": "1.0.0",
+  "description": "API REST da agenda de contatos, versão de produção (Postgres) --- COMP0511 Programação B (DCOMP/UFS)",
+  "type": "module",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "pg": "^8.23.1"
+  },
+  "private": true
+}

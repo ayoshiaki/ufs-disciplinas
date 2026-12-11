@@ -1,0 +1,547 @@
+% Tutorial final --- A agenda em produção
+% Compilar: xelatex producao.tex (duas vezes, por causa das referências cruzadas)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2cm,top=2.6cm,headheight=22pt,bottom=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[default]{sourcesanspro}
+\setmonofont{Inconsolatazi4}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Regular,ItalicFeatures={FakeSlant=0.15},Scale=0.95,RawFeature={+zero}]
+\usepackage{polyglossia}
+\setdefaultlanguage{portuguese}
+
+\usepackage{xcolor}
+\definecolor{UFSBlue}{RGB}{3,78,162}
+\definecolor{UFSYellow}{RGB}{253,185,19}
+\definecolor{UFSRed}{RGB}{237,28,36}
+\definecolor{UFSGray}{RGB}{100,100,100}
+\definecolor{Fundo}{RGB}{244,246,250}
+\definecolor{Comentario}{RGB}{110,120,135}
+\definecolor{Cadeia}{RGB}{0,120,80}
+
+\usepackage{graphicx}
+\graphicspath{{\detokenize{/Users/yoshiaki/work/ufs-disciplinas/theme/}}}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{amssymb}
+\usepackage{pgffor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% ---------- títulos ----------
+\titleformat{\section}{\needspace{5\baselineskip}\Large\bfseries\color{UFSBlue}}{\thesection}{0.6em}{}[{\color{UFSYellow}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{UFSBlue}}{}{0em}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% ---------- cabeçalho e rodapé ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{UFSGray}COMP0511 --- Programação B}
+\fancyhead[R]{\small\color{UFSGray}A agenda em produção --- tutorial final}
+\fancyfoot[C]{\small\color{UFSGray}\thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{UFSLightRule}\leaders\hrule height \headrulewidth\hfill}}
+\definecolor{UFSLightRule}{RGB}{200,205,215}
+
+% ---------- código ----------
+\lstdefinelanguage{JSX}{
+  keywords={import,from,export,default,function,return,const,let,var,if,else,true,false,null,undefined,new,typeof,async,await,try,catch,finally,throw},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  string=[b]',
+  morestring=[b]",
+  morestring=[b]`,
+}
+\lstset{
+  language=JSX,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{UFSBlue}\bfseries,
+  commentstyle=\color{Comentario}\itshape,
+  stringstyle=\color{Cadeia},
+  backgroundcolor=\color{Fundo},
+  frame=leftline,
+  framerule=2.5pt,
+  rulecolor=\color{UFSBlue},
+  xleftmargin=8pt,
+  framexleftmargin=6pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  breaklines=true,
+  tabsize=2,
+}
+% blocos curtos não se partem entre páginas
+\newtcblisting{codigo}{listing only, listing engine=listings, enhanced, unbreakable,
+  colback=Fundo, colframe=UFSBlue, boxrule=0pt, leftrule=2.5pt, arc=0pt,
+  left=6pt, right=4pt, top=2pt, bottom=2pt, before skip=6pt, after skip=6pt,
+  listing options={backgroundcolor={}, frame=none, xleftmargin=0pt, framexleftmargin=0pt, aboveskip=0pt, belowskip=0pt}}
+\newcommand{\cod}[1]{\texttt{#1}}
+
+% ---------- caixas ----------
+\newtcolorbox{previsao}[1][]{enhanced, unbreakable, colback=UFSYellow!10, colframe=UFSYellow!85!black,
+  boxrule=0.8pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title={\bfseries Antes de rodar, escreva a sua resposta}, coltitle=black, #1}
+\newtcolorbox{aviso}[1][]{enhanced, breakable, colback=UFSBlue!5, colframe=UFSBlue,
+  boxrule=0pt, leftrule=3pt, arc=0pt, left=8pt, right=8pt, top=5pt, bottom=5pt, #1}
+\newtcolorbox{tarefa}[1]{enhanced, unbreakable, colback=white, colframe=UFSBlue,
+  boxrule=1pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title={\bfseries #1}, colbacktitle=UFSBlue, coltitle=white}
+
+% espaço pautado para a resposta escrita à mão
+\newcommand{\linhas}[1]{%
+  \par\vspace{2pt}%
+  \foreach \i in {1,...,#1}{\noindent\textcolor{UFSGray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{11pt}}%
+}
+
+\newcommand{\caixa}{\(\square\)}
+
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
+
+% blocos de texto puro (HTTP cru, terminal): sem realce de JavaScript
+\newtcblisting{texto}{listing only, listing engine=listings, enhanced, unbreakable,
+  colback=Fundo, colframe=UFSBlue, boxrule=0pt, leftrule=2.5pt, arc=0pt,
+  left=6pt, right=4pt, top=2pt, bottom=2pt, before skip=6pt, after skip=6pt,
+  listing options={language={}, backgroundcolor={}, frame=none, xleftmargin=0pt, framexleftmargin=0pt, aboveskip=0pt, belowskip=0pt}}
+
+\newtcolorbox{segredo}[1][]{enhanced, breakable, colback=UFSRed!5, colframe=UFSRed,
+  boxrule=0pt, leftrule=3pt, arc=0pt, left=8pt, right=8pt, top=5pt, bottom=5pt, #1}
+
+\begin{document}
+
+% ================= capa compacta =================
+\begin{minipage}[c]{0.24\textwidth}
+  \includegraphics[width=\linewidth]{ufs_principal_positiva.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.72\textwidth}
+  \raggedleft
+  {\small\color{UFSGray}Departamento de Computação --- DCOMP/UFS\\COMP0511 --- Programação B}\\[6pt]
+  {\LARGE\bfseries\color{UFSBlue} A agenda em produção}\\[4pt]
+  {\large Tutorial final: um servidor que não desliga e um app instalável}\\[4pt]
+  {\small Prof. Dr. André Yoshiaki Kashiwabara --- \href{mailto:andreyoshiaki@dcomp.ufs.br}{andreyoshiaki@dcomp.ufs.br}}
+\end{minipage}
+
+\vspace{6pt}
+{\color{UFSYellow}\rule{\linewidth}{2pt}}
+
+Na aula, a agenda só funciona enquanto o seu codespace está ligado e só abre dentro do
+Snack ou do Expo Go. Este tutorial leva a mesma agenda (o checkpoint 3) para
+\textbf{produção}: o servidor passa a rodar numa hospedagem com endereço fixo, os
+contatos ficam num banco de dados de verdade e o app vira um \textbf{APK} que qualquer
+celular Android instala. Tudo em planos gratuitos, feito a partir do seu codespace.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+& \textbf{Na aula} & \textbf{Em produção} \\
+\midrule
+Servidor & no seu codespace; desliga após 30 min parado & no \textbf{Render}, com endereço fixo \cod{https://agenda-SEU-NOME.onrender.com} \\
+Dados & \cod{dados.json}, no disco do codespace & banco \textbf{Postgres} no \textbf{Neon} \\
+App & dentro do Snack ou do Expo Go & \textbf{APK} gerado pelo \textbf{EAS Build} do Expo \\
+Endereço no app & uma linha fixa no \cod{api.js} & variável \cod{EXPO\_PUBLIC\_API\_URL}, definida no build \\
+Proteções & nenhuma & HTTPS, validação, limite de requisições, segredo fora do código \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=8mm and 12mm,
+    cx/.style={draw=UFSBlue, thick, rounded corners=3pt, align=center, fill=UFSBlue!5,
+      minimum height=12mm, font=\small, text width=33mm},
+    seta/.style={-{Stealth[length=2.5mm]}, thick, UFSBlue},
+  ]
+  \node[cx] (cel) {\textbf{celular Android}\\APK da agenda};
+  \node[cx, right=of cel] (srv) {\textbf{Render}\\Express\\{\footnotesize\cod{servidor-producao}}};
+  \node[cx, right=of srv] (db) {\textbf{Neon}\\Postgres\\{\footnotesize tabelas \cod{duplas} e \cod{contatos}}};
+  \draw[seta] (cel) -- node[above, font=\footnotesize]{HTTPS} (srv);
+  \draw[seta] (srv) -- node[above, font=\footnotesize]{SQL} (db);
+\end{tikzpicture}
+\end{center}
+
+\subsection{As contas (todas gratuitas)}
+\begin{itemize}
+  \item \textbf{GitHub}: a que você já usa no Codespaces.
+  \item \textbf{Neon} (\url{https://neon.com}) e \textbf{Render} (\url{https://render.com}): entre com o GitHub.
+  \item \textbf{Expo} (\url{https://expo.dev/signup}): usuário e senha; o EAS Build usa esta conta.
+\end{itemize}
+
+\begin{aviso}
+\textbf{Os limites dos planos gratuitos} (conferidos em dezembro de 2026; confira de novo nas páginas
+de preços, porque mudam):
+\begin{itemize}
+  \item \textbf{Neon}: 1 GB por projeto e 100 horas de computação por mês; o banco
+        \emph{desliga sozinho} depois de 5 minutos sem uso e religa na próxima consulta. Não expira.
+  \item \textbf{Render}: o serviço \emph{dorme} depois de 15 minutos sem requisições; a primeira
+        requisição depois disso leva cerca de 1 minuto. O disco é apagado a cada reinício
+        --- por isso o \cod{dados.json} não serve aqui. O Postgres gratuito do próprio Render
+        expira em 30 dias, por isso o banco fica no Neon.
+  \item \textbf{EAS Build}: uma cota mensal de builds em fila de baixa prioridade (cerca de 30
+        builds Android por mês); o build pode esperar na fila de minutos a mais de uma hora.
+\end{itemize}
+\end{aviso}
+
+% ================= 1 =================
+\section{O banco de dados no Neon}
+
+\begin{enumerate}
+  \item Em \url{https://console.neon.tech}, clique em \textbf{New Project}.
+  \item Nome: \cod{agenda}. Versão do Postgres: a padrão. Região:
+        \textbf{AWS US East 1 (N.~Virginia)} --- a mesma região que você vai escolher no Render,
+        para o servidor e o banco ficarem perto um do outro.
+  \item Na página do projeto, clique em \textbf{Connect} e copie a \emph{connection string}.
+        Ela tem esta forma:
+\begin{texto}
+postgresql://neondb_owner:SENHA@ep-nome-123456.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+\end{texto}
+\end{enumerate}
+
+\begin{segredo}
+\textbf{Essa string é um segredo}: ela contém a senha do banco. Quem a tiver lê e apaga todos os
+contatos. Ela vai \emph{só} numa variável de ambiente do servidor --- nunca no código, nunca num
+commit, nunca no app. Se ela vazar, use \textbf{Reset password} no Neon e troque-a no Render.
+\end{segredo}
+
+Você não precisa criar tabelas: o servidor de produção cria as duas na primeira vez que sobe.
+
+% ================= 2 =================
+\section{O servidor de produção}
+
+O arquivo \cod{codigo/servidor-producao/servidor.js} tem as \textbf{mesmas rotas e as mesmas
+respostas} do servidor da aula --- por isso o app não muda. O que muda está nos detalhes:
+
+\subsection{Os dados vão para o Postgres}
+\begin{codigo}
+const banco = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+banco.on('error', (e) => console.error('conexão com o banco perdida:', e.message));
+\end{codigo}
+Um \emph{pool} guarda algumas conexões abertas e as reaproveita entre requisições. O
+\cod{banco.on('error')} não é enfeite: o Neon fecha as conexões quando desliga o banco por
+inatividade, e sem esse tratador o erro derrubaria o servidor inteiro.
+
+As tabelas são criadas na partida. O próprio banco recusa e-mail repetido na mesma dupla:
+\begin{codigo}
+CREATE TABLE IF NOT EXISTS contatos (
+  id UUID PRIMARY KEY, dupla TEXT NOT NULL REFERENCES duplas(nome),
+  nome TEXT NOT NULL, email TEXT NOT NULL, cidade TEXT NOT NULL DEFAULT '',
+  favorito BOOLEAN NOT NULL DEFAULT FALSE, criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (dupla, email)
+);
+\end{codigo}
+
+\subsection{Parâmetros, nunca texto colado no SQL}
+\begin{codigo}
+await banco.query('SELECT * FROM contatos WHERE dupla = $1 AND id = $2', [dupla, id]);
+\end{codigo}
+Os valores vão separados da consulta (\cod{\$1}, \cod{\$2}). Montar o SQL concatenando o que
+chegou na requisição abre a porta para \emph{injeção de SQL}: alguém manda um ``nome'' que é,
+na verdade, um comando.
+
+\subsection{O 409 vem do banco}
+Quando o \cod{INSERT} ou o \cod{UPDATE} viola o \cod{UNIQUE}, o Postgres responde com o código
+\cod{23505}, e o servidor o traduz para o mesmo \cod{409} de sempre:
+\begin{codigo}
+} catch (e) {
+  if (e.code === '23505') return res.status(409).json(REPETIDO);
+  throw e;                       // qualquer outro erro vira 500
+}
+\end{codigo}
+
+\subsection{Proteções da hospedagem}
+\begin{codigo}
+const PORTA = Number(process.env.PORT || 3000);   // a hospedagem escolhe a porta
+app.set('trust proxy', 1);                         // o IP real vem do proxy do Render
+app.use(rateLimit({ windowMs: 60 * 1000, limit: 120 }));   // 120 req/min por IP
+\end{codigo}
+Acima de 120 requisições por minuto vindas do mesmo IP, a resposta é \cod{429}. A rota
+\cod{GET /saude} consulta o banco e serve para o Render saber se o servidor está de pé.
+
+\subsection{Teste no seu codespace, já com o Neon}
+Abra o codespace da aula (página da aula $\rightarrow$ \textbf{Abrir no Codespaces}). O terminal
+começa na pasta \cod{servidor}; o servidor de produção está ao lado:
+\begin{texto}
+cd ../servidor-producao
+npm install
+read -s DATABASE_URL     # cole a string do Neon e tecle Enter (não aparece na tela)
+export DATABASE_URL
+npm start                # "Agenda (produção) ouvindo na porta 3000"
+\end{texto}
+O \cod{read -s} evita que a senha fique no histórico do terminal. Em outro terminal:
+\begin{texto}
+curl http://localhost:3000/duplas/dupla-07/contatos
+\end{texto}
+Voltam os quatro contatos iniciais. No Neon, abra \textbf{Tables}: as tabelas \cod{duplas} e
+\cod{contatos} já estão lá, com as linhas que o servidor acabou de criar.
+
+\begin{previsao}
+Crie um contato com \cod{curl -X POST}, pare o servidor (\cod{Ctrl+C}) e suba de novo. Agora
+imagine que você apaga o codespace. Em cada caso, o contato continua lá? Por quê?
+
+Minha resposta: \linhas{2}
+\end{previsao}
+
+% ================= 3 =================
+\section{Publicando o servidor no Render}
+
+O Render baixa o código direto do repositório público da disciplina e roda o
+\cod{servidor-producao}. Você não precisa de um repositório seu.
+
+\begin{enumerate}
+  \item Em \url{https://dashboard.render.com}, clique em \textbf{New} $\rightarrow$ \textbf{Web Service}.
+  \item Escolha \textbf{Public Git Repository} e cole \cod{https://github.com/ayoshiaki/ufs-disciplinas}.
+  \item Preencha:
+\end{enumerate}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Campo} & \textbf{Valor} \\
+\midrule
+Name & \cod{agenda-SEU-NOME} (vira o endereço: \cod{agenda-SEU-NOME.onrender.com}) \\
+Region & \textbf{Virginia (US East)} --- a mesma do Neon \\
+Branch & \cod{main} \\
+Root Directory & \url{programacao-b/2026-2-T01/aula-03-conectando-o-app-ao-backend/codigo/servidor-producao} \\
+Language & \textbf{Node} \\
+Build Command & \cod{npm ci} \\
+Start Command & \cod{npm start} \\
+Instance Type & \textbf{Free} \\
+Environment Variables & \cod{DATABASE\_URL} = a string do Neon \\
+Health Check Path & \cod{/saude} (em \textbf{Advanced}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{enumerate}[resume]
+  \item Clique em \textbf{Deploy Web Service} e acompanhe os \textbf{Logs}. Primeiro o
+        \cod{npm ci}, depois \cod{Agenda (produção) ouvindo na porta 10000} (o Render escolhe
+        a porta) e, por fim, \emph{Your service is live}.
+  \item Abra no navegador do celular:
+        \cod{https://agenda-SEU-NOME.onrender.com/duplas/dupla-07/contatos}.
+\end{enumerate}
+
+\begin{aviso}
+\textbf{O serviço dorme.} Depois de 15 minutos sem requisições, a próxima leva cerca de um
+minuto: o app fica em ``Buscando contatos\ldots'' e depois funciona normalmente. Os logs do
+Render mostram cada requisição, como o terminal da aula.
+
+\textbf{Quer mudar o servidor?} Faça um \emph{fork} do repositório no GitHub, altere o seu fork e
+aponte o Render para ele.
+\end{aviso}
+
+\begin{tarefa}{Conferência --- servidor no ar}
+\begin{itemize}[label=\caixa]
+  \item \cod{https://agenda-SEU-NOME.onrender.com/saude} responde \cod{\{"ok":true\}};
+  \item a lista da sua dupla aparece no navegador do celular, fora do Wi-Fi da sala também;
+  \item depois de reiniciar o serviço pelo painel do Render, os contatos continuam lá.
+\end{itemize}
+\end{tarefa}
+
+% ================= 4 =================
+\section{O app fora do Snack}
+
+O APK é montado a partir de um projeto Expo de verdade, não do Snack. Ainda no codespace:
+\begin{texto}
+cd ~
+npx create-expo-app@latest agenda --template blank@sdk-58
+cd agenda
+npx expo install @react-navigation/native @react-navigation/native-stack react-native-screens react-native-safe-area-context
+A=/workspaces/ufs-disciplinas/programacao-b/2026-2-T01/aula-03-conectando-o-app-ao-backend/codigo
+cp $A/agenda/checkpoint-3/App.js App.js
+cp $A/app-producao/api.js api.js
+cp $A/app-producao/eas.json eas.json
+\end{texto}
+
+\begin{aviso}
+\textbf{Por que SDK 58, se no Snack usamos o 54?} O SDK 54 era só por causa de um bug do
+\emph{Snack}. O APK leva o próprio React Native dentro dele e não depende do Snack nem do Expo
+Go. O código das aulas foi testado no SDK 58 e funciona sem mudança.
+\end{aviso}
+
+\subsection{O endereço do servidor vira variável}
+A única linha diferente no \cod{api.js} de produção é a do servidor:
+\begin{codigo}
+const SERVIDOR = process.env.EXPO_PUBLIC_API_URL;   // vem do eas.json no build
+const DUPLA = 'dupla-00';                            // troque pela sua dupla
+\end{codigo}
+Variáveis cujo nome começa com \cod{EXPO\_PUBLIC\_} são \textbf{substituídas pelo valor na hora do
+build}: o APK sai com o endereço escrito dentro dele. O valor fica no \cod{eas.json}, um por perfil
+de build:
+\begin{codigo}
+"preview": {
+  "distribution": "internal",
+  "android": { "buildType": "apk" },
+  "env": { "EXPO_PUBLIC_API_URL": "https://agenda-SEU-NOME.onrender.com" }
+}
+\end{codigo}
+Troque \cod{agenda-SEU-NOME} pelo seu endereço do Render (nos dois perfis, \cod{preview} e
+\cod{production}), \textbf{sem barra no final}, e a \cod{DUPLA} no \cod{api.js}.
+
+\begin{segredo}
+\textbf{O que está no app é público.} Qualquer pessoa extrai do APK o valor de uma variável
+\cod{EXPO\_PUBLIC\_}. O endereço do servidor pode ir; a \cod{DATABASE\_URL}, nunca.
+\end{segredo}
+
+\subsection{Identidade do app}
+No \cod{app.json}, dê um nome e um identificador único no mundo (só letras minúsculas, dígitos e
+pontos; cada parte começa com letra):
+\begin{codigo}
+"name": "Agenda",
+"slug": "agenda-seu-nome",
+"android": { "package": "br.ufs.dcomp.agenda.seunome" }
+\end{codigo}
+Acrescente o \cod{"package"} dentro do bloco \cod{"android"} que já existe, sem apagar o resto.
+
+% ================= 5 =================
+\section{O APK com o EAS Build}
+
+\begin{texto}
+npx eas-cli@latest login            # usuário e senha da conta Expo
+npx eas-cli@latest init             # cria o projeto na sua conta (responda Y)
+npx eas-cli@latest build --platform android --profile preview
+\end{texto}
+
+\begin{itemize}
+  \item O \cod{init} grava o \cod{projectId} no \cod{app.json}.
+  \item Na primeira vez, o \cod{build} pergunta se pode gerar a chave de assinatura do Android
+        (\emph{Generate a new Android Keystore?}): responda \textbf{Y}. O Expo guarda a chave;
+        sem ela você não consegue publicar atualizações do mesmo app.
+  \item O código sobe para os servidores do Expo e o build entra na fila. Não precisa deixar o
+        terminal aberto: o andamento fica em \url{https://expo.dev}, na aba \textbf{Builds} do projeto.
+  \item No fim aparece um link e um QR code para baixar o \cod{.apk}.
+\end{itemize}
+
+\subsection{Instalando no celular}
+\begin{enumerate}
+  \item No Android, abra o link (ou leia o QR code) e baixe o \cod{.apk}.
+  \item Ao abrir o arquivo, o Android pede para permitir \textbf{instalar apps desconhecidos} vindos
+        do navegador: permita só para essa instalação.
+  \item Abra a \textbf{Agenda}: ela lista os contatos da sua dupla, vindos do Render.
+\end{enumerate}
+
+\begin{aviso}
+\textbf{iPhone.} O APK é só para Android. Um app de iPhone fora do Expo Go exige o
+\emph{Apple Developer Program}, que é pago (US\$ 99 por ano), e fica fora deste tutorial.
+\end{aviso}
+
+\begin{tarefa}{Conferência --- app instalado}
+\begin{itemize}[label=\caixa]
+  \item o app abre sem Snack e sem Expo Go;
+  \item criar, favoritar e remover funcionam, e cada requisição aparece nos logs do Render;
+  \item o que você cria no celular aparece no navegador, em \cod{.../duplas/SUA-DUPLA/contatos}.
+\end{itemize}
+\end{tarefa}
+
+% ================= 6 =================
+\section{Depois do primeiro APK}
+
+\begin{itemize}
+  \item \textbf{Mudou o código ou o endereço?} Gere outro build com o mesmo comando. O endereço do
+        servidor está \emph{dentro} do APK: trocar o \cod{eas.json} sem novo build não muda nada.
+  \item \textbf{Atualizar sem novo APK.} Mudanças só em JavaScript podem chegar aos celulares pelo
+        \emph{EAS Update} (\cod{npx eas-cli update}), sem reinstalar. É o próximo passo natural.
+  \item \textbf{Play Store.} O perfil \cod{production} gera um \cod{.aab}, o formato da loja. Publicar
+        exige uma conta de desenvolvedor no Google Play (taxa única de US\$ 25), e contas pessoais
+        novas passam por um período de teste fechado com testadores antes de publicar. O envio pode
+        ser feito com \cod{npx eas-cli submit}. Confira as regras atuais do Google antes.
+\end{itemize}
+
+% ================= 7 =================
+\section{Segurança: o que fizemos e o que falta}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.3\linewidth} X@{}}
+\toprule
+\textbf{Feito} & \textbf{Por quê} \\
+\midrule
+HTTPS & o Render entrega o certificado; ninguém no Wi-Fi lê o tráfego \\
+Segredo fora do código & a \cod{DATABASE\_URL} só existe no Render \\
+SQL com parâmetros & sem injeção de SQL \\
+Validação no servidor & o servidor nunca confia no que chega \\
+Corpo de no máximo 10 kB & ninguém sobe um ``contato'' de 1 GB \\
+120 requisições/min por IP & um robô sozinho não derruba a API \\
+Erro 500 sem detalhes & o detalhe fica no log, não na resposta \\
+CORS configurável & a variável \cod{ORIGENS} limita quais \emph{páginas web} chamam a API; o app
+nativo não usa CORS \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{O que falta: login.} Hoje, quem souber o endereço e o nome de uma dupla lê e altera a lista
+dela. Num app de verdade, cada pessoa entra com uma conta e o servidor só devolve os contatos
+\emph{dela}: o app manda um \emph{token} em cada requisição e o servidor confere quem é antes de
+consultar o banco. Dá para fazer à mão (senha com \emph{hash} e token JWT) ou com um serviço
+pronto, como Firebase Authentication, Supabase Auth ou Clerk.
+
+% ================= 8 =================
+\section{Quando algo não funciona}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth} X@{}}
+\toprule
+\textbf{Sintoma} & \textbf{Causa provável e o que fazer} \\
+\midrule
+Log do Render: \emph{Falta a variável DATABASE\_URL} & a variável não foi criada: \textbf{Environment}
+$\rightarrow$ adicione e faça novo deploy \\
+Log: \emph{Não consegui falar com o banco} & string errada (copie de novo do Neon, sem aspas) ou
+projeto apagado \\
+Primeira requisição leva \textasciitilde 1 minuto & o serviço estava dormindo: normal no plano
+gratuito \\
+\cod{429 muitas requisições} & passou de 120 por minuto: espere um minuto \\
+App: \cod{HTTP 404} e, no log, \cod{GET /undefined/duplas/...} ou nada & a
+\cod{EXPO\_PUBLIC\_API\_URL} não chegou ao build: confira o \cod{env} do perfil usado e gere de novo \\
+App: \emph{Network request failed} & endereço errado no \cod{eas.json} (\cod{http://}, barra no
+final, nome trocado) ou servidor fora do ar; corrija e gere de novo \\
+\cod{eas build} pede o \cod{android.package} & falta o \cod{"package"} no \cod{app.json} \\
+Build parado em \emph{in queue} & fila gratuita: espere; acompanhe em \url{https://expo.dev} \\
+Android não deixa instalar & permita \emph{instalar apps desconhecidos} para o navegador \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Checklist final}
+\begin{itemize}[label=\caixa]
+  \item Banco no Neon criado; a string está só no Render (e em nenhum commit).
+  \item \cod{https://agenda-SEU-NOME.onrender.com/saude} responde \cod{\{"ok":true\}}.
+  \item \cod{eas.json} com o seu endereço, sem barra no final; \cod{DUPLA} trocada no \cod{api.js}.
+  \item \cod{app.json} com \cod{name}, \cod{slug} e \cod{android.package} seus.
+  \item APK instalado; criar, favoritar e remover funcionam pelo 4G, longe da sala.
+\end{itemize}
+
+\subsection*{Resposta da previsão}
+Nos dois casos o contato continua: ele está no Neon, não no disco de quem roda o servidor.
+Reiniciar o servidor, apagar o codespace ou o Render reiniciar o serviço não toca no banco. Era
+exatamente o que o \cod{dados.json} não conseguia garantir.
+
+\subsection*{Referências}
+\begin{itemize}
+  \item Render --- Deploy for Free --- \url{https://render.com/docs/free}
+  \item Neon --- Plans --- \url{https://neon.com/docs/introduction/plans}
+  \item node-postgres --- Pooling --- \url{https://node-postgres.com/apis/pool}
+  \item Expo --- Environment variables in Expo --- \url{https://docs.expo.dev/guides/environment-variables/}
+  \item Expo --- Build APKs for Android emulators and devices --- \url{https://docs.expo.dev/build-reference/apk/}
+  \item Expo --- EAS pricing --- \url{https://expo.dev/pricing}
+  \item OWASP --- SQL Injection Prevention Cheat Sheet --- \url{https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html}
+\end{itemize}
+
+\end{document}

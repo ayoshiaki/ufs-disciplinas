@@ -35,6 +35,8 @@ de navegação e de área segura: aceite.
 | `agenda/checkpoint-1/` | Gabarito da Tarefa 1 | `api.js` com `requisitar` e `listarContatos`; a Lista lê do nosso servidor |
 | `agenda/checkpoint-2/` | Gabarito da Tarefa 2 | tela Novo, `criarContato` (POST), erros do servidor por campo, `useFocusEffect` |
 | `agenda/checkpoint-3/` | Gabarito final | favorito com `alterarContato` (PATCH), remover com `removerContato` (DELETE) |
+| `servidor-producao/` | Tutorial final (`../tutorial/producao.pdf`) | mesmas rotas com Postgres (`DATABASE_URL`), limite de requisições, `/saude` |
+| `app-producao/` | Tutorial final | `api.js` com `EXPO_PUBLIC_API_URL` e `eas.json` com o perfil que gera APK |
 
 ## Como foi testado
 

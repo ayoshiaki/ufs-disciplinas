@@ -69,3 +69,15 @@ turma: 2026-2-T01
     </tbody>
   </table>
 </div>
+
+<div class="table-card">
+  <div class="table-card-header">🚀 Tutorial final: a agenda em produção</div>
+  <table>
+    <tbody>
+      <tr>
+        <td><strong>Servidor no Render com banco Postgres no Neon, endereço do servidor em variável de ambiente e o app como APK pelo EAS Build — tudo em planos gratuitos, a partir do codespace</strong></td>
+        <td class="td-right"><a class="badge-pdf" href="tutorial/producao.pdf">📄 PDF</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
