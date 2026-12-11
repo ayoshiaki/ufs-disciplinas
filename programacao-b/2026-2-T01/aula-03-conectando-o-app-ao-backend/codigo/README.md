@@ -38,10 +38,18 @@ de navegação e de área segura: aceite.
 
 ## Como foi testado
 
-**Expo SDK 58.** O Expo Go novo só abre projetos SDK 58, então no Snack escolha
-o SDK 58 no seletor de versão. O código não precisou de mudança: nenhuma API
-removida no React Native 0.87/0.88 é usada, o React Navigation continua na 7 e
-o `react-native-safe-area-context` foi para a 5.11 sem mudança de API.
+**No Snack, use o SDK 54.** No SDK 58, o Snack não consegue montar o
+`react-native-screens`, do qual o React Navigation depende: o `package.json`
+mostra *Failed to resolve dependency* com vários `Unknown prop type ...
+"undefined"` do `@react-native/codegen`, em qualquer versão do pacote (bug do
+Snack: https://github.com/expo/snack/issues/734). No SDK 54 funciona. Atenção:
+o Expo Go novo das lojas só abre projetos SDK 58; se o celular não abrir o QR
+code, use o botão **Web** do Snack.
+
+**Expo SDK 58 fora do Snack.** O código não precisa de mudança para o SDK 58:
+nenhuma API removida no React Native 0.87/0.88 é usada, o React Navigation
+continua na 7 e o `react-native-safe-area-context` foi para a 5.11 sem mudança
+de API.
 
 Em 2026-12-11, num projeto `blank@sdk-58` (expo 58.1.2, React 19.3, React
 Native 0.88.2, `@react-navigation/native` 7.5, `native-stack` 7.21,
@@ -57,8 +65,9 @@ Native 0.88.2, `@react-navigation/native` 7.5, `native-stack` 7.21,
   contato com este e-mail"; no `checkpoint-3`, `PATCH` 200 com "★ Favorito" e
   `DELETE` 204 em dois toques, de volta à Lista sem a Grace.
 
-Não foi testado no SDK 58: o Expo Go num celular de verdade e o Snack em si.
-Confira os dois no ensaio.
+Não foi testado no SDK 58: o Expo Go num celular de verdade. Em 2026-12-11, o
+`checkpoint-1` rodou no Snack Web (SDK 54) contra o servidor num codespace com a
+porta 3000 pública; com a porta privada, o app mostrava *Failed to fetch*.
 
 Em 2026-09-27, com Expo SDK 57 / React Native 0.86, cada `App.js` foi
 empacotado com `expo export --platform web` e aberto em uma janela de 390×800,

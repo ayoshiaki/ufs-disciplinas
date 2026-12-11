@@ -158,6 +158,10 @@ ler dados de \cod{randomuser.me} e passa a ler \textbf{e escrever} em um servido
 \begin{enumerate}
   \item Abra o Snack do seu checkpoint 4. Se não o tiver, use o programa
         \textbf{A.1 --- ponto de partida} do apêndice.
+        \textbf{No seletor de versão do Snack, escolha o SDK 54.} No SDK 58, um bug do
+        Snack (\href{https://github.com/expo/snack/issues/734}{expo/snack\#734}) impede que
+        ele monte o \cod{react-native-screens}, do qual a navegação depende, e o
+        \cod{package.json} mostra \emph{Failed to resolve dependency}.
   \item Suba o seu servidor no GitHub Codespaces (é preciso estar logado no GitHub):
   \begin{enumerate}[label=\alph*)]
     \item Abra o link \textbf{Abrir no Codespaces} da página da aula
@@ -165,9 +169,12 @@ ler dados de \cod{randomuser.me} e passa a ler \textbf{e escrever} em um servido
           \textbf{Create codespace}. Na primeira vez leva de um a três minutos.
     \item No terminal do codespace, rode \cod{npm start}. Deixe esse terminal aberto: cada
           requisição do seu app aparece ali em uma linha.
-    \item Na aba \textbf{Ports}, clique com o botão direito na porta \cod{3000} e escolha
-          \textbf{Port Visibility} $\rightarrow$ \textbf{Public}. Sem isso, o app recebe a
-          página de login do GitHub.
+    \item \textbf{Torne a porta pública.} Na aba \textbf{Ports}, clique com o botão direito
+          na porta \cod{3000} e escolha \textbf{Port Visibility} $\rightarrow$ \textbf{Public}.
+          A porta começa privada e volta a ser privada quando o codespace reinicia: confira
+          de novo sempre que religá-lo. Com a porta privada, o GitHub responde com a página
+          de login no lugar do servidor, e o app mostra \emph{Não foi possível carregar:
+          Failed to fetch} no Snack Web (ou \emph{Network request failed} no Expo Go).
     \item Copie o endereço da coluna \textbf{Forwarded Address}, algo como\\
           \cod{https://nome-aleatorio-abc123-3000.app.github.dev}.
   \end{enumerate}
@@ -606,7 +613,8 @@ no celular e no Snack Web.
 \midrule
 \cod{Network request failed} & endereço do servidor errado, com \cod{http://} ou com \cod{/} no final; confira \cod{SERVIDOR} \\
 \cod{HTTP 502} & o servidor parou ou o codespace desligou: religue-o e rode \cod{npm start} de novo \\
-Resposta em HTML (página de login do GitHub) ou \cod{HTTP 401} & a porta 3000 está privada: aba \textbf{Ports} $\rightarrow$ \textbf{Port Visibility} $\rightarrow$ \textbf{Public} \\
+\cod{Failed to fetch} no Snack Web, resposta em HTML (página de login do GitHub) ou \cod{HTTP 401} & a porta 3000 está privada: aba \textbf{Ports} $\rightarrow$ \textbf{Port Visibility} $\rightarrow$ \textbf{Public} \\
+\emph{Failed to resolve dependency} no \cod{package.json} do Snack & Snack no SDK 58 (bug do Snack): escolha o SDK 54 \\
 \cod{400} dizendo que falta o nome, e você mandou & faltou \cod{Content-Type: application/json}: o servidor não leu o corpo \\
 \cod{404 rota inexistente} & caminho digitado errado (\cod{/contato} em vez de \cod{/contatos}) \\
 Falha só no Snack Web, com aviso de CORS & servidor sem \cod{cors()}; no celular funciona \\

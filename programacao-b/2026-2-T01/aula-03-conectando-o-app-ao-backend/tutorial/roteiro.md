@@ -22,14 +22,22 @@ Ao final desta aula você será capaz de:
 
 1. Abra o Snack do seu checkpoint 4. Se não o tiver, use
    [`codigo/agenda/ponto-de-partida/App.js`](../codigo/agenda/ponto-de-partida/App.js).
+   **No seletor de versão do Snack, escolha o SDK 54.** No SDK 58, um bug do Snack
+   (<https://github.com/expo/snack/issues/734>) impede que ele monte o
+   `react-native-screens`, do qual a navegação depende, e o `package.json` mostra
+   *Failed to resolve dependency*.
 2. Suba o seu servidor no GitHub Codespaces (é preciso estar logado no GitHub):
    1. Abra o link **Abrir no Codespaces** da página da aula
       (<https://github.com/codespaces/new?repo=ayoshiaki/ufs-disciplinas&ref=main&devcontainer_path=.devcontainer/comp0511-aula03/devcontainer.json>) e clique em **Create codespace**. Na primeira vez leva de um a
       três minutos.
    2. No terminal do codespace, rode `npm start`. Deixe esse terminal aberto: cada
       requisição do seu app aparece ali em uma linha.
-   3. Na aba **Ports**, clique com o botão direito na porta `3000` e escolha
-      **Port Visibility → Public**. Sem isso, o app recebe a página de login do GitHub.
+   3. **Torne a porta pública.** Na aba **Ports**, clique com o botão direito na
+      porta `3000` e escolha **Port Visibility → Public**. A porta começa privada e
+      volta a ser privada quando o codespace reinicia: confira de novo sempre que
+      religá-lo. Com a porta privada, o GitHub responde com a página de login no
+      lugar do servidor, e o app mostra *Não foi possível carregar: Failed to fetch*
+      no Snack Web (ou *Network request failed* no Expo Go).
    4. Copie o endereço da coluna **Forwarded Address**, algo como
       `https://nome-aleatorio-abc123-3000.app.github.dev`.
 3. Anote o **endereço do seu servidor** e o **nome da sua dupla** (como `dupla-07`).
@@ -495,7 +503,8 @@ no celular e no Snack Web.
 |---|---|
 | `Network request failed` | endereço do servidor errado, com `http://` ou com `/` no final; confira `SERVIDOR` |
 | `HTTP 502` | o servidor parou ou o codespace desligou: religue-o e rode `npm start` de novo |
-| Resposta em HTML (página de login do GitHub) ou `HTTP 401` | a porta 3000 está privada: aba **Ports** → **Port Visibility** → **Public** |
+| `Failed to fetch` no Snack Web, resposta em HTML (página de login do GitHub) ou `HTTP 401` | a porta 3000 está privada: aba **Ports** → **Port Visibility** → **Public** |
+| *Failed to resolve dependency* no `package.json` do Snack | Snack no SDK 58 (bug do Snack): escolha o SDK 54 |
 | `400` dizendo que falta o nome, e você mandou | faltou `Content-Type: application/json`: o servidor não leu o corpo |
 | `404 rota inexistente` | caminho digitado errado (`/contato` em vez de `/contatos`) |
 | Falha só no Snack Web, com aviso de CORS | servidor sem `cors()`; no celular funciona |
