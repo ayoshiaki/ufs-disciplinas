@@ -1494,13 +1494,48 @@ async function remover() {
     \estudo{-2.7}{6}{UFSRed}{Publicar: Expo Router e EAS}
       {Expo Router: navegação por arquivos; EAS Build gera o instalador,
        EAS Update envia correções.}
-      {instalar a agenda no celular sem o Expo Go.}
+      {instalar a agenda no celular sem o Expo Go (tutorial final).}
   \end{tikzpicture}
   \vspace{0.6em}
 
   \raggedright\small\textbf{Como estudar:} um tema por vez, sempre aplicado à agenda que
   vocês já têm. Comece por 1, 2 e 4 --- aparecem em quase todo app.
   \fonte{Expo, SecureStore, ImagePicker, Expo Router e EAS~\cite{expo2025docs}; React Navigation, ``Authentication flows''~\cite{reactnavigation2025docs}}
+\end{frame}
+
+\begin{frame}{Tutorial final: a agenda em produção}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[cxg, minimum width=2.4cm] (cel) at (0,0) {celular Android\\ {\tiny APK da agenda}};
+    \node[cx, minimum width=2.6cm] (srv) at (4.2,0) {Render\\ {\tiny Express, endereço fixo}};
+    \node[cxy, minimum width=2.6cm] (db) at (8.4,0) {Neon\\ {\tiny Postgres}};
+    \draw[seta] (cel) -- node[rot, above] {HTTPS} (srv);
+    \draw[seta] (srv) -- node[rot, above] {SQL} (db);
+  \end{tikzpicture}
+  \end{center}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \footnotesize
+      \textbf{Os passos, todos no seu codespace}
+      \begin{enumerate}
+        \item banco Postgres no \textbf{Neon} no lugar do \texttt{dados.json};
+        \item \texttt{servidor-producao}: mesmas rotas, dados no banco;
+        \item publicar no \textbf{Render}, com a \texttt{DATABASE\_URL} como segredo;
+        \item endereço no app via \texttt{EXPO\_PUBLIC\_API\_URL};
+        \item \textbf{APK} com o EAS Build e instalar no Android.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \footnotesize
+      \begin{block}{Por que não basta o codespace?}
+        Ele desliga após 30 min parado, o endereço morre com ele e o app só
+        abre no Snack ou no Expo Go.
+      \end{block}
+      Tudo em planos gratuitos. PDF na página da aula:
+      \texttt{tutorial/producao.pdf}.
+    \end{column}
+  \end{columns}
+  \fonte{Render~\cite{render2026free}; Neon~\cite{neon2026plans}; Expo, EAS Build~\cite{expo2025docs}}
 \end{frame}
 
 \begin{frame}{Na próxima aula}
