@@ -22,9 +22,13 @@ export TEXINPUTS := .:$(THEME)/:
 TEX_FILES := $(shell find . -name "slides.tex" \
                -not -path "./theme/*" \
                -not -path "./TEMPLATE-aula/*" \
-               -not -path "./.git/*")
+               -not -path "./.git/*" \
+               -not -path "*/_site/*")
 
 PDF_FILES := $(TEX_FILES:.tex=.pdf)
+
+# Arquivos do tema: mudar qualquer um deles recompila todos os slides
+THEME_FILES := $(wildcard $(THEME)/*.sty $(THEME)/*.png)
 
 # ────────────────────────────────────────────────────────────
 .PHONY: all clean clean-all help
@@ -41,7 +45,7 @@ aula:
 	$(MAKE) $(AULA)/slides.pdf
 
 # Regra genérica: compila qualquer slides.tex → slides.pdf
-%.pdf: %.tex
+%.pdf: %.tex $(THEME_FILES)
 	@echo "──────────────────────────────────────"
 	@echo "Compilando: $<"
 	@echo "──────────────────────────────────────"
