@@ -83,7 +83,9 @@
 \begin{document}
 
 % --- Capa ------------------------------------------------------
-\begin{frame}
+% [plain] tira o rodapé da capa, que tem fundo azul de página inteira.
+% Não use [shrink] aqui: ele encolhe o fundo junto e deixa faixas brancas.
+\begin{frame}[plain,noframenumbering]
   \titlepage
 \end{frame}
 
@@ -187,13 +189,14 @@ def exemplo(n):
   \end{columns}
 \end{frame}
 
-\begin{frame}{Referências}
-  \begin{thebibliography}{9}
-    \bibitem{ref1}
-      Autor, A.
-      \newblock \textit{Título do Livro}.
-      \newblock Editora, Ano.
-  \end{thebibliography}
+% Referências: ficam em referencias.bib, ao lado deste slides.tex.
+% Use sempre \bibliography{referencias} (nunca ../referencias): com
+% \nocite{*}, a bib da turma imprimiria as referências de outras aulas.
+\begin{frame}[allowframebreaks]{Referências}
+  \scriptsize
+  \nocite{*}
+  \bibliographystyle{plain}
+  \bibliography{referencias}
 \end{frame}
 
 \end{document}
